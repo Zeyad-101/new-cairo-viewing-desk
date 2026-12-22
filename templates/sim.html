@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Buyer simulation{% endblock %}
+{% block content %}
+<div class="sim"><div class="heading"><div><div class="eyebrow">Buyer simulation · {{ cid }}</div><h1>Viewing enquiry</h1></div>
+<button class="secondary" onclick="location.reload()">Refresh</button></div>
+<section class="panel pad">
+{% if item and item.booking %}<h2>Viewing booked</h2><p>{{ item.booking.label }} · {{ item.booking.address }}</p>{% endif %}
+{% if item %}{% include "thread.html" %}{% else %}<h2>Ask about an apartment</h2><p>Use a fictional budget and viewing preference.</p>{% endif %}
+{% if item and item.offer_id %}
+<form data-post="/sim/{{ cid }}/select" data-event>
+<input type="hidden" name="offer_id" value="{{ item.offer_id }}">
+{% for s in item.offered_slots %}<label class="slot"><input type="radio" required name="slot_id" value="{{ s.id }}"> {{ s.label }}</label>{% else %}<p>No remaining slots. Please request new times.</p>{% endfor %}
+{% if item.offered_slots %}<button>Confirm viewing</button>{% endif %}</form>{% endif %}
+{% if item and item.status=='stopped' %}<p>Contact stopped. No further replies will be sent.</p>{% else %}
+{% if suggestions %}<div class="suggest"><small>Choose a replay message</small>{% for text in suggestions %}<button class="secondary" type="button" dir="auto" data-suggestion>{{ text }}</button>{% endfor %}</div>{% endif %}
+<form data-post="/sim/{{ cid }}/messages" data-event>
+<label>Message<textarea required dir="auto" name="text" placeholder="Write a synthetic inquiry"></textarea></label>
+<button>Send message</button></form>
+{% endif %}</section></div>
+{% endblock %}

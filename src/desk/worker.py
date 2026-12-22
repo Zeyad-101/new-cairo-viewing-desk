@@ -44,6 +44,11 @@ _QUESTIONS = {
 }
 
 
+def ask_once(conn, cid, event_id, text, missing_field):
+    question = _QUESTIONS[_language(text)][missing_field]
+    return emit_once(conn, cid, f"ask/{event_id}", "ask", question)
+
+
 def _language(text: str) -> str:
     if re.search(r"[ء-يٱ-ۓ]", text):
         return "mixed" if re.search("[a-zA-Z]", text) else "ar"
@@ -130,8 +135,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None) ->
 
         asked = False
         if current[0] and action == "ask":
-            question = _QUESTIONS[language][route["missing_field"]]
-            asked = emit_once(conn, claim.cid, f"ask/{claim.event_id}", "ask", question)
+            asked = ask_once(conn, claim.cid, claim.event_id, claim.text, route["missing_field"])
         conn.execute(
             """UPDATE conversations SET status = %s,
                    due_at = CASE WHEN %s THEN now() + interval '24 hours' END WHERE id = %s""",

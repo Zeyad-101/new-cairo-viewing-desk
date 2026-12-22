@@ -1,43 +1,17 @@
 import os
 from secrets import compare_digest
-from typing import Annotated, Literal
 
-from fastapi import Cookie, Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
-from itsdangerous import BadData, URLSafeTimedSerializer
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from desk.actions import router as actions_router
+from desk.sessions import Identifier, Session, verified_write
+from desk.web import ROOT, router as web_router
 from desk.store import Event, EventConflict, accept, ready
 
 app = FastAPI()
-
-Identifier = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[^\s\x00]+$")]
-
-
-class Session(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    role: Literal["consultant", "buyer"]
-    subject: str = Field(min_length=1)
-    csrf: str = Field(min_length=1)
-
-
-def browser_session(desk_session: str = Cookie(default="")) -> Session:
-    secret = os.getenv("SESSION_SECRET")
-    if secret and desk_session:
-        signer = URLSafeTimedSerializer(secret, salt="desk-browser")
-        try:
-            return Session.model_validate(signer.loads(desk_session, max_age=8 * 3600))
-        except (BadData, ValueError):
-            pass
-    raise HTTPException(403, "Browser session required")
-
-
-def verified_write(session: Session = Depends(browser_session),
-                   x_csrf_token: str = Header(default="")) -> Session:
-    if not compare_digest(session.csrf.encode(), x_csrf_token.encode()):
-        raise HTTPException(403, "Invalid CSRF token")
-    return session
-
 
 class OfferRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -119,3 +93,8 @@ def health() -> dict:
     if not ready():
         raise HTTPException(status_code=503, detail="Database unavailable or schema incomplete")
     return {"status": "ok"}
+
+
+app.include_router(actions_router)
+app.include_router(web_router)
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")

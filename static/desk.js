@@ -1,0 +1,84 @@
+const alertBox = document.querySelector("#alert");
+function warn(message) {
+  alertBox.hidden = false;
+  alertBox.querySelector("span").textContent = message;
+  alertBox.scrollIntoView({block:"center"});
+}
+
+for (const form of document.querySelectorAll("[data-post]")) {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const payload = Object.fromEntries(data);
+    if ("revision" in payload) payload.revision = Number(payload.revision);
+    if ("unit_id" in payload) {
+      payload.slot_ids = data.getAll("slot_ids");
+      if (!payload.slot_ids.length) return warn("Choose at least one time.");
+    }
+    if (form.hasAttribute("data-resolve")) {
+      payload.facts = [];
+      for (const row of form.querySelectorAll("[data-key]")) {
+        const [control, evidence] = row.querySelectorAll("input,select");
+        if (!control.value && !evidence.value) continue;
+        if (!control.value || !evidence.value) return warn("Complete both the value and its quote.");
+        const field = row.dataset.key;
+        let value = control.value;
+        if (control.type === "number") value = Number(value);
+        if (field === "wants_visit") value = value === "true";
+        payload.facts.push({field,value,quote:evidence.value});
+      }
+    }
+    const key = "retry:" + form.dataset.post;
+    if (form.hasAttribute("data-event")) {
+      const content = JSON.stringify(payload);
+      const previous = JSON.parse(sessionStorage.getItem(key) || "null");
+      payload.event_id = previous?.content === content ? previous.id : crypto.randomUUID();
+      sessionStorage.setItem(key,JSON.stringify({id:payload.event_id,content}));
+    }
+    const submit = form.querySelector("button");
+    submit.disabled = true;
+    try {
+      const response = await fetch(form.dataset.post,{
+        method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":document.body.dataset.token},
+        body:JSON.stringify(payload)
+      });
+      if (response.ok) {
+        sessionStorage.removeItem(key);
+        location.reload();
+        return;
+      }
+      const error = await response.json();
+      if (response.status === 409) warn("This inquiry changed. Refresh for current options.");
+      else warn(typeof error.detail === "string" ? error.detail : "Check the submitted details.");
+    } catch {
+      warn("Could not confirm the request. Retry with the same details.");
+    }
+    submit.disabled = false;
+  });
+}
+for (const option of document.querySelectorAll("[data-suggestion]")) {
+  option.onclick = () => {
+    const field = document.querySelector("textarea");
+    field.value = option.textContent;
+    field.focus();
+  };
+}
+for (const link of document.querySelectorAll(".fact a")) {
+  link.onclick = () => { document.querySelector("details").open = true; };
+}
+const search = document.querySelector("#search");
+if (search) {
+  const tabs = document.querySelectorAll("[data-filter]");
+  const rows = [...document.querySelectorAll(".inquiry")];
+  function filter() {
+    const key = document.querySelector('[aria-pressed="true"]').dataset.filter;
+    for (const row of rows) row.hidden = (key !== "all" && row.dataset.status !== key) ||
+        !row.textContent.toLowerCase().includes(search.value.toLowerCase().trim());
+    document.querySelector("#empty").hidden = rows.some(row=>!row.hidden);
+  }
+  search.oninput = filter;
+  for (const tab of tabs) tab.onclick = () => {
+    tabs.forEach(t=>t.setAttribute("aria-pressed",String(t===tab)));
+    filter();
+  };
+}

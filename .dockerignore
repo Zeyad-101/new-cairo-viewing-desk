@@ -9,3 +9,8 @@
 !data/replays.json
 !prompts/
 !prompts/extract.txt
+!templates/
+!templates/*.html
+!static/
+!static/*.css
+!static/*.js

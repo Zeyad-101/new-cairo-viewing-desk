@@ -132,7 +132,7 @@ def _supported(fact: Fact, clause: str) -> bool:
     return clause.strip() in ({"yes", "نعم", "أيوه", "ايوه"} if value else {"no", "لا"})
 
 
-def validate_facts(text: str, facts: list[Fact]) -> list[Fact]:
+def validate_facts(text: str, facts: list[Fact], *, require_coverage: bool = False) -> list[Fact]:
     """Reject the whole proposal if a quote is ambiguous or contradicts its source."""
     clauses = _BREAK.split(text)
     locations = {}
@@ -152,4 +152,26 @@ def validate_facts(text: str, facts: list[Fact]) -> list[Fact]:
     if "installment_max" in locations and "cadence" in locations:
         if locations["installment_max"] != locations["cadence"]:
             raise ValueError("Installment and cadence must share a clause")
+    if require_coverage:
+        # An agent cannot resolve only the visit request and silently keep an
+        # older budget from a previous turn. Check each clause independently.
+        markers = {
+            **_LABELS,
+            "cadence": "|".join(_CADENCE.values()),
+            "bedrooms": r"\b(?:bedrooms?|beds?|غرف|غرفتين)\b",
+            "district": r"\b(?:التجمع|settlement|district|منطقة)\b",
+            "handover_by": r"\b(?:handover|delivery|استلام|الاستلام|قبل|before)\b",
+            "wants_visit": _VISIT,
+        }
+        for index, clause in enumerate(clauses):
+            normalized = clause.translate(_DIGITS).casefold()
+            for key, pattern in markers.items():
+                if re.search(pattern, normalized) and locations.get(key) != index:
+                    raise ValueError(f"Include evidence for {key}")
+            uncovered = clause
+            for fact in facts:
+                if locations[fact.field] == index:
+                    uncovered = uncovered.replace(fact.quote, "", 1)
+            if re.search(r"\d|\b(?:مليون|ألف|الف|million|thousand)\b", uncovered, re.I):
+                raise ValueError("Check all numbers in the buyer message")
     return facts

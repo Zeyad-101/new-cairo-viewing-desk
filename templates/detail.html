@@ -1,0 +1,59 @@
+{% extends 'base.html' %}{% block title %}Inquiry {{ item.id }}{% endblock %}
+{% block content %}
+{% set path='/desk/' ~ item.id %}
+<div class="heading"><div><a class="back" href="/desk">← All inquiries</a>
+<h1>{{ item.id }} <span class="tag {{ item.status }}">{{ actions.get(item.status,item.status) }}</span></h1>
+<small>{{ item.owner or 'Unassigned' }} · {{ item.age }} since last message · Revision {{ item.revision }}</small></div>
+<div class="buttons">
+{% if item.status not in ['stopped','offered'] and item.owner!=session.subject %}
+<form data-post="{{ path }}/assign"><input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="reason" value="Claimed inquiry for follow-up"><button class="secondary">Assign to me</button></form>{% endif %}
+<form method="post" action="{{ path }}/buyer"><input type="hidden" name="token" value="{{ session.csrf }}"><button>Open buyer view</button></form>
+</div></div>
+{% if item.pending %}<p>Processing the latest message. Refresh before sending an offer.</p>{% endif %}
+{% if item.booking %}<p class="notice">{{ item.booking.visit_type }} · {{ item.booking.address }} · {{ item.booking.label }}</p>{% endif %}
+<div class="columns">
+<div>
+<section class="panel pad"><h2>Conversation</h2>{% include 'thread.html' %}</section>
+<section class="panel pad"><h2>Buyer criteria</h2>
+{% for k,f in item.facts.items() %}
+<div class="fact"><div><small>{{ labels.get(k,k) }}</small>
+<strong>{% if k.endswith('_max') %}EGP {{ "{:,}".format(f.value) }}{% elif k=='wants_visit' %}{{ 'Yes' if f.value else 'No' }}{% else %}{{ f.value|string|replace('_',' ')|capitalize }}{% endif %}</strong></div>
+<a href="#event-{{ f.event_id }}" dir="auto">{{ f.evidence }}</a></div>
+{% else %}<p>No confirmed details yet.</p>{% endfor %}</section>
+<details class="panel pad"><summary>Event history</summary>
+{% for e in item.events %}<article id="event-{{ e.event_id }}"><small>#{{ e.sequence }} · {{ e.state }} · {{ e.extractor_mode or 'Intake' }} · {{ e.received_at.strftime('%d %b %H:%M UTC') }}</small><p dir="auto">{{ e.text }}</p>{{ e.failure_reason or '' }}</article>{% endfor %}
+{% for a in item.audit %}<article>Revision {{ a.revision }} · {{ a.agent }}<p>{{ a.reason }}</p></article>{% endfor %}</details>
+</div>
+<div>
+{% if item.status=='review' and not item.pending %}
+{% set e=item.events|selectattr('state','equalto','review')|first %}
+{% if e %}<section class="panel pad"><h2>Check buyer evidence</h2>
+<p dir="auto">{{ e.text }}</p><small>Enter every relevant value and its exact wording. Include frequency with installments.</small>
+<form data-post="{{ path }}/resolve" data-resolve>
+<input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="event_id" value="{{ e.event_id }}">
+{% for k,title in labels.items() %}
+<div class="edit" data-key="{{ k }}"><label>{{ title }}
+{% if k in ['district','cadence','wants_visit','visit_preference'] %}
+<select><option value="">Skip</option>{% for opt in {'district':['fifth_settlement'],'cadence':['monthly','quarterly'],'wants_visit':['true','false'],'visit_preference':['saturday']}[k] %}<option value="{{ opt }}">{{ opt|replace('_',' ')|capitalize }}</option>{% endfor %}</select>
+{% else %}<input type="{{ 'date' if k=='handover_by' else 'number' }}" min="0">{% endif %}</label>
+<label>Exact quote<input dir="auto"></label></div>{% endfor %}
+<label>Reason<input name="reason" required maxlength="500"></label><button>Recheck eligibility</button>
+</form></section>{% endif %}{% endif %}
+<section class="panel pad"><h2>Payment comparison</h2>
+{% for u in item.units %}
+<article class="unit">
+<div class="spread"><strong>Apartment {{ u.unit_id }}</strong>
+{% if u.margin_egp is not none and (u.status=='fit' or 'installment' in u.reasons) %}
+<b class="{{ 'danger' if u.margin_egp<0 else 'good' }}">EGP {{ "{:,}".format(u.margin_egp|abs) }} {{ 'over' if u.margin_egp<0 else ('under' if u.margin_egp>0 else 'at limit') }}</b>
+{% else %}<small>{{ 'Review' if u.status=='review' else 'Excluded' }}</small>{% endif %}</div>
+{% if loop.index<=2 or u.status=='fit' %}
+<div class="metrics"><div><small>Price · EGP</small>{{ "{:,}".format(u.price) }}</div><div><small>Down payment</small>{{ "{:,}".format(u.down) }}</div><div><small>{{ u.periods }} × {{ u.cadence }}</small>{{ "{:,}".format(u.payment) if u.payment is not none else 'Check terms' }}</div></div>
+{% endif %}
+<small>{{ u.bedrooms }} bedrooms · Handover {{ u.handover }}</small>
+{% if u.reasons %}<div class="why">{{ u.reasons|join(' · ')|replace('_',' ')|capitalize }}</div>{% endif %}
+{% if item.status=='ready' and not item.pending and u.status=='fit' %}
+<form data-post="{{ path }}/offers"><input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="unit_id" value="{{ u.unit_id }}">
+<fieldset><legend>Offer viewing times</legend>
+{% for s in item.slots if s.unit_id==u.unit_id %}<label class="slot"><input type="checkbox" name="slot_ids" value="{{ s.id }}"> {{ s.label }}</label>{% else %}<small>No available slots</small>{% endfor %}</fieldset>
+<button>Approve offer</button></form>{% endif %}</article>
+{% endfor %}</section></div></div>{% endblock %}

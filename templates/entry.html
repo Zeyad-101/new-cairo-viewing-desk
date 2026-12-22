@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block content %}
+<section class="entry"><div class="intro">
+<div class="eyebrow">New Cairo &nbsp; / &nbsp; Sales office</div>
+<h1>Viewing desk</h1>
+<p>Follow a buyer from their first question to a confirmed apartment viewing.</p>
+<form method="post" action="/start">
+<input type="hidden" name="token" value="{{ token }}">
+<button name="role" value="consultant">Open consultant inbox <span>→</span></button>
+<button class="secondary" name="role" value="buyer">Start buyer simulation <span>↗</span></button>
+</form>
+<small>Local demonstration · No external messages</small></div>
+<div class="art"><svg viewBox="0 0 540 540" role="img" aria-label="Architectural elevation of a sunlit apartment building">
+<circle cx="375" cy="135" r="88" fill="#f5ae66"/>
+<path fill="#dec7a3" d="M0 380L252 220 540 320V540H0Z"/>
+<path fill="#ffebca" d="M47 540V185L281 89V540Z"/>
+<path fill="#a25437" d="M281 89L487 189V540H281Z"/>
+<defs><g id="floor"><path fill="#18413e" d="M70 220L265 145V214L70 272Z"/><path fill="#713923" d="M298 145L464 220V273L298 214Z"/>
+<path stroke="#fce4be" stroke-width="6" d="M119 191V265M192 160V246M345 155V235M416 192V264"/>
+<path fill="#c8754c" d="M24 274L280 194 506 279V300L280 224 24 297Z"/>
+<path fill="#fff1d3" d="M24 274L280 194V224L24 297Z"/></g></defs>
+<use href="#floor"/><use href="#floor" y="103"/><use href="#floor" y="206"/><use href="#floor" y="309"/>
+<path fill="#f7d8a9" d="M0 460L160 408V540H0Z"/><path fill="#103f3d" d="M39 540V475Q39 431 75 431T111 475V540Z"/>
+</svg></div></section>{% endblock %}

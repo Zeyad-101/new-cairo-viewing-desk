@@ -1,0 +1,4 @@
+<div class="thread">
+{% if item %}{% for msg in item.transcript %}
+<div class="bubble {{ msg.kind }}"><small>{{ 'Buyer' if msg.kind=='buyer' else 'Sales desk' }} · {{ msg.at }}</small><div dir="auto">{{ msg.body }}</div></div>
+{% endfor %}{% endif %}</div>

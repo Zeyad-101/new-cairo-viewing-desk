@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}New Cairo{% endblock %} · Midan</title>
+<link rel="stylesheet" href="/static/desk.css">
+<script defer src="/static/desk.js"></script>
+</head>
+<body data-token="{{ session.csrf if session else '' }}">
+<header><div class="wrap bar">
+<a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 35V16L15 6V35M15 16L27 6V35M27 16L37 8V35"/></svg>Midan</a>
+<span class="market">New Cairo</span>
+{% if session %}<nav><a href="/desk" {% if session.role=='consultant' %}aria-current="page"{% endif %}>Inquiries</a><a href="/" {% if session.role=='buyer' %}aria-current="page"{% endif %}>Demo home</a></nav>{% endif %}
+<span class="mode">{{ mode|capitalize }} mode</span>
+{% if session %}<span class="avatar">{{ session.subject[0]|upper if session.role=='consultant' else 'B' }}</span>{% endif %}
+</div></header>
+<main class="wrap">
+<div hidden id="alert" role="alert"><span></span> <button class="link" onclick="location.reload()">Refresh page</button></div>
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap">Midan &nbsp; / &nbsp; New Cairo &nbsp; · &nbsp; Synthetic inquiries only</footer>
+</body></html>
