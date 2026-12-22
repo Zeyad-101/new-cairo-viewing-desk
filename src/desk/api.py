@@ -2,6 +2,7 @@ import os
 from secrets import compare_digest
 
 from fastapi import Depends, FastAPI, Header, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 
 from desk.store import Event, EventConflict, accept, ready
 
@@ -20,6 +21,18 @@ def intake(event: Event) -> dict:
         return accept(event)
     except EventConflict:
         raise HTTPException(status_code=409, detail="Event ID already used") from None
+
+
+class DrainRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    limit: int = Field(ge=1, le=20)
+
+
+@app.post("/internal/drain", dependencies=[Depends(require_internal)])
+def process_events(request: DrainRequest) -> dict:
+    from desk.worker import drain
+
+    return drain(request.limit)
 
 
 @app.get("/health")

@@ -1,0 +1,166 @@
+"""Lease a single buyer turn, infer outside the transaction, then publish atomically."""
+
+import os
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from uuid import UUID, uuid4
+
+from desk.fields import Fact
+from desk.history import record_turn
+from desk.match import load_units
+from desk.route import decide
+from desk.store import connect, emit_once
+
+
+_QUESTIONS = {
+    "en": {
+        "district": "Which district are you looking in?",
+        "bedrooms": "How many bedrooms do you need?",
+        "price_max": "What's your total budget in EGP?",
+        "down_max": "What's your maximum down payment in EGP?",
+        "installment_max": "How much can you pay in EGP per month or per quarter?",
+        "handover_by": "When do you need handover by?",
+        "wants_visit": "Would you like to visit the model apartment?",
+    },
+    "ar": {
+        "district": "بتدور في أنهي منطقة؟",
+        "bedrooms": "محتاج كام غرفة نوم؟",
+        "price_max": "ميزانيتك الكلية كام بالجنيه؟",
+        "down_max": "أقصى مقدم تقدر تدفعه كام بالجنيه؟",
+        "installment_max": "أقصى قسط كام بالجنيه وشهري ولا كل ٣ شهور؟",
+        "handover_by": "آخر موعد مناسب للاستلام إمتى؟",
+        "wants_visit": "تحب تعاين الشقة النموذجية؟",
+    },
+    "mixed": {
+        "district": "بتدور في أنهي district؟",
+        "bedrooms": "محتاج كام bedroom؟",
+        "price_max": "الـ budget الكلية كام بالجنيه؟",
+        "down_max": "أقصى down payment كام بالجنيه؟",
+        "installment_max": "أقصى قسط كام بالجنيه وmonthly ولا quarterly؟",
+        "handover_by": "آخر موعد مناسب للـ handover إمتى؟",
+        "wants_visit": "تحب تعاين الـ model apartment؟",
+    },
+}
+
+
+def _language(text: str) -> str:
+    if re.search(r"[ء-يٱ-ۓ]", text):
+        return "mixed" if re.search("[a-zA-Z]", text) else "ar"
+    return "en"
+
+
+@dataclass(frozen=True)
+class _Claim:
+    cid: str
+    event_id: str
+    sequence: int
+    text: str
+    token: UUID
+    history: list[dict]
+
+
+def _claim() -> _Claim | None:
+    with connect() as conn:
+        # Lock in intake order. A live lease blocks later turns even across drain calls.
+        row = conn.execute("""
+            SELECT c.id, e.event_id, e.sequence, e.text
+            FROM conversations c JOIN events e ON e.conversation_id = c.id
+            WHERE c.stopped_at IS NULL AND (e.state = 'queued'
+                OR (e.state = 'processing' AND e.lease_until <= now()))
+              AND NOT EXISTS (
+                SELECT 1 FROM events earlier WHERE earlier.conversation_id = c.id
+                AND earlier.sequence < e.sequence AND earlier.state IN ('queued', 'processing')
+              )
+            ORDER BY e.received_at, e.event_id LIMIT 1
+            FOR UPDATE OF c, e SKIP LOCKED
+        """).fetchone()
+        if row is None:
+            return None
+        cid, event_id, sequence, text = row
+        token = uuid4()
+        conn.execute(
+            """UPDATE events SET state = 'processing', claim_token = %s,
+                   lease_until = clock_timestamp() + interval '60 seconds'
+               WHERE event_id = %s""",
+            (token, event_id),
+        )
+        history = conn.execute(
+            """SELECT text FROM events WHERE conversation_id = %s AND sequence < %s
+               ORDER BY sequence""",
+            (cid, sequence),
+        )
+        return _Claim(cid, event_id, sequence, text, token, [{"text": t} for t, in history])
+
+
+def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None) -> str | None:
+    with connect() as conn:
+        active = conn.execute(
+            "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
+            (claim.cid,),
+        ).fetchone()
+        if not active:
+            return None
+        current = conn.execute(
+            """SELECT NOT EXISTS (
+                   SELECT 1 FROM events WHERE conversation_id = e.conversation_id
+                     AND sequence > e.sequence
+               )
+               FROM events e WHERE event_id = %s AND conversation_id = %s AND sequence = %s
+                 AND state = 'processing' AND claim_token = %s AND lease_until > clock_timestamp()
+                 AND NOT EXISTS (
+                   SELECT 1 FROM events WHERE conversation_id = e.conversation_id
+                     AND sequence < e.sequence AND state IN ('queued', 'processing')
+                 )
+               FOR UPDATE OF e""",
+            (claim.event_id, claim.cid, claim.sequence, claim.token),
+        ).fetchone()
+        if not current:
+            return None
+
+        language = _language(claim.text)
+        action = "review"
+        if failure is None:
+            profile = record_turn(conn, claim.event_id, facts)
+            units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
+            route = decide(profile, list(units.values()))
+            action = route["action"]
+            if action == "review":
+                failure = "Profile requires review" if profile["review"] else "Check inventory terms"
+
+        asked = False
+        if current[0] and action == "ask":
+            question = _QUESTIONS[language][route["missing_field"]]
+            asked = emit_once(conn, claim.cid, f"ask/{claim.event_id}", "ask", question)
+        conn.execute(
+            """UPDATE conversations SET status = %s,
+                   due_at = CASE WHEN %s THEN now() + interval '24 hours' END WHERE id = %s""",
+            (action, asked, claim.cid),
+        )
+        conn.execute(
+            """UPDATE events SET state = %s, language = %s, extractor_mode = %s,
+                   failure_reason = %s, claim_token = NULL, lease_until = NULL WHERE event_id = %s""",
+            ("review" if action == "review" else "done", language, mode, failure, claim.event_id),
+        )
+        return action
+
+
+def drain(limit: int) -> dict:
+    from desk.extract import ReviewRequired, extract
+
+    mode = os.getenv("EXTRACT_MODE", "replay")
+    counts = {"processed": 0, "review": 0}
+    for _ in range(limit):
+        claim = _claim()
+        if claim is None:
+            break
+        try:
+            facts = extract(claim.text, claim.history, mode)
+        except ReviewRequired as exc:
+            action = _finish(claim, [], mode, str(exc))
+        else:
+            action = _finish(claim, facts, mode, None)
+        if action is not None:
+            counts["processed"] += 1
+            counts["review"] += int(action == "review")
+    return counts

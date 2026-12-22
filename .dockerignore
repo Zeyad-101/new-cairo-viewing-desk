@@ -6,3 +6,6 @@
 !src/desk/*.py
 !data/
 !data/units.json
+!data/replays.json
+!prompts/
+!prompts/extract.txt

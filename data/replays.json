@@ -1,0 +1,202 @@
+[
+  {
+    "turns": [
+      "بدور على شقة غرفتين في التجمع، آخري ١٠ مليون ومعايا مليون مقدم. الاستلام قبل ٢٠٢٩. ينفع أعاين السبت؟"
+    ],
+    "facts": [
+      {
+        "field": "district",
+        "value": "fifth_settlement",
+        "quote": "التجمع"
+      },
+      {
+        "field": "bedrooms",
+        "value": 2,
+        "quote": "غرفتين"
+      },
+      {
+        "field": "price_max",
+        "value": 10000000,
+        "quote": "١٠ مليون"
+      },
+      {
+        "field": "down_max",
+        "value": 1000000,
+        "quote": "مليون مقدم"
+      },
+      {
+        "field": "handover_by",
+        "value": "2028-12-31",
+        "quote": "قبل ٢٠٢٩"
+      },
+      {
+        "field": "wants_visit",
+        "value": true,
+        "quote": "ينفع أعاين السبت"
+      },
+      {
+        "field": "visit_preference",
+        "value": "saturday",
+        "quote": "السبت"
+      }
+    ]
+  },
+  {
+    "turns": [
+      "بدور على شقة غرفتين في التجمع، آخري ١٠ مليون ومعايا مليون مقدم. الاستلام قبل ٢٠٢٩. ينفع أعاين السبت؟",
+      "٢٨٠ ألف كل ٣ شهور بالكتير."
+    ],
+    "facts": [
+      {
+        "field": "installment_max",
+        "value": 280000,
+        "quote": "٢٨٠ ألف"
+      },
+      {
+        "field": "cadence",
+        "value": "quarterly",
+        "quote": "كل ٣ شهور"
+      }
+    ]
+  },
+  {
+    "turns": [
+      "Two bedrooms in Fifth Settlement. Budget 10m, 1m down. Handover before 2029. Can I visit Saturday?"
+    ],
+    "facts": [
+      {
+        "field": "district",
+        "value": "fifth_settlement",
+        "quote": "Fifth Settlement"
+      },
+      {
+        "field": "bedrooms",
+        "value": 2,
+        "quote": "Two bedrooms"
+      },
+      {
+        "field": "price_max",
+        "value": 10000000,
+        "quote": "10m"
+      },
+      {
+        "field": "down_max",
+        "value": 1000000,
+        "quote": "1m down"
+      },
+      {
+        "field": "handover_by",
+        "value": "2028-12-31",
+        "quote": "before 2029"
+      },
+      {
+        "field": "wants_visit",
+        "value": true,
+        "quote": "Can I visit Saturday"
+      },
+      {
+        "field": "visit_preference",
+        "value": "saturday",
+        "quote": "Saturday"
+      }
+    ]
+  },
+  {
+    "turns": [
+      "Two bedrooms in Fifth Settlement. Budget 10m, 1m down. Handover before 2029. Can I visit Saturday?",
+      "280k quarterly"
+    ],
+    "facts": [
+      {
+        "field": "installment_max",
+        "value": 280000,
+        "quote": "280k"
+      },
+      {
+        "field": "cadence",
+        "value": "quarterly",
+        "quote": "quarterly"
+      }
+    ]
+  },
+  {
+    "turns": [
+      "غرفتين في Fifth Settlement. Budget 10m، مليون مقدم. الاستلام قبل ٢٠٢٩. Can I visit Saturday?"
+    ],
+    "facts": [
+      {
+        "field": "district",
+        "value": "fifth_settlement",
+        "quote": "Fifth Settlement"
+      },
+      {
+        "field": "bedrooms",
+        "value": 2,
+        "quote": "غرفتين"
+      },
+      {
+        "field": "price_max",
+        "value": 10000000,
+        "quote": "10m"
+      },
+      {
+        "field": "down_max",
+        "value": 1000000,
+        "quote": "مليون مقدم"
+      },
+      {
+        "field": "handover_by",
+        "value": "2028-12-31",
+        "quote": "قبل ٢٠٢٩"
+      },
+      {
+        "field": "wants_visit",
+        "value": true,
+        "quote": "Can I visit Saturday"
+      },
+      {
+        "field": "visit_preference",
+        "value": "saturday",
+        "quote": "Saturday"
+      }
+    ]
+  },
+  {
+    "turns": [
+      "غرفتين في Fifth Settlement. Budget 10m، مليون مقدم. الاستلام قبل ٢٠٢٩. Can I visit Saturday?",
+      "280k كل ٣ شهور"
+    ],
+    "facts": [
+      {
+        "field": "installment_max",
+        "value": 280000,
+        "quote": "280k"
+      },
+      {
+        "field": "cadence",
+        "value": "quarterly",
+        "quote": "كل ٣ شهور"
+      }
+    ]
+  },
+  {
+    "turns": [
+      "بدور على شقة غرفتين في التجمع، آخري ١٠ مليون ومعايا مليون مقدم. الاستلام قبل ٢٠٢٩. ينفع أعاين السبت؟",
+      "٢٨٠ ألف كل ٣ شهور بالكتير.",
+      "actually 250k quarterly"
+    ],
+    "facts": [
+      {
+        "field": "installment_max",
+        "value": 250000,
+        "quote": "250k",
+        "explicit_correction": true
+      },
+      {
+        "field": "cadence",
+        "value": "quarterly",
+        "quote": "quarterly"
+      }
+    ]
+  }
+]

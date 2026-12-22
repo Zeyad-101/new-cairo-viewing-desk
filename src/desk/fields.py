@@ -99,7 +99,8 @@ def _supported(fact: Fact, clause: str) -> bool:
         labels = {key for key, pattern in _LABELS.items() if re.search(pattern, clause)}
         if any(re.search(pattern, clause) for pattern in _CADENCE.values()):
             labels.add("installment_max")
-        return labels <= {fact.field} and normalize_money(quote) == value == normalize_money(clause)
+        # A bare amount gives no evidence of which limit the buyer means.
+        return labels == {fact.field} and normalize_money(quote) == value == normalize_money(clause)
     if fact.field == "cadence":
         options = {key for key, pattern in _CADENCE.items() if re.search(pattern, clause)}
         return options == {value} and bool(re.search(_CADENCE[value], quote))
