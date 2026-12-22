@@ -1,0 +1,72 @@
+[
+  {
+    "unit_id": "A",
+    "district": "fifth_settlement",
+    "bedrooms": 2,
+    "price": 9800000,
+    "down": 980000,
+    "periods": 32,
+    "cadence": "quarterly",
+    "handover": "2028-12-31",
+    "available": true,
+    "fees": 0,
+    "balloon": 0,
+    "schedule": "equal"
+  },
+  {
+    "unit_id": "B",
+    "district": "fifth_settlement",
+    "bedrooms": 2,
+    "price": 9800000,
+    "down": 980000,
+    "periods": 28,
+    "cadence": "quarterly",
+    "handover": "2028-12-31",
+    "available": true,
+    "fees": 0,
+    "balloon": 0,
+    "schedule": "equal"
+  },
+  {
+    "unit_id": "C",
+    "district": "fifth_settlement",
+    "bedrooms": 2,
+    "price": 9800000,
+    "down": 980000,
+    "periods": 32,
+    "cadence": "quarterly",
+    "handover": "2028-12-31",
+    "available": false,
+    "fees": 0,
+    "balloon": 0,
+    "schedule": "equal"
+  },
+  {
+    "unit_id": "D",
+    "district": "fifth_settlement",
+    "bedrooms": 2,
+    "price": 9800000,
+    "down": 980000,
+    "periods": 32,
+    "cadence": "quarterly",
+    "handover": "2029-01-01",
+    "available": true,
+    "fees": 0,
+    "balloon": 0,
+    "schedule": "equal"
+  },
+  {
+    "unit_id": "E",
+    "district": "fifth_settlement",
+    "bedrooms": 3,
+    "price": 9800000,
+    "down": 980000,
+    "periods": 32,
+    "cadence": "quarterly",
+    "handover": "2028-12-31",
+    "available": true,
+    "fees": 0,
+    "balloon": 0,
+    "schedule": "equal"
+  }
+]
