@@ -109,5 +109,7 @@ def resolve(conversation_id: Identifier, body: Resolution, session: Session = De
         elif status == "ask":
             if not ask_once(conn, cid, event_id, text, route["missing_field"]):
                 raise HTTPException(409, "Refresh this inquiry")
-            conn.execute("UPDATE conversations SET due_at=now()+interval '24 hours' WHERE id=%s", (cid,))
+            # _save advances the locked revision once in this transaction.
+            conn.execute("""UPDATE conversations SET due_at=now()+interval '24 hours',
+                            due_revision=revision+1 WHERE id=%s""", (cid,))
         return _save(conn, cid, body, session.subject, status, owner)

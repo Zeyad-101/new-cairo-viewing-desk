@@ -82,10 +82,21 @@ class DrainRequest(BaseModel):
 
 
 @app.post("/internal/drain", dependencies=[Depends(require_internal)])
-def process_events(request: DrainRequest) -> dict:
+def process_events(request: DrainRequest, x_execution_id: str = Header(default="local")) -> dict:
     from desk.worker import drain
 
-    return drain(request.limit)
+    return drain(request.limit, execution_id=x_execution_id)
+
+
+class ReminderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+@app.post("/internal/reminders", dependencies=[Depends(require_internal)])
+def reminders(request: ReminderRequest) -> dict:
+    from desk.jobs import remind
+
+    return remind()
 
 
 @app.get("/health")

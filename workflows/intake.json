@@ -1,0 +1,351 @@
+{
+  "id": "MidanIntake00001",
+  "name": "Midan - Inquiry intake",
+  "active": false,
+  "nodes": [
+    {
+      "id": "60b27502-02c2-4c45-94c1-2522321458bb",
+      "name": "Inquiry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inquiry",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "7f3afe91-8951-4fd7-888a-221ac527c2a8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MidanWebhook0001",
+          "name": "Midan webhook"
+        }
+      }
+    },
+    {
+      "id": "1134830a-3357-4bfb-abc2-4c5ff46474c6",
+      "name": "Valid envelope?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a6c47fb0-a844-4700-ba20-34de4492802b",
+              "leftValue": "={{ typeof $json.body?.event_id === 'string' && typeof $json.body?.conversation_id === 'string' && typeof $json.body?.text === 'string' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "35064251-c12d-431b-928e-6ae201312465",
+      "name": "Invalid inquiry",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"detail\":\"Expected event_id, conversation_id and text\"}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "73223f3c-b999-4f4b-8bef-41b9a1820c37",
+      "name": "Submit event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/internal/events",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Execution-Id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Inquiry').first().json.body }}",
+        "options": {
+          "timeout": 3000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "autodetect"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MidanApi00000001",
+          "name": "Midan API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "470c6328-3821-4635-aba2-3497cb79e779",
+      "name": "Retry transient failure?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10a23bbb-92fc-4d61-8a69-e1e78c412b50",
+              "leftValue": "={{ $runIndex < 2 && (!$json.statusCode || $json.statusCode >= 500) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6c19fd19-dd17-47be-9424-6e489fb9993b",
+      "name": "Return receipt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.statusCode && $json.statusCode < 500 ? $json.body : { detail: 'Intake unavailable' } }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode && $json.statusCode < 500 ? $json.statusCode : 503 }}"
+        }
+      }
+    },
+    {
+      "id": "5eec4e31-cb8e-4c92-bcab-cc1f38405a64",
+      "name": "Accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "895070e0-12e6-4346-88b1-9a4200f1501b",
+              "leftValue": "={{ $json.statusCode === 202 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "850c243a-d7fe-4b86-ac78-86649dee4f4a",
+      "name": "Process one event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        -96
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/internal/drain",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Execution-Id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "{\"limit\":1}",
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MidanApi00000001",
+          "name": "Midan API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inquiry": {
+      "main": [
+        [
+          {
+            "node": "Valid envelope?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid envelope?": {
+      "main": [
+        [
+          {
+            "node": "Submit event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid inquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit event": {
+      "main": [
+        [
+          {
+            "node": "Retry transient failure?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry transient failure?": {
+      "main": [
+        [
+          {
+            "node": "Submit event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return receipt": {
+      "main": [
+        [
+          {
+            "node": "Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Process one event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  }
+}

@@ -37,7 +37,7 @@ def ready() -> bool:
     try:
         with connect() as conn:
             conn.execute("""
-                SELECT c.id, c.revision, c.status, c.owner, c.due_at, c.stopped_at,
+                SELECT c.id, c.revision, c.status, c.owner, c.due_at, c.due_revision, c.stopped_at,
                        e.event_id, e.conversation_id, e.sequence, e.text, e.received_at,
                        e.state, e.lease_until, e.claim_token, e.language, e.extractor_mode,
                        e.failure_reason, e.receipt,

@@ -1,6 +1,6 @@
 # New Cairo viewing desk
 
-Start the [local stack](local-intake.md) with the [viewing migration](viewings.md) applied. Open [Midan](http://127.0.0.1:18080/) on this workstation or use [port 8000](http://127.0.0.1:8000/) on a default installation.
+Start the [local stack](local-intake.md) and open [Midan](http://127.0.0.1:18080/) on this workstation.
 
 ## Try a viewing
 
@@ -19,6 +19,6 @@ Open the conversation in the consultant inbox. In **Check buyer evidence**, ente
 
 The local demo uses signed cookies scoped to the consultant and buyer paths. Both roles can be used in the same browser. Opening another buyer replaces the current buyer session. Demo entry is intentionally available to anyone on this workstation. Keep it on loopback and use fictional messages only.
 
-The simulator currently uses the local intake and extraction functions directly. In [replay mode](extraction.md) it needs no provider credentials. The n8n webhook is planned for Phase 7.
+The simulator sends inquiries through the local n8n webhook. A receipt confirms storage. The page refreshes while Python qualifies the inquiry. You can stop contact while it waits. In [replay mode](extraction.md) it needs no provider credentials.
 
 For browser tests install Chromium with `uv run --locked playwright install chromium`. Then run `uv run --locked --env-file .env pytest tests/test_desk.py -q` using the separate test database.

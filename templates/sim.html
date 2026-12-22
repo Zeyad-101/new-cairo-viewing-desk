@@ -10,7 +10,12 @@
 <input type="hidden" name="offer_id" value="{{ item.offer_id }}">
 {% for s in item.offered_slots %}<label class="slot"><input type="radio" required name="slot_id" value="{{ s.id }}"> {{ s.label }}</label>{% else %}<p>No remaining slots. Please request new times.</p>{% endfor %}
 {% if item.offered_slots %}<button>Confirm viewing</button>{% endif %}</form>{% endif %}
-{% if item and item.status=='stopped' %}<p>Contact stopped. No further replies will be sent.</p>{% else %}
+{% if item and item.status=='stopped' %}<p>Contact stopped. No further replies will be sent.</p>
+{% elif item and item.pending %}<p role="status" data-pending>Inquiry received. Waiting for qualification…</p>
+<form data-post="/sim/{{ cid }}/messages" data-event data-stop>
+<input type="hidden" name="text" value="stop">
+<button class="secondary" type="submit">Stop contact</button></form>
+{% else %}
 {% if suggestions %}<div class="suggest"><small>Choose a replay message</small>{% for text in suggestions %}<button class="secondary" type="button" dir="auto" data-suggestion>{{ text }}</button>{% endfor %}</div>{% endif %}
 <form data-post="/sim/{{ cid }}/messages" data-event>
 <label>Message<textarea required dir="auto" name="text" placeholder="Write a synthetic inquiry"></textarea></label>

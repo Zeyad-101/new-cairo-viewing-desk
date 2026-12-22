@@ -1,4 +1,25 @@
 const alertBox = document.querySelector("#alert");
+// A webhook receipt confirms storage. Wait for the worker's committed decision.
+if (document.querySelector("[data-pending]")) {
+  // Do not reload over a stop request or its retry prompt.
+  let stopping = false;
+  document.querySelector("[data-stop]")?.addEventListener("submit", () => { stopping = true; });
+  const poll = async () => {
+    for (let i = 0; i < 30; i++) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (stopping) return;
+      try {
+        const response = await fetch(location.href, {cache:"no-store"});
+        if (!response.ok) break;
+        const html = new DOMParser().parseFromString(await response.text(), "text/html");
+        if (stopping) return;
+        if (!html.querySelector("[data-pending]")) return location.reload();
+      } catch { break; }
+    }
+    if (!stopping) warn("Still waiting for processing. Refresh to check again.");
+  };
+  poll();
+}
 function warn(message) {
   alertBox.hidden = false;
   alertBox.querySelector("span").textContent = message;

@@ -5,6 +5,7 @@ from pathlib import Path
 from secrets import compare_digest, token_urlsafe
 from uuid import uuid4
 
+import httpx
 from fastapi import APIRouter, Cookie, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -131,10 +132,25 @@ class Message(BaseModel):
 
 
 def deliver(event: Event):
-    """Local transport until the n8n webhook is connected."""
-    receipt = accept(event)
-    drain(20)
-    return receipt
+    """Only the workflow may acknowledge intake. Never fall back after a timeout."""
+    url = os.getenv("INTAKE_WEBHOOK")
+    token = os.getenv("WEBHOOK_TOKEN")
+    if not url or not token:
+        raise HTTPException(503, "Webhook not configured")
+    try:
+        response = httpx.post(url, json=event.model_dump(), timeout=18, trust_env=False,
+                              headers={"X-Webhook-Token": token})
+        if response.status_code in (409, 422):
+            raise HTTPException(response.status_code, "Inquiry rejected")
+        if response.status_code == 202:
+            receipt = response.json()
+            if (isinstance(receipt, dict) and receipt.get("event_id") == event.event_id
+                    and receipt.get("conversation_id") == event.conversation_id
+                    and type(receipt.get("sequence")) is int and receipt["sequence"] > 0):
+                return {k: receipt[k] for k in ("event_id", "conversation_id", "sequence")}
+    except (httpx.HTTPError, ValueError):
+        pass
+    raise HTTPException(503, "Intake unavailable. Retry the same message.")
 
 
 @router.post("/sim/{cid}/messages", status_code=202)

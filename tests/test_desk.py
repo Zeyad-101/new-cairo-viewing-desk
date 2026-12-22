@@ -11,6 +11,15 @@ from playwright.sync_api import expect
 @pytest.fixture
 def demo_url(page, ready, monkeypatch):
     from desk.api import app
+    from desk.store import accept
+    from desk.worker import drain
+
+    def local_webhook(event):
+        receipt = accept(event)
+        drain(1)
+        return receipt
+
+    monkeypatch.setattr("desk.web.deliver", local_webhook)
 
     ready("c1")
     monkeypatch.setenv("SESSION_SECRET", "browser-test")

@@ -1,5 +1,6 @@
 """Lease a single buyer turn, infer outside the transaction, then publish atomically."""
 
+import logging
 import os
 import re
 from dataclasses import dataclass
@@ -138,8 +139,9 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None) ->
             asked = ask_once(conn, claim.cid, claim.event_id, claim.text, route["missing_field"])
         conn.execute(
             """UPDATE conversations SET status = %s,
-                   due_at = CASE WHEN %s THEN now() + interval '24 hours' END WHERE id = %s""",
-            (action, asked, claim.cid),
+                   due_at = CASE WHEN %s THEN now() + interval '24 hours' END,
+                   due_revision = CASE WHEN %s THEN revision END WHERE id = %s""",
+            (action, asked, asked, claim.cid),
         )
         conn.execute(
             """UPDATE events SET state = %s, language = %s, extractor_mode = %s,
@@ -149,7 +151,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None) ->
         return action
 
 
-def drain(limit: int) -> dict:
+def drain(limit: int, execution_id: str = "local") -> dict:
     from desk.extract import ReviewRequired, extract
 
     mode = os.getenv("EXTRACT_MODE", "replay")
@@ -164,6 +166,9 @@ def drain(limit: int) -> dict:
             action = _finish(claim, [], mode, str(exc))
         else:
             action = _finish(claim, facts, mode, None)
+        logging.getLogger("uvicorn.error").info(
+            "execution_id=%r event_id=%r outcome=%s", execution_id, claim.event_id, action or "stale"
+        )
         if action is not None:
             counts["processed"] += 1
             counts["review"] += int(action == "review")
