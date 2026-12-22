@@ -61,7 +61,7 @@ _COMMON = {
     "bedrooms": _positive,
     "cadence": lambda value: value in ("monthly", "quarterly"),
 }
-_PROFILE = {
+PROFILE_CHECKS = {
     **_COMMON,
     "price_max": _amount,
     "down_max": _amount,
@@ -84,7 +84,7 @@ _UNIT = {
 
 def assess(profile: dict, unit: dict) -> dict:
     """Keep known mismatches visible even when other fields need review."""
-    issues = [key for key, check in _PROFILE.items() if not check(profile.get(key))]
+    issues = [key for key, check in PROFILE_CHECKS.items() if not check(profile.get(key))]
     issues.extend(key for key, check in _UNIT.items() if not check(unit.get(key)))
     # Unknown inventory terms could change the payable balance.
     unknown = unit.keys() - _UNIT.keys()

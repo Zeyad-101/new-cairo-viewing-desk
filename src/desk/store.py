@@ -1,4 +1,6 @@
 import os
+import re
+import unicodedata
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -60,13 +62,54 @@ def _existing_receipt(conn: psycopg.Connection, event: Event) -> dict | None:
     return row[2]
 
 
+_STOP = re.compile(
+    r"(?:no thanks )?(?:(?:please|من فضلك|لو سمحت|رجاء) )?"
+    r"(?:stop(?: please)?$"
+    r"|stop (?:contacting|messaging|texting|calling)(?: me|(?: please)?$)"
+    r"|stop (?:sending (?:me )?)?(?:all )?messages"
+    r"|(?:i want to )?(?:unsubscribe(?: me)?|opt out)|remove me from your list"
+    r"|(?:do not|don't|dont) (?:contact|message|text|call) me|no more messages"
+    r"|(?:ا?وقف|اوقفوا|وقفوا) (?:الرسائل|الرسايل|التواصل)"
+    r"|لا (?:تتواصل معي|تراسلني|ترسل لي رسائل)"
+    r"|(?:ما ?|م)(?:تبعتليش|تكلمنيش|تتصلش بيا)"
+    r"|مش عايز[ةه]? (?:رسائل|رسايل))\b"
+)
+
+
+def is_stop_request(text: str) -> bool:
+    # Match commands at clause boundaries so "don't stop contacting me" stays active.
+    normalized = unicodedata.normalize("NFKC", text).casefold().replace("’", "'")
+    normalized = re.sub(r"[ـً-ْ]", "", normalized)
+    normalized = re.sub("[أإآ]", "ا", normalized)
+    clauses = re.split(r"[,،.!?؟;؛\n]+", normalized)
+    return any(_STOP.match(" ".join(clause.split())) for clause in clauses)
+
+
+def emit_once(
+    conn: psycopg.Connection, conversation_id: str, dedupe_key: str, kind: str, body: str
+) -> bool:
+    """Serialize delivery with intake, leaving commit or rollback to the caller."""
+    result = conn.execute(
+        """WITH active AS (
+               SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE
+           )
+           INSERT INTO messages (dedupe_key, conversation_id, kind, body)
+           SELECT %s, id, %s, %s FROM active
+           ON CONFLICT (dedupe_key) DO NOTHING""",
+        (conversation_id, dedupe_key, kind, body),
+    )
+    return result.rowcount == 1
+
+
 def accept(event: Event) -> dict:
     cid = event.conversation_id
     with connect() as conn:
         conn.execute(
             "INSERT INTO conversations (id) VALUES (%s) ON CONFLICT DO NOTHING", (cid,)
         )
-        conn.execute("SELECT id FROM conversations WHERE id = %s FOR UPDATE", (cid,))
+        stopped_at = conn.execute(
+            "SELECT stopped_at FROM conversations WHERE id = %s FOR UPDATE", (cid,)
+        ).fetchone()[0]
         previous = _existing_receipt(conn, event)
         if previous is not None:
             return previous
@@ -76,11 +119,13 @@ def accept(event: Event) -> dict:
             (cid,),
         ).fetchone()[0]
         receipt = {"event_id": event.event_id, "conversation_id": cid, "sequence": sequence}
+        stopped = stopped_at is not None or is_stop_request(event.text)
+        state = "stopped" if stopped else "queued"
         inserted = conn.execute(
-            """INSERT INTO events (event_id, conversation_id, sequence, text, receipt)
-               VALUES (%s, %s, %s, %s, %s)
+            """INSERT INTO events (event_id, conversation_id, sequence, text, receipt, state)
+               VALUES (%s, %s, %s, %s, %s, %s)
                ON CONFLICT (event_id) DO NOTHING RETURNING receipt""",
-            (event.event_id, cid, sequence, event.text, Jsonb(receipt)),
+            (event.event_id, cid, sequence, event.text, Jsonb(receipt), state),
         ).fetchone()
         if inserted is None:
             # Another conversation can claim this ID while we hold only our own lock.
@@ -88,5 +133,18 @@ def accept(event: Event) -> dict:
             if previous is None:
                 raise EventConflict
             return previous
-        conn.execute("UPDATE conversations SET revision = revision + 1 WHERE id = %s", (cid,))
+        if stopped and stopped_at is None:
+            conn.execute(
+                """UPDATE conversations SET status = 'stopped', stopped_at = now(),
+                       due_at = NULL, revision = revision + 1 WHERE id = %s""",
+                (cid,),
+            )
+            conn.execute(
+                """UPDATE events SET state = 'stopped', lease_until = NULL, claim_token = NULL
+                   WHERE conversation_id = %s AND (state IN ('queued', 'processing')
+                       OR claim_token IS NOT NULL OR lease_until IS NOT NULL)""",
+                (cid,),
+            )
+        else:
+            conn.execute("UPDATE conversations SET revision = revision + 1 WHERE id = %s", (cid,))
         return receipt

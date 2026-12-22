@@ -1,0 +1,154 @@
+"""Validate proposed facts against the buyer's own words."""
+
+import re
+from datetime import date
+from decimal import Decimal
+from typing import Literal, Self
+
+from pydantic import BaseModel, ConfigDict, model_validator
+
+
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٬٫", "0123456789,.")
+_CADENCE = {
+    "quarterly": r"\b(?:quarterly|per quarter|every (?:3|three) months|كل 3 شهور|ربع سنوي)\b",
+    "monthly": r"\b(?:monthly|per month|every month|كل شهر|في الشهر|شهري[اًا]*)\b",
+}
+_CORRECTION = r"\b(?:actually|correction|i meant|تصحيح|قصدي|أقصد|اقصد)\b"
+_LABELS = {
+    "price_max": r"\b(?:budget|price|total|آخري|اخري|ميزانيتي|السعر)\b",
+    "down_max": r"\b(?:down(?: payment)?|upfront|deposit|مقدم|معايا)\b",
+    "installment_max": r"\b(?:installments?|instalments?|قسط|القسط)\b",
+}
+_CONTEXT = re.compile("|".join([
+    *_CADENCE.values(), *_LABELS.values(), _CORRECTION,
+    r"\b(?:max|up to|at most|is|بالكتير|لحد)\b",
+]))
+_MONEY = re.compile(
+    r"(?:(?:egp|le|جنيه)\s*)?"
+    r"(?:(?P<number>(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?)"
+    r"\s*(?P<scale>million|m|thousand|k|مليون|ألف|الف)?|(?P<one>مليون|ألف|الف))"
+    r"(?:\s*(?:egp|le|جنيه))?"
+)
+
+
+def normalize_money(quote: str) -> int:
+    """Accept one whole EGP amount with only known currency, scale and context words."""
+    text = quote.translate(_DIGITS).casefold()
+    match = _MONEY.fullmatch(_CONTEXT.sub(" ", text).strip())
+    if not match:
+        raise ValueError("Expected one EGP amount")
+    scale = match["scale"] or match["one"]
+    factor = 1_000_000 if scale in ("million", "m", "مليون") else 1000 if scale else 1
+    number = (match["number"] or "1").replace(",", "")
+    if len(number) > 20:
+        raise ValueError("Amount too long")
+    amount = Decimal(number) * factor
+    if amount != int(amount):
+        raise ValueError("Fractional EGP")
+    return int(amount)
+
+
+class Fact(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    field: Literal[
+        "district", "bedrooms", "price_max", "down_max", "installment_max",
+        "cadence", "handover_by", "wants_visit", "visit_preference",
+    ]
+    value: str | int | bool
+    quote: str
+    explicit_correction: bool = False
+
+    @model_validator(mode="after")
+    def check_value(self) -> Self:
+        value = self.value
+        if self.field in _LABELS or self.field == "bedrooms":
+            valid = type(value) is int and value >= (1 if self.field == "bedrooms" else 0)
+        elif self.field == "wants_visit":
+            valid = type(value) is bool
+        elif self.field == "handover_by":
+            valid = isinstance(value, str) and date.fromisoformat(value).isoformat() == value
+        elif self.field == "cadence":
+            valid = value in _CADENCE
+        elif self.field == "visit_preference":
+            valid = value == "saturday"
+        else:
+            valid = value == "fifth_settlement"
+        if not valid or not self.quote.strip():
+            raise ValueError(f"Invalid fact for {self.field}")
+        return self
+
+
+_BREAK = re.compile(r"[،؛;!?\n؟]|[.,](?!\d)|\s+(?:and\s+|و(?=معايا|مقدم|قسط))", re.I)
+_BEDS = {1: "one", 2: "two", 3: "three", 4: "four"}
+_VISIT = r"\b(?:visit|viewing|tour|أعاين|اعاين|معاينة|أزور|ازور)\b"
+_NEGATIVE = r"\b(?:no|not|cannot|[a-z]+n['’]t|لا|مش|بدون|غير|ليس)\b"
+_UNCERTAIN = r"\b(?:maybe|perhaps|might|possibly|or|احتمال|يمكن|أو|او)\b"
+
+
+def _supported(fact: Fact, clause: str) -> bool:
+    quote = fact.quote.translate(_DIGITS).casefold()
+    value = fact.value
+    if fact.explicit_correction and not re.search(_CORRECTION, clause):
+        return False
+    if re.search(_UNCERTAIN, clause):
+        return False
+    if fact.field != "wants_visit" and re.search(_NEGATIVE, clause):
+        return False
+    if fact.field in _LABELS:
+        labels = {key for key, pattern in _LABELS.items() if re.search(pattern, clause)}
+        if any(re.search(pattern, clause) for pattern in _CADENCE.values()):
+            labels.add("installment_max")
+        return labels <= {fact.field} and normalize_money(quote) == value == normalize_money(clause)
+    if fact.field == "cadence":
+        options = {key for key, pattern in _CADENCE.items() if re.search(pattern, clause)}
+        return options == {value} and bool(re.search(_CADENCE[value], quote))
+    if fact.field == "district":
+        return bool(re.search(r"\b(?:التجمع(?: الخامس)?|fifth settlement|5th settlement)\b", quote))
+    if fact.field == "bedrooms":
+        if value == 2 and "غرفتين" in quote:
+            return True
+        return bool(re.search(rf"\b(?:{value}|{_BEDS.get(value, value)})[ -]*(?:bedrooms?|beds?|غرف)\b", quote))
+    if fact.field == "handover_by":
+        deadline = date.fromisoformat(value)
+        if re.search(_VISIT, clause) or re.search(r"\b(?:after|بعد)\b", clause):
+            return False
+        if re.search(r"\b(?:before|قبل)\b", clause):
+            year = rf"\b(?:before|قبل)\s+{deadline.year + 1}\b"
+            return (
+                (deadline.month, deadline.day) == (12, 31)
+                and bool(re.search(year, quote))
+                and bool(re.search(year + r"\s*$", clause))
+            )
+        context = re.sub(_CORRECTION, "", clause).strip()
+        return value in quote and bool(re.fullmatch(
+            rf"(?:(?:handover|delivery|الاستلام|استلام)\s+)?(?:by\s+)?{value}", context
+        ))
+    if fact.field == "visit_preference":
+        return bool(re.search(r"\b(?:saturday|السبت)\b", quote))
+    if re.search(_VISIT, quote) or re.search(r"\b(?:to|can i|could i) view\b", quote):
+        return value == (not re.search(_NEGATIVE, clause))
+    return clause.strip() in ({"yes", "نعم", "أيوه", "ايوه"} if value else {"no", "لا"})
+
+
+def validate_facts(text: str, facts: list[Fact]) -> list[Fact]:
+    """Reject the whole proposal if a quote is ambiguous or contradicts its source."""
+    clauses = _BREAK.split(text)
+    locations = {}
+    money_clauses = set()
+    for fact in facts:
+        evidence = re.compile(rf"(?<!\w){re.escape(fact.quote)}(?!\w)")
+        hits = [i for i, clause in enumerate(clauses) if evidence.search(clause)]
+        if fact.field in locations or len(hits) != 1:
+            raise ValueError(f"Duplicate field or missing/ambiguous evidence for {fact.field}")
+        if fact.field in _LABELS:
+            if hits[0] in money_clauses or re.search(r"\b(?:between|بين)\b", text, re.I):
+                raise ValueError("Ambiguous or reused amount")
+            money_clauses.add(hits[0])
+        locations[fact.field] = hits[0]
+        if not _supported(fact, clauses[hits[0]].translate(_DIGITS).casefold()):
+            raise ValueError(f"Unsupported evidence for {fact.field}")
+    if "installment_max" in locations and "cadence" in locations:
+        if locations["installment_max"] != locations["cadence"]:
+            raise ValueError("Installment and cadence must share a clause")
+    return facts
