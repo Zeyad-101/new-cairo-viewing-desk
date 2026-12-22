@@ -45,6 +45,13 @@ def ready() -> bool:
                        m.dedupe_key, m.conversation_id, m.kind, m.body, m.created_at
                 FROM conversations c, events e, facts f, messages m LIMIT 0
             """)
+            conn.execute("""
+                SELECT a.agent, a.reason, a.revision, s.unit_id, s.starts_at, s.address,
+                       s.visit_type, o.conversation_id, o.revision, o.agent, o.unit_id,
+                       os.offer_id, os.slot_id, b.id, b.event_id, b.conversation_id,
+                       b.offer_id, b.slot_id, b.created_at
+                FROM audit a, slots s, offers o, offer_slots os, bookings b LIMIT 0
+            """)
     except psycopg.Error:
         return False
     return True
@@ -107,9 +114,9 @@ def accept(event: Event) -> dict:
         conn.execute(
             "INSERT INTO conversations (id) VALUES (%s) ON CONFLICT DO NOTHING", (cid,)
         )
-        stopped_at = conn.execute(
-            "SELECT stopped_at FROM conversations WHERE id = %s FOR UPDATE", (cid,)
-        ).fetchone()[0]
+        stopped_at, status = conn.execute(
+            "SELECT stopped_at, status FROM conversations WHERE id = %s FOR UPDATE", (cid,)
+        ).fetchone()
         previous = _existing_receipt(conn, event)
         if previous is not None:
             return previous
@@ -121,11 +128,16 @@ def accept(event: Event) -> dict:
         receipt = {"event_id": event.event_id, "conversation_id": cid, "sequence": sequence}
         stopped = stopped_at is not None or is_stop_request(event.text)
         state = "stopped" if stopped else "queued"
+        # Changes to an existing reservation need an agent, not another qualification.
+        reason = None
+        if status == "booked" and not stopped:
+            state = "review"
+            reason = "Follow-up after a confirmed viewing"
         inserted = conn.execute(
-            """INSERT INTO events (event_id, conversation_id, sequence, text, receipt, state)
-               VALUES (%s, %s, %s, %s, %s, %s)
+            """INSERT INTO events (event_id, conversation_id, sequence, text, receipt, state, failure_reason)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT (event_id) DO NOTHING RETURNING receipt""",
-            (event.event_id, cid, sequence, event.text, Jsonb(receipt), state),
+            (event.event_id, cid, sequence, event.text, Jsonb(receipt), state, reason),
         ).fetchone()
         if inserted is None:
             # Another conversation can claim this ID while we hold only our own lock.

@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 from uuid import uuid4
@@ -32,7 +33,37 @@ def db(test_url, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", test_url)
     with psycopg.connect(test_url, autocommit=True) as conn:
         yield conn
-        conn.execute("TRUNCATE facts, messages, events, conversations")
+        conn.execute("""TRUNCATE bookings, offer_slots, offers, audit,
+                        facts, messages, events, conversations""")
+
+
+@pytest.fixture
+def ready(db, monkeypatch):
+    from desk.store import Event, accept
+    from desk.worker import drain
+
+    monkeypatch.setenv("EXTRACT_MODE", "replay")
+    path = Path(__file__).parents[1] / "data/replays.json"
+    turns = json.loads(path.read_text(encoding="utf8"))[1]["turns"]
+
+    def qualify(cid):
+        for text in turns:
+            accept(Event(event_id=uuid4().hex, conversation_id=cid, text=text))
+        drain(2)
+        status, revision = db.execute(
+            "SELECT status, revision FROM conversations WHERE id=%s", (cid,)
+        ).fetchone()
+        assert status == "ready"
+        return revision
+
+    return qualify
+
+
+@pytest.fixture
+def slot_ids(db):
+    return [row[0] for row in db.execute(
+        "SELECT id FROM slots WHERE unit_id='A' ORDER BY starts_at"
+    )]
 
 
 @pytest.fixture
