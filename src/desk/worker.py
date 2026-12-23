@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from desk.dialogue import Reply, clarification, interpret
 from desk.fields import Fact
 from desk.history import RECOVERABLE, record_turn
 from desk.match import load_units
@@ -45,9 +46,12 @@ _QUESTIONS = {
 }
 
 
-def ask_once(conn, cid, event_id, text, missing_field):
-    question = _QUESTIONS[_language(text)][missing_field]
-    return emit_once(conn, cid, f"ask/{event_id}", "ask", question)
+def ask_once(conn, cid, event_id, text, missing_field, *, retry=False, language=None):
+    language = language or _language(text)
+    question = (clarification(missing_field, language) if retry
+                else _QUESTIONS[language][missing_field])
+    return emit_once(conn, cid, f"ask/{event_id}", "ask", question,
+                     question_field=missing_field, clarification=retry)
 
 
 def _language(text: str) -> str:
@@ -64,6 +68,9 @@ class _Claim:
     text: str
     token: UUID
     history: list[dict]
+    question: str | None
+    retried: bool
+    language: str | None
 
 
 def _claim() -> _Claim | None:
@@ -96,11 +103,23 @@ def _claim() -> _Claim | None:
                ORDER BY sequence""",
             (cid, sequence),
         )
-        return _Claim(cid, event_id, sequence, text, token, [{"text": t} for t, in history])
+        # Never infer a prompt from the profile alone. A queued burst can
+        # suppress the previous question before it reaches the buyer.
+        prompt = conn.execute(
+            """SELECT m.question_field, m.clarification, e.language
+               FROM events e JOIN conversations c ON e.conversation_id = c.id
+               JOIN messages m ON m.conversation_id = c.id AND m.kind = 'ask'
+                 AND m.dedupe_key = 'ask/' || e.event_id
+               WHERE c.id = %s AND c.status = 'ask' AND e.sequence = %s
+                 AND e.state = 'done' AND e.extractor_mode = 'hybrid'""",
+            (cid, sequence - 1),
+        ).fetchone()
+        return _Claim(cid, event_id, sequence, text, token, [{"text": t} for t, in history],
+                      *(prompt or (None, False, None)))
 
 
 def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
-            *, incomplete: bool = False) -> str | None:
+            *, incomplete: bool = False, reply: Reply | None = None) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -126,10 +145,15 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             return None
 
         language = _language(claim.text)
+        if reply and claim.language and re.fullmatch(
+            r"[\d\s,.٬٫!-]+(?:[km]\.?)?", claim.text.strip(), re.I
+        ):
+            language = claim.language
         action = "review"
         if failure is None or mode == "hybrid":
             profile = record_turn(conn, claim.event_id, facts, hybrid=mode == "hybrid",
-                                  incomplete=incomplete or failure is not None)
+                                  incomplete=incomplete or failure is not None, reply=reply,
+                                  clarified=claim.question if claim.retried else None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
             action = route["action"]
@@ -149,7 +173,8 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
 
         asked = False
         if current[0] and action == "ask":
-            asked = ask_once(conn, claim.cid, claim.event_id, claim.text, route["missing_field"])
+            asked = ask_once(conn, claim.cid, claim.event_id, claim.text, route["missing_field"],
+                             retry=bool(reply and reply.retry), language=language)
         conn.execute(
             """UPDATE conversations SET status = %s,
                    due_at = CASE WHEN %s THEN now() + interval '24 hours' END,
@@ -175,16 +200,21 @@ def drain(limit: int, execution_id: str = "local") -> dict:
             break
         try:
             incomplete = False
+            reply = None
             if mode == "hybrid":
                 from desk.partial import extract_partial
 
-                facts, incomplete = extract_partial(claim.text, claim.history)
+                reply = interpret(claim.text, claim.history, claim.question, claim.retried)
+                if reply:
+                    facts = reply.facts
+                else:
+                    facts, incomplete = extract_partial(claim.text, claim.history)
             else:
                 facts = extract(claim.text, claim.history, mode)
         except ReviewRequired as exc:
             action = _finish(claim, [], mode, str(exc))
         else:
-            action = _finish(claim, facts, mode, None, incomplete=incomplete)
+            action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply)
         logging.getLogger("uvicorn.error").info(
             "execution_id=%r event_id=%r outcome=%s", execution_id, claim.event_id, action or "stale"
         )

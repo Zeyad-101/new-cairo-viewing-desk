@@ -68,6 +68,23 @@ flowchart LR
 
 ## Evaluation
 
+### Can Midan understand a short reply?
+
+In hybrid mode, Midan can interpret “yes” after a viewing question or “10m” after a budget question. It checks which question actually reached the buyer. If the answer is ambiguous, it can ask once for clarification before handing the conversation to a consultant. [Try the guided conversation](docs/extraction.md#try-a-guided-conversation).
+
+**Interim comparison.** Gemini's daily quota left 12 of 120 synthetic conversations unfinished. The table covers the same 108 complete conversations for every pipeline, with 36 each in Egyptian Arabic, English and mixed language. All model paths shared Gemini 3.5 Flash Lite responses.
+
+| Pipeline | Correct final action | Viewing-ready buyers found | Useful questions |
+| --- | ---: | ---: | ---: |
+| Rules | 33/108 | 0/27 | 7/51 |
+| Gemini with strict validation | 30/108 | 0/27 | 3/23 |
+| Phase 11 hybrid | 32/108 | 1/27 | 9/34 |
+| Dialogue hybrid | 34/108 | 2/27 | 20/42 |
+
+The dialogue hybrid correctly interpreted nine short answers using the previous question. It still sent 89 conversations to review. No pipeline incorrectly marked a buyer ready. Fixed scripts can favor the expected question order, and a one-case lead over rules is too small to establish an advantage. Replay remains the default.
+
+The first run missed three opt-outs in the paired set. After expanding the shared detector, all four pipelines caught 14/14. These are post-fix scores. [Read the benchmark](reports/dialogue.md) or [reproduce it](evals/README.md#dialogue-benchmark).
+
 ### What changes when Midan keeps verified details?
 
 A buyer gives a budget of EGP 10 million, then writes “Budget 11m. 2 beds”. Hybrid keeps the original budget and records the two-bedroom requirement. The consultant can confirm the new budget without entering the bedroom count again. [How review recovery works](docs/extraction.md#hybrid-qualification)

@@ -18,7 +18,8 @@
 {% for k,f in item.facts.items() %}
 <div class="fact"><div><small>{{ labels.get(k,k) }}</small>
 <strong>{% if k.endswith('_max') %}EGP {{ "{:,}".format(f.value) }}{% elif k=='wants_visit' %}{{ 'Yes' if f.value else 'No' }}{% else %}{{ f.value|string|replace('_',' ')|capitalize }}{% endif %}</strong></div>
-<a href="#event-{{ f.event_id }}" dir="auto">{{ f.evidence }}</a></div>
+<div>{% if f.question %}<small dir="auto">{{ f.question }}</small><br>{% endif %}
+<a href="#event-{{ f.event_id }}" dir="auto">{{ f.evidence }}</a></div></div>
 {% else %}<p>No confirmed details yet.</p>{% endfor %}</section>
 <details class="panel pad"><summary>Event history</summary>
 {% for e in item.events %}<article id="event-{{ e.event_id }}"><small>#{{ e.sequence }} · {{ e.state }} · {{ e.extractor_mode or 'Intake' }} · {{ e.received_at.strftime('%d %b %H:%M UTC') }}</small><p dir="auto">{{ e.text }}</p>{{ e.failure_reason or '' }}</article>{% endfor %}

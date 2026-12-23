@@ -38,9 +38,9 @@ def stack(tmp_path_factory):
                  "MODEL_API_KEY", "MODEL_URL", "MODEL_ID", "COMPOSE_FILE", "COMPOSE_PROJECT_NAME"):
         env.pop(name, None)
 
-    def compose(*args):
+    def compose(*args, mode="replay"):
         subprocess.run(["docker", "compose", "--env-file", str(path), "-p", project, *args],
-                       cwd=ROOT, env=env, check=True, timeout=120)
+                       cwd=ROOT, env=env | {"EXTRACT_MODE": mode}, check=True, timeout=120)
 
     try:
         subprocess.run(["uv", "run", "python", "scripts/bootstrap.py", "--env-file", str(path),
@@ -189,3 +189,34 @@ def test_scheduled_recovery_after_acceptance_and_lost_lease(stack, event):
         SELECT conversation_id, kind FROM messages
         WHERE conversation_id IN ('leased', 'queued') ORDER BY conversation_id
     """).fetchall() == [("leased", "ask"), ("queued", "ask")]
+
+
+def test_guided_qualification_survives_restart(stack):
+    """A real n8n delivery, one clarification, then a reply after an API restart."""
+    try:
+        stack.compose("up", "-d", "--wait", "api", mode="hybrid")
+        with httpx.Client(base_url=stack.api, timeout=30) as buyer:
+            sim = start(buyer, "buyer")
+            cid = sim.split("/")[-1]
+            turns = ["Fifth Settlement", "٢", "10m", "1m", "quarterly",
+                     "280k quarterly", "before 2029", "yes"]
+            for text in turns:
+                if text == "yes":
+                    stack.compose("restart", "api")
+                    wait_for_api(stack)
+                event_id = uuid4().hex
+                body = {"event_id": event_id, "text": text}
+                response = buyer.post(sim + "/messages", json=body)
+                assert response.status_code == 202
+                wait_for(lambda: stack.db.execute(
+                    "SELECT state, extractor_mode FROM events WHERE event_id=%s", (event_id,)
+                ).fetchone(), ("done", "hybrid"))
+            assert stack.db.execute(
+                "SELECT status FROM conversations WHERE id=%s", (cid,)
+            ).fetchone() == ("ready",)
+            assert stack.db.execute(
+                """SELECT count(*), count(*) FILTER (WHERE clarification)
+                   FROM messages WHERE conversation_id=%s AND kind='ask'""", (cid,)
+            ).fetchone() == (7, 1)
+    finally:
+        stack.compose("up", "-d", "--wait", "api")

@@ -67,3 +67,24 @@ Capture can incur charges. Repeat the first command to resume with the same mode
 The [first pass](https://github.com/Zeyad-101/new-cairo-viewing-desk/blob/7587c49116e81a0b1dcf06463b41c751dbe118b7/reports/recovery.md) requested 209 distinct histories and received 208 usable replies. One provider failure remains in the scores. After inspecting the results, we adjusted clarification, language and opt-out handling. The current report reuses only the 205 eligible histories under the revised stop policy. Four additional synthetic opt-outs now stay local. Use fresh data for a new estimate of generalization.
 
 Inspect [turn-level predictions](../reports/recovery.json) for the confirmed fields and routing history. Recovery measures correct final decisions after an initial review, excluding cases that should end in review or stop. The eligible cases can differ by pipeline. No consultant interventions are simulated.
+
+## Dialogue benchmark
+
+The published run is **interim**. Before the opt-out fix, the 108 complete conversations scored 30 correct actions for rules, 27 for Gemini, 29 for the prior hybrid and 31 for the dialogue hybrid. The shared detector missed three opt-outs in this subset and four across the full dataset. We expanded the detector for Egyptian Arabic contact requests and English offers, then reused only cached responses whose histories were still eligible. The updated detector recognized 15/15 in the full set. This is a regression check after inspecting failures.
+
+The quota stopped capture at 235 of 261 histories. After filtering, 232 of 257 remained available. Two belong to unfinished conversations. The interim report uses 230 histories and omits all 12 unfinished conversations. To score a partial cache explicitly, use `uv run --frozen python -m evals.dialogue_run report --interim`. The standard report command requires complete coverage.
+
+The [dialogue report](../reports/dialogue.md) uses 120 new synthetic inquiries and 272 buyer turns. Each language has 40 inquiries with the same expected action counts as the preceding benchmarks. Reviewers checked the cumulative labels and clarified two Arabic messages before freezing the files. The offline tests check the inventory decisions and look for near duplicates across all four datasets.
+
+The buyer scripts include short replies written for the intended sequence of questions. Each pipeline sees exactly the same buyer turns, even if it asks another question or enters review. The evaluation assumes each generated question is delivered before the next turn. It cannot measure how real buyers would respond. The worker tests cover bursts of messages where an older question is suppressed.
+
+Rules use local extraction. Gemini proposes facts from buyer messages with the existing strict validator. The Phase 11 hybrid keeps independently supported fields. The dialogue hybrid also checks the last question before interpreting a short reply. All model paths use the same cached response when they request the same history. The comparison measures the complete workflows, including validation. It does not isolate the model's conversational ability.
+
+Check the public results offline with `uv run --frozen pytest tests/test_dialogue_report.py`. To repeat the provider run, set `MODEL_ID=gemini-3.5-flash-lite` in the private environment file described above.
+
+```powershell
+uv run --frozen --env-file .env.live python -m evals.dialogue_run capture
+uv run --frozen python -m evals.dialogue_run report
+```
+
+The first command can incur charges. It stores private responses in `reports/.captures/dialogue/` and resumes from the same cache if interrupted. The second runs offline and publishes [typed predictions](../reports/dialogue.json) and summary metrics. Provider replies and timing can vary between captures.

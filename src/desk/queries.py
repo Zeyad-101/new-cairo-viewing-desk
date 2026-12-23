@@ -119,10 +119,18 @@ def detail(cid: str) -> dict | None:
         row["transcript"] = _transcript(row["events"], messages)
         row["facts"] = {}
         for fact in cur.execute(
-            """SELECT f.field, f.value, f.evidence, f.event_id FROM facts f
-               JOIN events e USING (event_id) WHERE e.conversation_id = %s ORDER BY e.sequence""",
+            """SELECT f.field, f.value, f.evidence, f.event_id, m.body AS question FROM facts f
+               JOIN events e USING (event_id)
+               LEFT JOIN events prev ON prev.conversation_id = e.conversation_id
+                 AND prev.sequence = e.sequence - 1 AND prev.extractor_mode = 'hybrid'
+               LEFT JOIN messages m ON m.conversation_id = e.conversation_id
+                 AND e.extractor_mode = 'hybrid' AND m.kind = 'ask'
+                 AND m.dedupe_key = 'ask/' || prev.event_id AND m.question_field = f.field
+               WHERE e.conversation_id = %s ORDER BY e.sequence""",
             (cid,),
         ):
+            if not fact["question"]:
+                del fact["question"]
             row["facts"][fact.pop("field")] = fact
         row["audit"] = cur.execute(
             "SELECT * FROM audit WHERE conversation_id = %s ORDER BY id", (cid,)

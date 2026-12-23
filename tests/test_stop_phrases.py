@@ -36,6 +36,10 @@ from desk.store import is_stop_request
     "Actually stop contacting me",
     "I changed my mind and please delete my number",
     "I want to visit but stop contacting me",
+    "Please stop sending offers",
+    "بلاش أي اتصالات",
+    "متبعتوليش تاني",
+    "ما تتواصلوش معايا",
     'The agent said "call me". Please delete my number.',
 ])
 def test_contact_opt_out(text):
@@ -47,6 +51,9 @@ def test_contact_opt_out(text):
     "Don't stop calling and texting me",
     "Do not take me off your contact list",
     "No more sales offices?",
+    "Don't stop sending me offers",
+    "Stop sending me offers below 5 million",
+    "متبعتوليش تفاصيل الشقة دي",
     "Delete my viewing request",
     "مش عايزكم تلغوا اشتراكي",
     "محدش يتواصل معايا ليه؟",

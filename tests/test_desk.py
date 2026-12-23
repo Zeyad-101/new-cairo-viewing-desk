@@ -74,6 +74,23 @@ def test_approve_and_book(page, demo_url, width):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def test_consultant_sees_question_beside_short_reply(page, demo_url, monkeypatch):
+    from desk.store import Event, accept
+    from desk.worker import drain
+
+    monkeypatch.setenv("EXTRACT_MODE", "hybrid")
+    monkeypatch.setattr("desk.extract._live", lambda *_: pytest.fail("Unexpected network"))
+    for i, text in enumerate(["التجمع", "٢", "10m", "1m", "280k quarterly", "before 2029", "yes"]):
+        accept(Event(event_id=f"turn{i}", conversation_id="guided", text=text))
+        drain(1)
+    page.goto(demo_url + "/desk/guided")
+    evidence = page.locator(".fact").filter(has=page.locator('a[href="#event-turn6"]'))
+    expect(evidence.get_by_text("Would you like to visit the model apartment?")).to_be_visible()
+    expect(evidence.get_by_role("link", name="yes", exact=True)).to_be_visible()
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def test_buyer_entry_and_escaping(page, demo_url, db):
     page.goto(demo_url)
     page.get_by_role("button", name="Start buyer simulation").click()

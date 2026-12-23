@@ -119,6 +119,7 @@ def bootstrap(path, project):
         if not sql(f"SELECT to_regclass('public.{marker}')"):
             sql("BEGIN;\n" + (ROOT / "db" / f"{migration}.sql").read_text() + "\nCOMMIT;")
     sql((ROOT / "db" / "003.sql").read_text())
+    sql((ROOT / "db" / "004.sql").read_text())
     sql("SELECT seed_viewing_slots();")
     print("Building the local API", flush=True)
     run("up", "-d", "--build", "--wait", "api")

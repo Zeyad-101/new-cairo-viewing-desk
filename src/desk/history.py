@@ -3,6 +3,8 @@
 import psycopg
 from psycopg.types.json import Jsonb
 
+from desk.dialogue import Reply, apply_reply
+
 from desk.fields import Fact, _DIGITS, _MONEY, normalize_money, validate_facts
 from desk.route import FIELDS
 
@@ -25,7 +27,8 @@ def _clarifies_amount(first: str | None, updates: dict) -> bool:
 
 
 def merge_partial(profile: dict, text: str, facts: list[Fact],
-                  incomplete: bool, *, first: str | None = None) -> tuple[dict, list[Fact]]:
+                  incomplete: bool, *, first: str | None = None,
+                  clarified: str | None = None) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
@@ -47,6 +50,8 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
     accepted = [fact for key, fact in changes.items() if key not in blocked]
     updates = {fact.field: fact.value for fact in accepted}
     review = bool(incomplete or rejected or blocked or not accepted)
+    if clarified and clarified not in updates:
+        review = True
     if (profile.get("review") and not updates.keys() >= set(FIELDS)
             and not _clarifies_amount(first, updates)):
         review = True
@@ -81,7 +86,8 @@ def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = Fa
 
 
 def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
-                hybrid: bool = False, incomplete: bool = False) -> dict:
+                hybrid: bool = False, incomplete: bool = False, reply: Reply | None = None,
+                clarified: str | None = None) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -107,7 +113,12 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
             profile[field] = value
         if latest >= sequence:
             return profile
-        if hybrid:
+        if hybrid and reply:
+            valid_origin = sequence == 1 and status == "pending" if reply.opening else status == "ask"
+            if not valid_origin:
+                return profile | {"review": True, "manual_hold": True}
+            profile, facts = apply_reply(profile, text, reply)
+        elif hybrid:
             first = None
             if profile["review"]:
                 previous = conn.execute(
@@ -119,7 +130,8 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                     return profile | {"manual_hold": True}
                 if sequence == 2:
                     first = previous[3]
-            profile, facts = merge_partial(profile, text, facts, incomplete, first=first)
+            profile, facts = merge_partial(profile, text, facts, incomplete, first=first,
+                                           clarified=clarified)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:

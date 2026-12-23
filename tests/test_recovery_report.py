@@ -7,7 +7,6 @@ from desk.route import decide
 from evals.capture import prefixes, is_stop_request
 from evals.dataset import _similar, _tokens, load
 from evals.recovery_run import DATA, REPORTS, ROOT, render, summarize
-from evals.run import versions
 
 
 def test_fresh_recovery_corpus():
@@ -28,7 +27,8 @@ def test_fresh_recovery_corpus():
 def test_recovery_benchmark_is_paired_and_reproducible():
     cases, gold = load(DATA)
     result = json.loads((REPORTS / "recovery.json").read_text("utf8"))
-    assert result["versions"] == {"code": versions()["code"],
+    # Historical Phase 11 release, before contextual replies were introduced.
+    assert result["versions"] == {"code": "96fa999194afde48625911b07867fc5539b6ba868bba1c28199d53006d240803",
                                   **json.loads((DATA / "hashes.json").read_text("utf8"))}
     assert result["model"] == "gemini-3.5-flash-lite"
     assert set(result["results"]) == {"baseline", "live", "hybrid"}

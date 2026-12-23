@@ -190,7 +190,7 @@ def main(argv=None):
             for r in responses.values()
         ):
             raise SystemExit("Incomplete capture. Resume capture before reporting.")
-        rows = compare(cases, gold, responses, legacy_stop=False)
+        rows = compare(cases, gold, responses, legacy_stop=False, phase11=True)
     write_report(cases, gold, rows, None if args.rules_only else args.model, responses)
 
 

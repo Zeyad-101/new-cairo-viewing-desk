@@ -26,7 +26,7 @@ docker compose exec -T db psql -U desk -d desk -c "SELECT c.id, c.status, e.sequ
 
 The first question and its reminder deadline are stored locally. A stop request immediately blocks later replies. The worker does not book appointments or contact a real buyer.
 
-Include a label or frequency with each amount. For example, “1m down” identifies the deposit and “280k quarterly” identifies a recurring limit. A bare “1m” goes to review even in a follow-up because the extractor receives buyer turns only.
+Include a label or frequency with each amount. For example, “1m down” identifies the deposit and “280k quarterly” identifies a recurring limit. In live mode the provider receives buyer turns only. Hybrid mode can interpret short replies to Midan’s questions.
 
 ## Test a model connection
 
@@ -57,6 +57,25 @@ An automatic review can clear when a buyer restates all eight required fields in
 
 The worker closes superseded evidence reviews in the same transaction and retains their original reasons and quotes. Manual holds and opt-outs cannot be cleared this way. A consultant still approves any viewing offer.
 
-To try this locally, set `EXTRACT_MODE=hybrid` and the three model variables in your private Compose `.env`. Rebuild the API with the command above. The UI shows the configured mode. The replay buttons are available only in replay mode. Model requests can incur charges. Never use this demonstration with customer records.
+To try this locally, set `EXTRACT_MODE=hybrid` and the three model variables in your private Compose `.env`. Run `uv run --frozen python scripts/bootstrap.py` to apply migration 004 and rebuild the API. The UI shows the configured mode. The replay buttons are available only in replay mode. Model requests can incur charges. Never use this demonstration with customer records.
 
-The [recovery comparison](../reports/recovery.md) runs independently of Docker. See [how to reproduce it](../evals/README.md#review-recovery).
+## Try a guided conversation
+
+Start a new buyer simulation in hybrid mode. Send one message per row and wait for the reply. This example stays local. The model handles less structured language.
+
+| Buyer | What Midan does |
+|---|---|
+| Fifth Settlement | Asks how many bedrooms |
+| ٢ | Asks about total budget |
+| 10m | Asks about the down payment |
+| 1m | Asks for the installment and frequency |
+| quarterly | Asks for the amount and frequency in one reply |
+| 280k quarterly | Asks for the handover deadline |
+| before 2029 | Asks about an in-person viewing |
+| yes | Sends the qualified inquiry to a consultant for approval |
+
+The worker saves the field with each delivered question in one transaction. Only the immediately preceding question in the same conversation can supply context. The worker rechecks the missing field against the confirmed profile before saving an answer. The consultant sees the question beside the buyer’s original words.
+
+For a bedroom range, two budgets, an incomplete payment, a year without a deadline or an uncertain viewing preference, Midan can ask one more specific question. If the buyer still leaves that field unresolved, the conversation goes to review. The worker never combines an amount and frequency from separate replies. Stop requests take precedence.
+
+See the [dialogue comparison](../reports/dialogue.md) and [how to reproduce it](../evals/README.md#dialogue-benchmark).
