@@ -7,6 +7,33 @@ from desk.fields import Fact, validate_facts
 from desk.route import FIELDS
 
 
+def apply_turn(profile: dict, text: str, facts: list[Fact]) -> dict:
+    """Merge one turn atomically, keeping prior evidence on conflict."""
+    if profile.get("stopped") or profile.get("review"):
+        return profile
+    try:
+        accepted = validate_facts(text, facts)
+    except ValueError:
+        return profile | {"review": True}
+
+    updates = {}
+    for fact in accepted:
+        previous = profile.get(fact.field)
+        if fact.field in updates or (
+            previous is not None and previous != fact.value and not fact.explicit_correction
+        ):
+            return profile | {"review": True}
+        updates[fact.field] = fact.value
+
+    # Never pair a changed amount with a frequency from a different turn.
+    pair = {"installment_max", "cadence"}
+    if len(updates.keys() & pair) == 1:
+        other = (pair - updates.keys()).pop()
+        if profile.get(other) is not None:
+            return profile | {"review": True}
+    return profile | updates
+
+
 def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact]) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
@@ -34,32 +61,13 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact]) -> d
         if latest >= sequence or profile["review"]:
             return profile
 
-        try:
-            accepted = validate_facts(text, facts)
-        except ValueError:
-            return profile | {"review": True}
-
-        seen = set()
-        for fact in accepted:
-            previous = profile[fact.field]
-            if fact.field in seen or (
-                previous is not None and previous != fact.value and not fact.explicit_correction
-            ):
-                return profile | {"review": True}
-            seen.add(fact.field)
-
-        # Never pair a changed amount with a frequency from a different turn.
-        pair = {"installment_max", "cadence"}
-        if len(seen & pair) == 1:
-            other = (pair - seen).pop()
-            if profile[other] is not None:
-                return profile | {"review": True}
-
-        for fact in accepted:
+        profile = apply_turn(profile, text, facts)
+        if profile["review"]:
+            return profile
+        for fact in facts:
             conn.execute(
                 """INSERT INTO facts (event_id, field, value, evidence, revision)
                    VALUES (%s, %s, %s, %s, %s)""",
                 (event_id, fact.field, Jsonb(fact.value), fact.quote, sequence),
             )
-            profile[fact.field] = fact.value
         return profile

@@ -16,6 +16,10 @@ class ReviewRequired(Exception):
     """Safe to display or store as a review reason."""
 
 
+class ModelTimeout(ReviewRequired):
+    """The provider failed to respond within the request timeout."""
+
+
 class _Proposal(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     facts: list[Fact] = Field(min_length=1)
@@ -49,7 +53,7 @@ def _replay(turns: list[str]) -> dict:
     return index[tuple(turns)]
 
 
-def _live(text: str, prior: list[str]) -> dict:
+def _live(text: str, prior: list[str], usage: dict | None) -> dict:
     url = httpx.URL(os.getenv("MODEL_URL", "").strip())
     model = os.getenv("MODEL_ID", "").strip()
     key = os.getenv("MODEL_API_KEY", "").strip()
@@ -70,16 +74,22 @@ def _live(text: str, prior: list[str]) -> dict:
         })
         response.raise_for_status()
     envelope = _parse(response.content.decode("utf-8"))
+    if usage is not None:
+        match envelope:
+            case {"usage": {"total_tokens": int(total)}} if type(total) is int and total >= 0:
+                usage["total_tokens"] = total
     match envelope:
         case {"choices": [{"finish_reason": "stop", "message": {
             "role": "assistant", "content": str(content)
         } as message}]} if not (message.get("refusal") or message.get("tool_calls")):
+            if usage is not None:
+                usage["provider_response"] = True
             return _parse(content)
         case _:
             raise ReviewRequired("Invalid model response")
 
 
-def extract(text: str, history: list[dict], mode: str) -> list[Fact]:
+def extract(text: str, history: list[dict], mode: str, *, usage: dict | None = None) -> list[Fact]:
     try:
         prior = [turn["text"] for turn in history]
         if not all(isinstance(item, str) for item in [*prior, text]):
@@ -87,12 +97,12 @@ def extract(text: str, history: list[dict], mode: str) -> list[Fact]:
         if mode == "replay":
             proposal = _replay([*prior, text])
         elif mode == "live":
-            proposal = _live(text, prior)
+            proposal = _live(text, prior, usage)
         else:
             raise ReviewRequired("Unknown extraction mode")
         return validate_facts(text, _Proposal.model_validate(proposal).facts)
     except httpx.TimeoutException:
-        raise ReviewRequired("Model request timed out") from None
+        raise ModelTimeout("Model request timed out") from None
     except (httpx.HTTPError, httpx.InvalidURL):
         raise ReviewRequired("Model request failed") from None
     except (OSError, KeyError, TypeError, ValueError, RecursionError, OverflowError):
