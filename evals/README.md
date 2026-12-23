@@ -88,3 +88,37 @@ uv run --frozen python -m evals.dialogue_run report
 ```
 
 The first command can incur charges. It stores private responses in `reports/.captures/dialogue/` and resumes from the same cache if interrupted. The second runs offline and publishes [typed predictions](../reports/dialogue.json) and summary metrics. Provider replies and timing can vary between captures.
+
+## Qualification and review recovery
+
+The [60 buyer scripts](qualification/cases.jsonl) contain 148 turns. Each language group has 20 inquiries covering five ready, four ask, three review, three no-match, three nurture and two stopped outcomes. An independent reviewer checked the cumulative labels against the synthetic inventory. Two short replies in cases 038 and 044 assume a preceding viewing question. Every pipeline receives the same fixed messages even when it asks a different question. We checked for overlap with all 480 earlier conversations.
+
+### What changed after the first run
+
+The [initial comparison](../reports/qualification-initial.md) was the first evaluation on these scripts. Phase 13 and Phase 12 each got 15 decisions right. Both missed all 15 ready buyers. After seeing those totals we inspected cases 001–030, extended support for conversational phrasing and corrected one missed opt-out. We left the scripts and labels unchanged.
+
+The [revised comparison](../reports/qualification.md) shows the full replay and a separate check on cases 031–060. The split was chosen after the first run. It was never a second independent dataset. This second half had nine ready buyers and the first had six. The improvement on the first half did not carry over to the second. On either half, the model-assisted results measure extraction plus validation and routing.
+
+Recovery requires a correct final decision after an initial review. Single-turn scripts and expected reviews or stops are excluded. The report also holds the Phase 12 cohort fixed to show when the new workflow avoids a review altogether. Exact installment scoring requires both the amount and frequency on each labeled turn.
+
+### Provider calls
+
+An individual Gemini 3.5 Flash run hit quota after 10 histories. Those responses are excluded. We sent the 143 original eligible histories in eight groups with the same extraction instructions and an index for each buyer. No group included two histories from the same buyer. Gemini 3.7 Flash returned the first seven groups (126 histories). Its daily quota prevented the last group, so Gemini 3 Flash Preview processed the remaining 17. Grouping may affect the model's answers. Aggregate tokens include completed group responses only and do not represent total spending.
+
+We discarded the newly suppressed opt-out history before scoring the revised 142 histories. The same response is available to all pipelines for a given history. The 3.7-only row excludes entire scripts that required a Preview response. A local decision needs no provider call. The reports contain typed predictions and group numbers. API keys and raw responses stay private.
+
+### Verification
+
+Run `uv run --frozen pytest tests/test_qualification_report.py tests/test_grouped.py` to verify scores, group membership, dataset hashes and coverage offline. The [initial predictions](../reports/qualification-initial.json) and [revised predictions](../reports/qualification.json) are both included.
+
+To collect new responses using the current opt-out policy, configure the endpoint and key in the private environment file. These requests may incur charges. The provider models and quotas available to an account may change.
+
+```powershell
+$env:MODEL_ID = "gemini-3.7-flash"
+uv run --frozen --env-file .env.live python -m evals.grouped --only 1 2 3 4 5 6 7
+$env:MODEL_ID = "gemini-3-flash-preview"
+uv run --frozen --env-file .env.live python -m evals.grouped --only 8
+uv run --frozen python -m evals.dialogue_run report --qualification --grouped --last-model gemini-3-flash-preview
+```
+
+These commands resume private checkpoints and replace the revised report. The current detector skips the newly recognized opt-out before grouping, so fresh groups will differ from the original ones. Use `--original-groups` on the report command only when replaying the original private checkpoints. This reconstructs their order from the first run's request flags and removes the suppressed history before scoring.

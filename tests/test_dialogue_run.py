@@ -40,6 +40,35 @@ def test_interim_excludes_entire_unfinished_conversation(runner, monkeypatch):
     assert "Interim" in runner.render(record)
 
 
+def test_qualification_report_isolated_from_dialogue(runner, monkeypatch):
+    monkeypatch.setattr(runner, "QUALIFICATION", runner.DATA)
+    monkeypatch.setenv("MODEL_ID", "gemini-3.5-flash")
+    runner.main(["capture", "--qualification"])
+    runner.main(["report", "--qualification"])
+    record = json.loads((runner.REPORTS / "qualification.json").read_text("utf8"))
+    assert record["model"] == "gemini-3.5-flash"
+    assert set(record["results"]) == {"baseline", "live", "phase12", "hybrid"}
+    assert not (runner.REPORTS / "dialogue.json").exists()
+
+
+def test_grouped_report_shows_shared_cost_and_retries(runner, monkeypatch):
+    from evals import grouped
+
+    monkeypatch.setattr(runner, "QUALIFICATION", runner.DATA)
+    record = {"proposal": {"facts": []}, "error": None, "tokens": None,
+              "elapsed_ms": None, "attempts": 1}
+    record["group"] = 1
+    metadata = {"groups": 1, "histories": 1, "attempts": 3, "total_tokens": 100,
+                "models": ["gemini-3.7-flash"]}
+    monkeypatch.setattr(grouped, "load_groups", lambda model, **kw: ({("hello buyer",): record}, metadata))
+    runner.main(["report", "--qualification", "--grouped", "--model", "gemini-3.7-flash"])
+    report = json.loads((runner.REPORTS / "qualification.json").read_text("utf8"))
+    assert report["grouped"] == metadata
+    assert report["retries"] == 2
+    assert "100 tokens" in runner.render(report)
+    assert report["common_review"]["hybrid"] == [0, 0]
+
+
 def test_capture_isolated_and_resumable(runner):
     runner.main(["capture"])
     runner.main(["capture"])

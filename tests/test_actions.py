@@ -176,3 +176,17 @@ def test_consultant_can_confirm_fully_recorded_followup(agent, db, monkeypatch):
         assert response.status_code == 200
     assert response.json()["status"] == "ask"
     assert db.execute("SELECT count(*) FROM facts").fetchone() == (3,)
+
+
+def test_consultant_confirms_revised_limit_with_compound_evidence(agent, db, monkeypatch):
+    monkeypatch.setenv("EXTRACT_MODE", "hybrid")
+    for i, text in enumerate(["Budget 10m", "11m all in. Keys by end of 2029. 2 beds"]):
+        accept(Event(event_id=str(i), conversation_id="c1", text=text))
+    assert drain(2)["review"] == 1
+    body = {"event_id": "1", "revision": 2, "reason": "Buyer confirmed the change",
+            "facts": [{"field": "price_max", "value": 11000000, "quote": "11m all in"}]}
+    url = "/desk/c1/resolve"
+    invalid = dict(body["facts"][0], value=13000000)
+    assert agent.post(url, json=body | {"facts": [invalid]}).status_code == 422
+    assert agent.post(url, json=body).json()["status"] == "ask"
+    assert db.execute("SELECT count(*) FROM facts WHERE event_id='1'").fetchone() == (3,)

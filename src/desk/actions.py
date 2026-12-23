@@ -91,7 +91,16 @@ def resolve(conversation_id: Identifier, body: Resolution, session: Session = De
                     additions.append(fact)
                 elif fact != existing[fact.field]:
                     raise HTTPException(409, "Cannot replace verified evidence")
-            facts, incomplete = validate_partial(text, [*existing.values(), *additions])
+            from desk.qualification import covered
+
+            submitted = [*existing.values(), *additions]
+            facts, incomplete = validate_partial(text, submitted)
+            if incomplete:
+                # A compound turn may contain exact quotes outside the older
+                # validator's grammar. Require every field, value and full quote.
+                parsed = covered(text)
+                if parsed and set(parsed) == set(submitted):
+                    facts, incomplete = parsed, False
             if incomplete or len({f.field for f in body.facts}) != len(body.facts):
                 raise HTTPException(422, "Provide the missing evidence for this message")
         else:

@@ -220,3 +220,27 @@ def test_guided_qualification_survives_restart(stack):
             ).fetchone() == (7, 1)
     finally:
         stack.compose("up", "-d", "--wait", "api")
+
+
+def test_review_resolution_through_n8n(stack):
+    """The second delivery resolves just the uncertain viewing preference."""
+    try:
+        stack.compose("up", "-d", "--wait", "api", mode="hybrid")
+        with httpx.Client(base_url=stack.api, timeout=30) as buyer:
+            sim = start(buyer, "buyer")
+            cid = sim.split("/")[-1]
+            brief = ("Two bedrooms in Fifth Settlement. Price cap 10.5m, 1m upfront. "
+                     "290k quarterly. Keys by end of 2029. Maybe a visit.")
+            for text, expected in [(brief, "review"), ("عايز أعاين", "ready")]:
+                payload = {"event_id": uuid4().hex, "text": text}
+                assert buyer.post(sim + "/messages", json=payload).status_code == 202
+                wait_for(lambda: stack.db.execute(
+                    "SELECT status FROM conversations WHERE id=%s", (cid,)
+                ).fetchone(), (expected,))
+            assert stack.db.execute(
+                """SELECT e.sequence, e.state, count(f.field) FROM events e
+                   JOIN facts f USING (event_id) WHERE conversation_id=%s
+                   GROUP BY e.sequence, e.state ORDER BY e.sequence""", (cid,)
+            ).fetchall() == [(1, "done", 7), (2, "done", 1)]
+    finally:
+        stack.compose("up", "-d", "--wait", "api")

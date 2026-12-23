@@ -15,12 +15,13 @@ _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 
 
 def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
-            previous_hybrid: bool = False, phase11: bool = False) -> dict:
+            previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False) -> dict:
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
     profile = {}
     history = []
     results = []
+    holds = []
     question = None
     retried = False
     for text in turns:
@@ -37,16 +38,20 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             try:
                 if mode == "hybrid" and not previous_hybrid:
                     from desk.partial import extract_partial
+                    from desk.qualification import qualify
 
                     if not phase11:
-                        reply = interpret(text, history, question, retried)
+                        reply = interpret(text, history, question, retried, enhanced=not phase12)
                     if reply:
                         usage["total_tokens"] = 0
                         profile, _ = apply_reply(profile, text, reply)
                     else:
-                        facts, incomplete = extract_partial(text, history, usage)
+                        enhanced = not (phase11 or phase12)
+                        extractor = qualify if enhanced else extract_partial
+                        facts, incomplete = extractor(text, history, usage)
                         first = history[0]["text"] if len(history) == 1 else None
                         profile, _ = merge_partial(profile, text, facts, incomplete, first=first,
+                                                   enhanced=enhanced, holds=tuple(holds),
                                                    clarified=question if retried else None)
                 else:
                     facts = (baseline(text) if mode == "baseline"
@@ -62,6 +67,10 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
         retried = bool(reply and reply.retry)
         elapsed = (perf_counter() - start) * 1000
         profile["review"] = action == "review"
+        if profile["review"]:
+            holds.append(text)
+        else:
+            holds.clear()
         history.append({"text": text})
         results.append({
             "action": action,

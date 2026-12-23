@@ -33,6 +33,7 @@ def score(cases, gold, predictions):
     times, tokens = [], []
     timeouts = 0
     requests = responses = 0
+    grouped = False
     for case in cases:
         cid = case["id"]
         expected, actual = gold[cid], by_id[cid]
@@ -46,7 +47,9 @@ def score(cases, gold, predictions):
         turns = zip(case["turns"], expected["turns"], actual["turns"], strict=True)
         for i, (_, label, prediction) in enumerate(turns, 1):
             elapsed = prediction["elapsed_ms"]
-            if elapsed is None and prediction.get("error") and prediction.get("provider_requested"):
+            if elapsed is None and prediction.get("grouped") and prediction.get("provider_requested"):
+                grouped = True
+            elif elapsed is None and prediction.get("error") and prediction.get("provider_requested"):
                 pass  # Manually confirmed quota rejection with no measured latency.
             elif not isfinite(elapsed) or elapsed < 0:
                 raise ValueError("Invalid elapsed time")
@@ -81,8 +84,9 @@ def score(cases, gold, predictions):
     return {
         "confusion": confusion, "failures": failures, "fields": fields,
         "invented": invented, "pairs": pairs, "routes": routes,
-        "turns": len(times), "timeouts": timeouts,
+        "turns": len(tokens) if grouped else len(times), "timeouts": timeouts,
         "requests": requests, "responses": responses,
-        "median": median(times), "p95": sorted(times)[ceil(0.95 * len(times)) - 1],
+        "median": None if grouped else median(times),
+        "p95": None if grouped else sorted(times)[ceil(0.95 * len(times)) - 1],
         "tokens": None if None in tokens else sum(tokens),
     }

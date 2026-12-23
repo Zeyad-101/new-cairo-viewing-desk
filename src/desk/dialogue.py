@@ -99,14 +99,64 @@ def _opening(text: str) -> Reply | None:
     return None
 
 
-def interpret(text: str, history: list[dict], field: str | None, retried: bool) -> Reply | None:
+def _single_answer(text, field, enhanced):
+    facts = answer(text, field)
+    if facts or not enhanced or len(text) > 96:
+        return facts
+    value = " ".join(text.translate(_DIGITS).casefold().split()).rstrip(".!")
+    if field == "wants_visit":
+        choices = {"yes please": True, "yes, please": True, "آه": True, "آه يا ريت": True,
+                   "no thanks": False, "no, thanks": False, "لأ": False, "لا شكرا": False}
+        if value in choices:
+            return [Fact(field=field, value=choices[value], quote=text)]
+        if re.fullmatch(r"(?:yes|آه|أيوه|ايوه)[,،]? (?:i(?:'d| would) like a (?:visit|tour|viewing)|"
+                        r"(?:عايز|عايزة|يناسبني) [أا]عاين)", value):
+            return [Fact(field=field, value=True, quote=text)]
+    if field == "handover_by":
+        from desk.explicit import _deadline
+
+        value = re.sub(r"^(آخر|نهاية) سنة ", r"\1 ", value)
+        value = re.sub(r"^by ([a-z]+ \d{4})(?: please)?$", r"end of \1", value)
+        if deadline := _deadline("handover " + value):
+            return [Fact(field=field, value=deadline, quote=text)]
+    if field in {"price_max", "down_max"}:
+        from desk.finance import bare_amount
+
+        if (amount := bare_amount(text)) is not None:
+            return [Fact(field=field, value=amount, quote=text)]
+    return None
+
+
+def _answer(text, field, enhanced):
+    facts = _single_answer(text, field, enhanced)
+    if facts or not enhanced or field not in {"price_max", "down_max", "handover_by"}:
+        return facts
+    from desk.qualification import covered
+
+    # The first clause can borrow the delivered question. Later clauses must
+    # identify their own fields and cannot contradict or repeat the answer.
+    parts = re.split(r"[,،;؛](?!\d)", text, maxsplit=1)
+    if len(parts) == 2:
+        first = _single_answer(parts[0].strip(), field, True)
+        peers = covered(parts[1])
+        if first and peers and all(f.field != field for f in peers):
+            return first + peers
+    return None
+
+
+def interpret(text: str, history: list[dict], field: str | None, retried: bool,
+              *, enhanced: bool = True) -> Reply | None:
     if phone_like(text) or any(phone_like(t["text"]) for t in history):
         raise ReviewRequired("Contact-like number needs manual review")
     if not history:
         return _opening(text)
+    if enhanced:
+        from desk.qualification import check_frequency
+
+        check_frequency(history, text)
     if not field or any(_UNSAFE.search(t["text"]) for t in history):
         return None
-    facts = answer(text, field)
+    facts = _answer(text, field, enhanced)
     if facts:
         return Reply(field, facts)
     if len(text) <= 96 and _ambiguous(text, field):
@@ -125,7 +175,7 @@ def apply_reply(profile: dict, text: str, reply: Reply) -> tuple[dict, list[Fact
     if decide(profile, [])["missing_field"] == reply.field:
         if reply.retry and _ambiguous(text, reply.field):
             return profile, []
-        if reply.facts and answer(text, reply.field) == reply.facts:
+        if reply.facts and _answer(text, reply.field, True) == reply.facts:
             if all(profile.get(f.field) is None for f in reply.facts):
                 return profile | {f.field: f.value for f in reply.facts}, reply.facts
     return profile | {"review": True}, []

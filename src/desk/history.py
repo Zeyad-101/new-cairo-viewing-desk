@@ -28,13 +28,22 @@ def _clarifies_amount(first: str | None, updates: dict) -> bool:
 
 def merge_partial(profile: dict, text: str, facts: list[Fact],
                   incomplete: bool, *, first: str | None = None,
-                  clarified: str | None = None) -> tuple[dict, list[Fact]]:
+                  clarified: str | None = None, enhanced: bool = False,
+                  holds: tuple[str, ...] = ()) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
     if profile.get("stopped") or profile.get("manual_hold"):
         return profile, []
-    candidates, rejected = validate_partial(text, facts)
+    from desk.qualification import covered, pending_issue, resolved
+
+    issue = pending_issue(text) if enhanced and incomplete else None
+    if issue and issue[2] == facts:
+        candidates, rejected = facts, True
+    elif enhanced and facts and not incomplete and covered(text) == facts:
+        candidates, rejected = facts, False
+    else:
+        candidates, rejected = validate_partial(text, facts)
     changes = {}
     blocked = set()
     for fact in candidates:
@@ -50,11 +59,30 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
     accepted = [fact for key, fact in changes.items() if key not in blocked]
     updates = {fact.field: fact.value for fact in accepted}
     review = bool(incomplete or rejected or blocked or not accepted)
+    # A frequency alongside verified requirements is enough to ask for a
+    # complete schedule. Never save it on its own or replace an existing pair.
+    if (issue and issue[0] == "cadence" and issue[2] == accepted and accepted
+            and not any(profile.get(key) is not None for key in pair)
+            and all((profile | updates).get(key) is not None for key in FIELDS[:4])):
+        review = False
     if clarified and clarified not in updates:
         review = True
-    if (profile.get("review") and not updates.keys() >= set(FIELDS)
-            and not _clarifies_amount(first, updates)):
-        review = True
+    if profile.get("review"):
+        complete = updates.keys() >= set(FIELDS)
+        if enhanced and complete:
+            for held in holds:
+                conflicts = {f.field for f in covered(held)
+                             if profile.get(f.field) is not None and profile[f.field] != f.value}
+                if conflicts - {f.field for f in accepted if f.explicit_correction}:
+                    review = True
+                if pending_issue(held) and not resolved(held, profile, accepted):
+                    review = True
+                if (_MONEY.fullmatch(held.strip().translate(_DIGITS).casefold())
+                        and not _clarifies_amount(held, updates)):
+                    review = True
+        elif not complete and not _clarifies_amount(first, updates):
+            if not (enhanced and len(holds) == 1 and resolved(holds[0], profile, accepted)):
+                review = True
     return profile | updates | {"review": review}, accepted
 
 
@@ -120,6 +148,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
             profile, facts = apply_reply(profile, text, reply)
         elif hybrid:
             first = None
+            holds = ()
             if profile["review"]:
                 previous = conn.execute(
                     """SELECT state, extractor_mode, failure_reason, text FROM events
@@ -130,8 +159,12 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                     return profile | {"manual_hold": True}
                 if sequence == 2:
                     first = previous[3]
+                holds = tuple(row[0] for row in conn.execute(
+                    """SELECT text FROM events WHERE conversation_id = %s
+                       AND sequence < %s AND state = 'review' ORDER BY sequence""", (cid, sequence)
+                ))
             profile, facts = merge_partial(profile, text, facts, incomplete, first=first,
-                                           clarified=clarified)
+                                           clarified=clarified, enhanced=True, holds=holds)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:

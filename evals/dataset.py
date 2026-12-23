@@ -115,8 +115,10 @@ def load(root: Path = _ROOT, *, verify: bool = True) -> tuple[list[dict], dict[s
             raise ValueError(f"{key} expected one label per turn")
         for i, label in enumerate(labels, 1):
             _validate_turn(label, turns[:i], f"{key} turn {i}")
+    quotas = ({"ready": 5, "ask": 4, "review": 3, "no_match": 3, "nurture": 3, "stopped": 2}
+              if root.name == "qualification" else _QUOTAS)
     for language, observed in counts.items():
-        if observed != _QUOTAS:
+        if observed != quotas:
             raise ValueError(f"Wrong action counts for {language}: {observed}")
     _check_overlap(cases)
     return list(cases.values()), gold

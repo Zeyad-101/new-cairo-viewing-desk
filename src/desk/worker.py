@@ -202,13 +202,13 @@ def drain(limit: int, execution_id: str = "local") -> dict:
             incomplete = False
             reply = None
             if mode == "hybrid":
-                from desk.partial import extract_partial
+                from desk.qualification import qualify
 
                 reply = interpret(claim.text, claim.history, claim.question, claim.retried)
                 if reply:
                     facts = reply.facts
                 else:
-                    facts, incomplete = extract_partial(claim.text, claim.history)
+                    facts, incomplete = qualify(claim.text, claim.history)
             else:
                 facts = extract(claim.text, claim.history, mode)
         except ReviewRequired as exc:

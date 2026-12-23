@@ -79,3 +79,16 @@ The worker saves the field with each delivered question in one transaction. Only
 For a bedroom range, two budgets, an incomplete payment, a year without a deadline or an uncertain viewing preference, Midan can ask one more specific question. If the buyer still leaves that field unresolved, the conversation goes to review. The worker never combines an amount and frequency from separate replies. Stop requests take precedence.
 
 See the [dialogue comparison](../reports/dialogue.md) and [how to reproduce it](../evals/README.md#dialogue-benchmark).
+
+## Recovering a buyer brief
+
+In hybrid mode, send these two messages in the same conversation. Wait for the first message to finish processing.
+
+1. “Two bedrooms in Fifth Settlement. Price cap 10.5m, 1m upfront. 290k quarterly. Keys by end of 2029. Maybe a visit.”
+2. “عايز أعاين”
+
+The first message supplies seven verified fields. The uncertain viewing preference puts the inquiry into review. The second message confirms an in-person visit. The worker records the eighth fact against that message, closes the evidence review and leaves the viewing for consultant approval. The n8n integration test checks both event states and the seven-plus-one evidence split.
+
+The same recovery path handles a choice between bedroom counts, a percentage replaced by an absolute deposit, and an installment restated with its frequency. It checks the new answer against the original issue and any earlier verified details. A conflicting budget requires an explicit correction. Multiple outstanding reviews cannot be dismissed with a single short answer. Manual holds and opt-outs stay in force.
+
+Only the first clause of a compound answer can borrow a delivered question. For example, after a handover question, “By December 2029, I'd like a visit” supplies a deadline and a separate viewing request. The parser treats an explicit “by” month or year as the end of that period. The consultant can inspect both original quotes.

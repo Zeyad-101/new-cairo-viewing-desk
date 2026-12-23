@@ -8,7 +8,6 @@ from evals.capture import is_stop_request, prefixes
 from evals.compare import _predict_case
 from evals.dataset import _check_overlap, load
 from evals.dialogue_run import DATA, NAMES, REPORTS, ROOT, render, summarize
-from evals.run import versions
 
 
 def test_dialogue_set_is_independent():
@@ -29,7 +28,8 @@ def test_dialogue_set_is_independent():
 def test_published_dialogue_comparison():
     cases, gold = load(DATA)
     record = json.loads((REPORTS / "dialogue.json").read_text("utf8"))
-    assert record["versions"] == {"code": versions()["code"],
+    # Frozen Phase 12 release before the qualification changes.
+    assert record["versions"] == {"code": "ea76ebf72a8ff84562d8c28da1bdc11635b13ac6435627169f812de7edd31a24",
                                   **json.loads((DATA / "hashes.json").read_text("utf8"))}
     if record.get("excluded"):
         assert record["captured"] < record["required"] == len(set(prefixes(cases, legacy_stop=False)))

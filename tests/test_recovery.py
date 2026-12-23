@@ -14,7 +14,8 @@ def send(i, text):
 
 def test_conflict_keeps_independent_fields_and_recovers(db, monkeypatch):
     monkeypatch.setenv("EXTRACT_MODE", "hybrid")
-    turns = ["budget 10m", "budget 11m. 2 beds", "1m down", FULL]
+    turns = ["budget 10m", "budget 11m. 2 beds", "1m down",
+             FULL.replace("Budget", "Correction, budget").replace("Before", "Delivery before")]
     assert send(1, turns[0])["review"] == 0
     assert send(2, turns[1])["review"] == 1
     assert db.execute("SELECT field, evidence FROM facts WHERE event_id='2'").fetchall() == [
@@ -22,7 +23,7 @@ def test_conflict_keeps_independent_fields_and_recovers(db, monkeypatch):
     ]
     assert send(3, turns[2])["review"] == 1
     assert db.execute("SELECT status, due_at FROM conversations").fetchone() == ("review", None)
-    assert send(4, FULL)["review"] == 0
+    assert send(4, turns[3])["review"] == 0
     assert db.execute("SELECT status FROM conversations").fetchone() == ("ready",)
     assert db.execute("SELECT count(*) FROM facts WHERE event_id='4'").fetchone() == (8,)
     assert db.execute("SELECT count(*) FROM events WHERE state='review'").fetchone() == (0,)

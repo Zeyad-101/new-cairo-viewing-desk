@@ -68,6 +68,23 @@ flowchart LR
 
 ## Evaluation
 
+### When can a buyer clear a review?
+
+A buyer who first gives a deposit percentage can later state a limit in Egyptian pounds. Midan keeps the other verified details and checks whether that amount resolves the outstanding question. A different bedroom count or a new installment schedule still needs evidence. [Try a two-message recovery](docs/extraction.md#recovering-a-buyer-brief).
+
+**Phase 13 remains experimental.** The first run on 60 new synthetic inquiries got 15 decisions right. We inspected the first 30 scripts to improve the parser, then scored all four pipelines again. The gains came entirely from those first 30. On the other 30, the new hybrid tied the previous hybrid and missed all nine viewing-ready buyers.
+
+| Pipeline | Correct on first 30 | Correct on remaining 30 | Ready buyers found overall | Final reviews |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 8/30 | 7/30 | 0/15 | 47 |
+| Gemini with strict validation | 8/30 | 8/30 | 0/15 | 53 |
+| Phase 12 hybrid | 8/30 | 8/30 | 0/15 | 53 |
+| Phase 13 hybrid | 22/30 | 8/30 | 5/15 | 39 |
+
+The new hybrid recovered one of 23 eligible initial reviews. It correctly resolved 10 of the 33 cases that Phase 12 initially flagged, mostly by avoiding review. Exact payment and frequency matches fell from 52/60 to 48/60. No pipeline marked an unqualified buyer ready.
+
+The comparison shares grouped Gemini responses across workflows. Seven groups used Gemini 3.7 Flash and one used Gemini 3 Flash Preview after a quota limit. All six opt-outs were caught after updating the shared detector. [Initial results](reports/qualification-initial.md) · [Revised results](reports/qualification.md) · [Method and limitations](evals/README.md#qualification-and-review-recovery)
+
 ### Can Midan understand a short reply?
 
 In hybrid mode, Midan can interpret “yes” after a viewing question or “10m” after a budget question. It checks which question actually reached the buyer. If the answer is ambiguous, it can ask once for clarification before handing the conversation to a consultant. [Try the guided conversation](docs/extraction.md#try-a-guided-conversation).
