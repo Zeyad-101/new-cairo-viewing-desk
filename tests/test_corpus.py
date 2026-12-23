@@ -11,6 +11,7 @@ from desk.store import is_stop_request
 from evals.dataset import load
 from evals.inference import predict
 from evals.metrics import score
+from evals.run import gate, section, versions
 
 INVENTORY = Path(__file__).parents[1] / "data/units.json"
 
@@ -54,7 +55,10 @@ def test_published_baseline_reproduces_without_gold_input():
     saved = json.loads((root / "baseline.json").read_text("utf8"))
     rows = saved["predictions"]
     assert saved["mode"] == "baseline"
+    assert saved["versions"] == versions()
     observed = score(cases, gold, rows)
+    assert gate(observed["pairs"], 95) == "Pass"
+    assert gate(observed["routes"], 90) == "Pass"
     assert not observed["invented"]["price_max"]
     for case, row in zip(cases, rows, strict=True):
         result = predict(case["turns"], "baseline")
@@ -64,4 +68,4 @@ def test_published_baseline_reproduces_without_gold_input():
             assert new | {"elapsed_ms": old["elapsed_ms"]} == old
     report = (root / "evaluation.md").read_text("utf8")
     assert "supported vocabulary" in report
-    assert "mixed-24" in report
+    assert "\n".join(section("baseline", observed)) in report

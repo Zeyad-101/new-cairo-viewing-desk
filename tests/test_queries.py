@@ -2,6 +2,35 @@ from desk.store import Event, accept
 from desk.visits import approve, reserve
 
 
+def _open_desk(client, monkeypatch):
+    monkeypatch.setenv("SESSION_SECRET", "test-only")
+    client.get("/")
+    return client.post("/start", data={"role": "consultant", "token": client.cookies["entry_csrf"]})
+
+
+def test_booking_followup_needs_review_without_requalification(client, ready, slot_ids, monkeypatch):
+    offer = approve("one", ready("one"), "A", slot_ids[:1], "Dina")
+    reserve("pick", "one", offer["offer_id"], slot_ids[0])
+    accept(Event(event_id="change", conversation_id="one", text="Can I change the time?"))
+
+    inbox = _open_desk(client, monkeypatch)
+    assert 'data-status="review"' in inbox.text
+    assert "Review follow-up" in inbox.text
+    assert "Queued" not in inbox.text
+    page = client.get("/desk/one")
+    assert "Review follow-up" in page.text
+    assert page.context["item"]["status"] == "booked"
+    assert page.context["item"]["booking"]["slot_id"] == slot_ids[0]
+    assert "Recheck eligibility" not in page.text
+
+
+def test_stopped_inquiry_is_not_queued(client, monkeypatch):
+    accept(Event(event_id="stop", conversation_id="one", text="STOP"))
+    inbox = _open_desk(client, monkeypatch)
+    assert "Contact stopped" in inbox.text
+    assert "Queued" not in inbox.text
+
+
 def test_inbox_prioritizes_overdue_then_time_since_latest_turn(db):
     for cid, minutes in [("recent", 4), ("older", 33), ("due", 2)]:
         accept(Event(event_id=cid, conversation_id=cid, text=cid))

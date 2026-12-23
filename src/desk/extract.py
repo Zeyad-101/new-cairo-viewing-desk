@@ -100,7 +100,8 @@ def extract(text: str, history: list[dict], mode: str, *, usage: dict | None = N
             proposal = _live(text, prior, usage)
         else:
             raise ReviewRequired("Unknown extraction mode")
-        return validate_facts(text, _Proposal.model_validate(proposal).facts)
+        return validate_facts(text, _Proposal.model_validate(proposal).facts,
+                              require_coverage=mode == "live")
     except httpx.TimeoutException:
         raise ModelTimeout("Model request timed out") from None
     except (httpx.HTTPError, httpx.InvalidURL):

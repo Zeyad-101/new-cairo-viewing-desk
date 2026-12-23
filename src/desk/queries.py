@@ -15,16 +15,20 @@ _SUMMARY = """
     SELECT c.id, c.status, c.owner, c.revision,
            coalesce(c.due_at <= now(), false) AS overdue,
            now() - e.received_at AS waiting, e.text AS last_text,
-           e.language, e.extractor_mode AS mode
+           e.language, e.extractor_mode AS mode, e.state AS event_state
     FROM conversations c
     JOIN LATERAL (
-        SELECT received_at, text, language, extractor_mode FROM events
+        SELECT received_at, text, language, extractor_mode, state FROM events
         WHERE conversation_id = c.id ORDER BY sequence DESC LIMIT 1
     ) e ON true
 """
 
 
 def _summary(row):
+    # A change request needs agent review while the reservation stays booked.
+    follow_up = row["status"] == "booked" and row["event_state"] == "review"
+    row["queue_status"] = "review" if follow_up else row["status"]
+    row["action"] = "follow_up" if follow_up else row["status"]
     minutes = max(0, int(row.pop("waiting").total_seconds() // 60))
     if minutes >= 1440:
         row["age"] = f"{minutes // 1440}d"

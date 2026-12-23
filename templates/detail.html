@@ -2,7 +2,7 @@
 {% block content %}
 {% set path='/desk/' ~ item.id %}
 <div class="heading"><div><a class="back" href="/desk">← All inquiries</a>
-<h1>{{ item.id }} <span class="tag {{ item.status }}">{{ actions.get(item.status,item.status) }}</span></h1>
+<h1>{{ item.id }} <span class="tag {{ item.queue_status }}">{{ actions.get(item.action,item.action) }}</span></h1>
 <small>{{ item.owner or 'Unassigned' }} · {{ item.age }} since last message · Revision {{ item.revision }}</small></div>
 <div class="buttons">
 {% if item.status not in ['stopped','offered'] and item.owner!=session.subject %}
@@ -10,7 +10,7 @@
 <form method="post" action="{{ path }}/buyer"><input type="hidden" name="token" value="{{ session.csrf }}"><button>Open buyer view</button></form>
 </div></div>
 {% if item.pending %}<p>Processing the latest message. Refresh before sending an offer.</p>{% endif %}
-{% if item.booking %}<p class="notice">{{ item.booking.visit_type }} · {{ item.booking.address }} · {{ item.booking.label }}</p>{% endif %}
+{% if item.booking %}<p class="notice">{% if item.action=='follow_up' %}Viewing booked · {% endif %}{{ item.booking.visit_type }} · {{ item.booking.address }} · {{ item.booking.label }}</p>{% endif %}
 <div class="columns">
 <div>
 <section class="panel pad"><h2>Conversation</h2>{% include 'thread.html' %}</section>

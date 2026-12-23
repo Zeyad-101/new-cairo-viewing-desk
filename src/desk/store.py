@@ -70,12 +70,12 @@ def _existing_receipt(conn: psycopg.Connection, event: Event) -> dict | None:
 
 
 _STOP = re.compile(
-    r"(?:no thanks )?(?:(?:please|من فضلك|لو سمحت|رجاء) )?"
+    r"(?:no thanks (?:and )?)?(?:i want you to )?(?:(?:please|من فضلك|لو سمحت|رجاء) )?"
     r"(?:stop(?: please)?$"
     r"|stop (?:contacting|messaging|texting|calling)(?: me|(?: please)?$)"
-    r"|stop (?:sending (?:me )?)?(?:all )?messages"
+    r"|stop (?:sending (?:me )?)?(?:all )?(?:messages|texts)"
     r"|(?:i want to )?(?:unsubscribe(?: me)?|opt out)|remove me from your list"
-    r"|(?:do not|don't|dont) (?:contact|message|text|call) me|no more messages"
+    r"|(?:do not|don't|dont) (?:contact|message|text|call) me|no more (?:messages|texts)"
     r"|(?:ا?وقف|اوقفوا|وقفوا) (?:الرسائل|الرسايل|التواصل)"
     r"|لا (?:تتواصل معي|تراسلني|ترسل لي رسائل)"
     r"|(?:ما ?|م)(?:تبعتليش|تكلمنيش|تتصلش بيا)"

@@ -81,8 +81,8 @@ class Fact(BaseModel):
 
 _BREAK = re.compile(r"[،؛;!?\n؟]|[.,](?!\d)|\s+(?:and\s+|و(?=معايا|مقدم|قسط))", re.I)
 _BEDS = {1: "one", 2: "two", 3: "three", 4: "four"}
-_VISIT = r"\b(?:visit|viewing|tour|أعاين|اعاين|معاينة|أزور|ازور)\b"
-_NEGATIVE = r"\b(?:no|not|cannot|[a-z]+n['’]t|لا|مش|بدون|غير|ليس)\b"
+_VISIT = r"\b(?:visit|viewing|tour|(?:to|can i|could i) view|أعاين|اعاين|معاينة|أزور|ازور)\b"
+_NEGATIVE = r"\b(?:no|not|never|cannot|[a-z]+n['’]t|لا|مش|بدون|غير|ليس)\b"
 _UNCERTAIN = r"\b(?:maybe|perhaps|might|possibly|or|احتمال|يمكن|أو|او)\b"
 
 
@@ -107,6 +107,8 @@ def _supported(fact: Fact, clause: str) -> bool:
     if fact.field == "district":
         return bool(re.search(r"\b(?:التجمع(?: الخامس)?|fifth settlement|5th settlement)\b", quote))
     if fact.field == "bedrooms":
+        if len(re.findall(r"\b(?:bedrooms?|beds?|غرف|غرفتين)\b", clause)) > 1:
+            return False
         if value == 2 and "غرفتين" in quote:
             return True
         return bool(re.search(rf"\b(?:{value}|{_BEDS.get(value, value)})[ -]*(?:bedrooms?|beds?|غرف)\b", quote))
@@ -127,7 +129,9 @@ def _supported(fact: Fact, clause: str) -> bool:
         ))
     if fact.field == "visit_preference":
         return bool(re.search(r"\b(?:saturday|السبت)\b", quote))
-    if re.search(_VISIT, quote) or re.search(r"\b(?:to|can i|could i) view\b", quote):
+    if re.search(_VISIT, quote):
+        if re.search(r"\b(?:how long|how much|what is|what does|duration|مدة|تكلفة)\b", clause):
+            return False
         return value == (not re.search(_NEGATIVE, clause))
     return clause.strip() in ({"yes", "نعم", "أيوه", "ايوه"} if value else {"no", "لا"})
 

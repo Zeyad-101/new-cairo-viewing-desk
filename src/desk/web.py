@@ -22,6 +22,7 @@ router = APIRouter()
 templates = Jinja2Templates(directory=ROOT / "templates")
 replays = json.loads((ROOT / "data/replays.json").read_text(encoding="utf8"))
 actions = {
+    "follow_up": "Review follow-up",
     "ask": "Awaiting reply", "ready": "Offer viewing", "booked": "Viewing booked",
     "offered": "Offer sent", "review": "Check evidence", "stopped": "Contact stopped",
     "no_match": "No match", "nurture": "Follow up later", "pending": "Processing",
