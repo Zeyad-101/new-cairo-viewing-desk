@@ -17,3 +17,36 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 ## Run boundaries
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
+
+## Fresh qualification challenge
+
+The [three-way report](../reports/challenge.md) uses 120 new synthetic conversations with 201 buyer turns.
+Each language group contains 10 ready buyers, 8 who need a question, 6 reviews, 6 without a match,
+5 for nurture and 5 opt-outs. Some situations recur across languages. A separate reviewer checked
+the [labels](challenge/gold.jsonl) before the live run. The loader verifies hashes and tests check for
+overlap with the original benchmark. The model receives only the extraction instructions and buyer messages.
+
+The first comparison preserves the original stop detector, including its misses.
+Only use these scripts with the frozen synthetic inputs. The application uses the updated detector.
+The report shows a separate replay after that change. Keep both sets frozen and use new cases for
+future estimates of performance on unseen language.
+
+To check the published results offline, run `uv run --frozen pytest tests/test_challenge.py`.
+To repeat the provider experiment, put the following in a private, ignored `.env.live` and supply a Gemini key.
+
+```dotenv
+MODEL_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+MODEL_ID=gemini-3.1-flash-lite
+MODEL_API_KEY=
+```
+
+```powershell
+uv run --frozen --env-file .env.live python -m evals.capture
+uv run --frozen python -m evals.challenge_report
+```
+
+The first command can incur charges. It checkpoints each unique history under `reports/.captures/`.
+Repeat it to resume after a quota interruption. Keep that directory private. The second command runs
+offline and rewrites the published results. Both model pipelines use the same response whenever they
+request the same history. Their token counts overlap and should not be added to estimate a bill.
+Fresh provider responses and timings can vary.

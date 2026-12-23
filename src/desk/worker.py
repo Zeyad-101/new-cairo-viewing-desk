@@ -127,7 +127,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None) ->
         language = _language(claim.text)
         action = "review"
         if failure is None:
-            profile = record_turn(conn, claim.event_id, facts)
+            profile = record_turn(conn, claim.event_id, facts, hybrid=mode == "hybrid")
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
             action = route["action"]

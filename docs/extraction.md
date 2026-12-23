@@ -44,3 +44,13 @@ try {
 ```
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
+
+## Hybrid qualification
+
+Hybrid mode runs the same rules extractor used for the baseline. It checks whether the proposed fields cover the message, including financial amounts and viewing intent. A supported message such as `280k quarterly` can be processed locally. Certain risky inputs, including instructions to override the system, go straight to a consultant.
+
+For unresolved turns, the model receives the original buyer message and prior buyer messages. It proposes facts and exact quotes. The validator recognizes additional phrases such as “each quarter” and “أوضتين” while preserving the source text. Missing evidence, conflicting details and model errors can all cause review. A review holds the previous confirmed profile until a consultant resolves it. Opt-outs are handled at intake.
+
+To try this locally, set `EXTRACT_MODE=hybrid` and the three model variables in your private Compose `.env`. Rebuild the API with the command above. The UI shows the configured mode. The replay buttons are available only in replay mode. Model requests can incur charges. Never use this demonstration with customer records.
+
+The [three-way comparison](../reports/challenge.md) runs independently of Docker. See [how to reproduce it](../evals/README.md#fresh-qualification-challenge).

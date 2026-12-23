@@ -1,0 +1,43 @@
+"""Compare independent predictions using the same captured provider attempts."""
+
+from unittest.mock import patch
+
+from desk.extract import ModelTimeout, ReviewRequired
+from evals.inference import predict
+
+
+def _predict_case(case, mode, responses, legacy_stop):
+    latency = {}
+
+    def captured(text, prior, usage):
+        key = (*prior, text)
+        record = responses.get(key)
+        if not isinstance(record, dict) or not {"proposal", "error", "elapsed_ms", "tokens"} <= record.keys():
+            # A KeyError would be converted into a review by the extractor.
+            raise RuntimeError(f"Missing capture for {case['id']} turn {len(key)}")
+        latency[len(prior)] = record["elapsed_ms"]
+        if usage is not None:
+            usage["total_tokens"] = record["tokens"]
+            usage["provider_response"] = record["error"] is None
+        if record["error"] == "timeout":
+            raise ModelTimeout("Model request timed out")
+        if record["error"] is not None:
+            raise ReviewRequired(record["error"])
+        return record["proposal"]
+
+    with patch("desk.extract._live", captured):
+        prediction = predict(case["turns"], mode, legacy_stop=legacy_stop)
+    for index, elapsed in latency.items():
+        turn = prediction["turns"][index]
+        turn["elapsed_ms"] = None if elapsed is None else turn["elapsed_ms"] + elapsed
+    return {"id": case["id"], **prediction}
+
+
+def compare(cases, gold, responses, *, legacy_stop=True):
+    """Return raw predictions. Only check label alignment before inference."""
+    if len(cases) != len(gold) or {case["id"] for case in cases} != set(gold):
+        raise ValueError("Expected one label per conversation")
+    return {
+        mode: [_predict_case(case, mode, responses, legacy_stop) for case in cases]
+        for mode in ("baseline", "live", "hybrid")
+    }

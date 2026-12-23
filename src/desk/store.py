@@ -83,13 +83,44 @@ _STOP = re.compile(
 )
 
 
-def is_stop_request(text: str) -> bool:
+_CONTACT_STOP = re.compile(
+    r"(?:actually )?(?:(?:please|من فضلك|لو سمحت(?:وا)?|بعد اذنك(?:وا)?|يا ?ريت) )?"
+    r"(?:(?:delete|remove|erase) my (?:phone )?number"
+    r"|stop (?:all )?calls|stop (?:calling|texting|messaging) and (?:calling|texting|messaging) me"
+    r"|(?:take me off|remove me from) (?:your|the) (?:(?:contact|mailing|calling) )?list"
+    r"|no more (?:sales |marketing )?(?:calls|messages|texts)"
+    r"|(?:امسح|شيل|احذف)(?:وا)? (?:رقمي|نمرتي)"
+    r"|شيل(?:و)?ني من (?:القايم[ةه]|القائم[ةه])"
+    r"|(?:الغوا|الغي|تلغوا) اشتراكي"
+    r"|(?:ما ?|م)تبعتوش (?:حاجة تاني|رسايل|رسائل)"
+    r"|محدش (?:يتواصل معايا|يكلمني)(?: تاني|$)"
+    r"|(?:بلاش|وقف(?:وا)?) (?:اي )?(?:تواصل|مكالمات|رسائل|رسايل))\b"
+)
+
+# Mask quoted examples before splitting, including punctuation inside the quotes.
+_QUOTED = re.compile(r'''"[^"]*"|“[^”]*”|«[^»]*»|‘[^’]*’|(?<!\w)'[^']*'(?!\w)''')
+
+
+def is_stop_request(text: str, *, legacy: bool = False) -> bool:
+    """Only use legacy mode to reproduce pre-correction benchmark results."""
     # Match commands at clause boundaries so "don't stop contacting me" stays active.
+    if not legacy:
+        text = _QUOTED.sub("…", text)
     normalized = unicodedata.normalize("NFKC", text).casefold().replace("’", "'")
     normalized = re.sub(r"[ـً-ْ]", "", normalized)
     normalized = re.sub("[أإآ]", "ا", normalized)
     clauses = re.split(r"[,،.!?؟;؛\n]+", normalized)
-    return any(_STOP.match(" ".join(clause.split())) for clause in clauses)
+    commands = (" ".join(clause.split()) for clause in clauses)
+    for command in commands:
+        if _STOP.match(command):
+            return True
+        if not legacy:
+            for part in re.split(r"\s+(?:but|and)\s+", command):
+                if _STOP.match(part.removeprefix("actually ")) or _CONTACT_STOP.match(part):
+                    return True
+            if _CONTACT_STOP.match(command):
+                return True
+    return False
 
 
 def emit_once(

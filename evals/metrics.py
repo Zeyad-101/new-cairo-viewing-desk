@@ -46,9 +46,12 @@ def score(cases, gold, predictions):
         turns = zip(case["turns"], expected["turns"], actual["turns"], strict=True)
         for i, (_, label, prediction) in enumerate(turns, 1):
             elapsed = prediction["elapsed_ms"]
-            if not isfinite(elapsed) or elapsed < 0:
+            if elapsed is None and prediction.get("error") and prediction.get("provider_requested"):
+                pass  # Manually confirmed quota rejection with no measured latency.
+            elif not isfinite(elapsed) or elapsed < 0:
                 raise ValueError("Invalid elapsed time")
-            times.append(elapsed)
+            else:
+                times.append(elapsed)
             tokens.append(prediction["tokens"])
             requests += prediction.get("provider_requested", False)
             responses += prediction.get("provider_response", False)

@@ -96,12 +96,24 @@ def extract(text: str, history: list[dict], mode: str, *, usage: dict | None = N
             raise ReviewRequired("Invalid buyer text")
         if mode == "replay":
             proposal = _replay([*prior, text])
+        elif mode == "hybrid":
+            from desk.hybrid import local_facts
+
+            if usage is not None:
+                usage["total_tokens"] = 0
+            facts = local_facts(text, prior)
+            if facts is not None:
+                return facts
+            if usage is not None:
+                usage.pop("total_tokens")
+                usage["provider_requested"] = True
+            proposal = _live(text, prior, usage)
         elif mode == "live":
             proposal = _live(text, prior, usage)
         else:
             raise ReviewRequired("Unknown extraction mode")
         return validate_facts(text, _Proposal.model_validate(proposal).facts,
-                              require_coverage=mode == "live")
+                              require_coverage=mode == "live", hybrid=mode == "hybrid")
     except httpx.TimeoutException:
         raise ModelTimeout("Model request timed out") from None
     except (httpx.HTTPError, httpx.InvalidURL):

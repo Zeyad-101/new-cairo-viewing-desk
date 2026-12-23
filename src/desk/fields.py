@@ -86,8 +86,7 @@ _NEGATIVE = r"\b(?:no|not|never|cannot|[a-z]+n['’]t|لا|مش|بدون|غير|
 _UNCERTAIN = r"\b(?:maybe|perhaps|might|possibly|or|احتمال|يمكن|أو|او)\b"
 
 
-def _supported(fact: Fact, clause: str) -> bool:
-    quote = fact.quote.translate(_DIGITS).casefold()
+def _supported(fact: Fact, clause: str, quote: str) -> bool:
     value = fact.value
     if fact.explicit_correction and not re.search(_CORRECTION, clause):
         return False
@@ -136,9 +135,23 @@ def _supported(fact: Fact, clause: str) -> bool:
     return clause.strip() in ({"yes", "نعم", "أيوه", "ايوه"} if value else {"no", "لا"})
 
 
-def validate_facts(text: str, facts: list[Fact], *, require_coverage: bool = False) -> list[Fact]:
+def _normalize(fragment: str) -> str:
+    return fragment.translate(_DIGITS).casefold()
+
+
+def validate_facts(text: str, facts: list[Fact], *, require_coverage: bool = False,
+                   hybrid: bool = False) -> list[Fact]:
     """Reject the whole proposal if a quote is ambiguous or contradicts its source."""
     clauses = _BREAK.split(text)
+    normalize = _normalize
+    if hybrid:
+        from desk.hybrid import canonical, check_clauses, check_numbers
+
+        normalize = canonical
+        require_coverage = True
+    normalized_clauses = [normalize(raw) for raw in clauses]
+    if hybrid:
+        check_clauses(normalized_clauses)
     locations = {}
     money_clauses = set()
     for fact in facts:
@@ -151,7 +164,7 @@ def validate_facts(text: str, facts: list[Fact], *, require_coverage: bool = Fal
                 raise ValueError("Ambiguous or reused amount")
             money_clauses.add(hits[0])
         locations[fact.field] = hits[0]
-        if not _supported(fact, clauses[hits[0]].translate(_DIGITS).casefold()):
+        if not _supported(fact, normalized_clauses[hits[0]], normalize(fact.quote)):
             raise ValueError(f"Unsupported evidence for {fact.field}")
     if "installment_max" in locations and "cadence" in locations:
         if locations["installment_max"] != locations["cadence"]:
@@ -167,8 +180,15 @@ def validate_facts(text: str, facts: list[Fact], *, require_coverage: bool = Fal
             "handover_by": r"\b(?:handover|delivery|استلام|الاستلام|قبل|before)\b",
             "wants_visit": _VISIT,
         }
+        if hybrid:
+            markers["visit_preference"] = r"\b(?:saturday|السبت)\b"
         for index, clause in enumerate(clauses):
-            normalized = clause.translate(_DIGITS).casefold()
+            normalized = normalized_clauses[index]
+            if hybrid:
+                fields = {key for key, value in locations.items() if value == index}
+                check_numbers(normalized, fields)
+                if not fields and normalized not in {"", "hi", "hello", "please", "thanks", "شكرا", "السلام عليكم"}:
+                    raise ValueError("Unresolved buyer clause")
             for key, pattern in markers.items():
                 if re.search(pattern, normalized) and locations.get(key) != index:
                     raise ValueError(f"Include evidence for {key}")

@@ -13,9 +13,9 @@ from evals.baseline import baseline
 _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 
 
-def predict(turns: list[str], mode: str) -> dict:
-    if mode not in {"baseline", "live"} or not turns:
-        raise ValueError("Expected baseline or live and at least one buyer turn")
+def predict(turns: list[str], mode: str, *, legacy_stop: bool = False) -> dict:
+    if mode not in {"baseline", "live", "hybrid"} or not turns:
+        raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
     profile = {}
     history = []
     results = []
@@ -23,19 +23,19 @@ def predict(turns: list[str], mode: str) -> dict:
         start = perf_counter()
         error = None
         usage = {}
-        if profile.get("stopped") or is_stop_request(text):
+        if profile.get("stopped") or is_stop_request(text, legacy=legacy_stop):
             profile["stopped"] = True
-            if mode == "live":
+            if mode != "baseline":
                 usage["total_tokens"] = 0
         else:
             try:
                 facts = (baseline(text) if mode == "baseline"
-                         else extract(text, history, "live", usage=usage))
+                         else extract(text, history, mode, usage=usage))
             except ReviewRequired as exc:
                 error = "timeout" if isinstance(exc, ModelTimeout) else str(exc)
                 profile["review"] = True
             else:
-                profile = apply_turn(profile, text, facts)
+                profile = apply_turn(profile, text, facts, hybrid=mode == "hybrid")
         units = [] if profile.get("stopped") or profile.get("review") else list(load_units(_UNITS).values())
         action = decide(profile, units)["action"]
         elapsed = (perf_counter() - start) * 1000
@@ -45,6 +45,6 @@ def predict(turns: list[str], mode: str) -> dict:
             "fields": {k: v for k, v in profile.items() if k not in {"stopped", "review"}},
             "elapsed_ms": elapsed, "tokens": usage.get("total_tokens"), "error": error,
             "provider_response": usage.get("provider_response", False),
-            "provider_requested": mode == "live" and not profile.get("stopped", False),
+            "provider_requested": usage.get("provider_requested", mode == "live" and not profile.get("stopped", False)),
         })
     return {"turns": results, "action": action}

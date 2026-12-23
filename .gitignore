@@ -21,3 +21,4 @@ docs/superpowers/
 .superpowers/
 results.xml
 reports/live.json
+reports/.captures/

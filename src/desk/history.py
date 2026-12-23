@@ -7,12 +7,12 @@ from desk.fields import Fact, validate_facts
 from desk.route import FIELDS
 
 
-def apply_turn(profile: dict, text: str, facts: list[Fact]) -> dict:
+def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = False) -> dict:
     """Merge one turn atomically, keeping prior evidence on conflict."""
     if profile.get("stopped") or profile.get("review"):
         return profile
     try:
-        accepted = validate_facts(text, facts)
+        accepted = validate_facts(text, facts, hybrid=hybrid)
     except ValueError:
         return profile | {"review": True}
 
@@ -34,7 +34,8 @@ def apply_turn(profile: dict, text: str, facts: list[Fact]) -> dict:
     return profile | updates
 
 
-def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact]) -> dict:
+def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
+                hybrid: bool = False) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -61,7 +62,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact]) -> d
         if latest >= sequence or profile["review"]:
             return profile
 
-        profile = apply_turn(profile, text, facts)
+        profile = apply_turn(profile, text, facts, hybrid=hybrid)
         if profile["review"]:
             return profile
         for fact in facts:

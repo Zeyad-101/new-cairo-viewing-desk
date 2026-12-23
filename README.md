@@ -40,7 +40,7 @@ Open [Midan](http://127.0.0.1:18080/), choose **Open consultant inbox**, then **
 
 Setup creates private local secrets, migrates PostgreSQL, seeds two Saturdays of viewing times and publishes three workflows. The [n8n editor](http://127.0.0.1:15678/) can prompt for a local owner account. You can use the demo without opening it. Keep the stack on loopback. Anyone on this workstation can assume either demo role.
 
-**Default mode** `EXTRACT_MODE=replay` uses exact, prerecorded inputs. A different message goes to review. [Live mode](docs/extraction.md) sends synthetic buyer turns to a configured model endpoint and can incur charges. Neither mode sends external messages or writes to a real calendar.
+**Default mode** `EXTRACT_MODE=replay` uses exact, prerecorded inputs. A different message goes to review. [Hybrid mode](docs/extraction.md#hybrid-qualification) tries local rules first and asks the model for unresolved details. Live mode sends every eligible turn to the model. Both can incur charges. The demo keeps buyer replies and appointments local.
 
 ## How an inquiry moves
 
@@ -68,6 +68,22 @@ flowchart LR
 
 ## Evaluation
 
+### How well does Midan handle unfamiliar wording?
+
+We tested [120 new synthetic conversations](reports/challenge.md) in Egyptian Arabic, English and a mix of both. Each pipeline used the same inventory. Gemini and hybrid shared the same model responses where both needed one.
+
+| Pipeline | Correct final action | Model requests | Sent to review |
+|---|---:|---:|---:|
+| Rules | 25/120 | 0 | 105 |
+| Gemini 3.1 Flash-Lite | 24/120 | 197 | 114 |
+| Hybrid | 22/120 | 139 | 116 |
+
+Hybrid cut requests by 29% but missed all 30 buyers eligible for a viewing, as did both alternatives. Gemini proposed the correct installment and frequency on 69 of 72 turns containing both pieces of evidence. One unsupported detail can still invalidate the whole turn, and review freezes the profile. **Keep hybrid experimental.** The next step is to preserve independently verified details while holding uncertain ones for review.
+
+Three provider requests failed, including one daily quota rejection. The comparison includes these failures. The original opt-out detector caught 4 of 15 requests. After we expanded it, all 15 passed on replay. The [report](reports/challenge.md#opt-out-audit) separates this fix from the first comparison.
+
+### Does the original workflow still work?
+
 | Rules baseline on the frozen synthetic set | Result |
 |---|---:|
 | Correct final action | 119 / 120 |
@@ -75,7 +91,7 @@ flowchart LR
 | Conversations per language group | 40 |
 | Total buyer turns | 213 |
 
-The [one missed action](evals/README.md) involved quarterly payments without an amount. These examples use a controlled vocabulary. Live model performance and cost remain unverified. The [report](reports/evaluation.md) includes field errors, timing boundaries, the confusion tables and raw predictions.
+The [one missed action](evals/README.md) involved quarterly payments without an amount. These examples use a controlled vocabulary. The [regression report](reports/evaluation.md) includes field errors, timing boundaries, confusion tables and predictions.
 
 ```powershell
 uv run --frozen playwright install chromium
