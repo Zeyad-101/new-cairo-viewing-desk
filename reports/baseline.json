@@ -1,22 +1,24 @@
 {
   "mode": "baseline",
   "versions": {
-    "code": "19549edbc0aec96a35046249dfeb492b85465bfd2414fba907c819985e962bd4",
+    "code": "6c3865d703bdd2b4ca0856f15b4d0df4db31b0bb2bd19670ef6a35335552e2cd",
     "cases.jsonl": "bd2a9985972a7707e9e5401b77af5656520097cb419d9b1c213c925abcd6e00c",
     "gold.jsonl": "3265461019fe79c66d6d199a2add674e2e9f4aadd593d61d3201d3a1d869ebff"
   },
   "python": "3.12.10",
   "model": null,
-  "started": "2026-12-23T15:48:12.125173+00:00",
+  "started": "2026-12-23T19:41:29.538802+00:00",
   "predictions": [
     {
       "id": "ar-01",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": true
           },
-          "elapsed_ms": 2.5756999966688454,
+          "elapsed_ms": 2.542199999879813,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -29,19 +31,23 @@
       "id": "ar-02",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "price_max": 9700000,
             "wants_visit": true
           },
-          "elapsed_ms": 0.9018999990075827,
+          "elapsed_ms": 1.3238999999884982,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -52,7 +58,7 @@
             "installment_max": 305000,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 1.211499999044463,
+          "elapsed_ms": 1.7284000005020062,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -65,16 +71,20 @@
       "id": "ar-03",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": false
           },
-          "elapsed_ms": 0.39929999911691993,
+          "elapsed_ms": 0.6355000004987232,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -82,13 +92,15 @@
             "down_max": 2500000,
             "price_max": 14500000
           },
-          "elapsed_ms": 0.8415000047534704,
+          "elapsed_ms": 1.3395000005402835,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -99,7 +111,7 @@
             "installment_max": 450000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 0.7111000013537705,
+          "elapsed_ms": 0.973300000623567,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -112,30 +124,36 @@
       "id": "ar-04",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "wants_visit": true
           },
-          "elapsed_ms": 0.4464999947231263,
+          "elapsed_ms": 0.6233999993128236,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "wants_visit": true,
             "bedrooms": 2,
             "handover_by": "2029-10-31"
           },
-          "elapsed_ms": 0.5687999946530908,
+          "elapsed_ms": 0.6732000001647975,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "wants_visit": true,
@@ -146,7 +164,7 @@
             "down_max": 990000,
             "price_max": 10050000
           },
-          "elapsed_ms": 0.7939000061014667,
+          "elapsed_ms": 0.9076999995158985,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -159,18 +177,22 @@
       "id": "ar-05",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "wants_visit": false
           },
-          "elapsed_ms": 0.5286000086925924,
+          "elapsed_ms": 0.8498000006511575,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -181,7 +203,7 @@
             "down_max": 1600000,
             "price_max": 11600000
           },
-          "elapsed_ms": 0.836499995784834,
+          "elapsed_ms": 0.9106999987125164,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -194,11 +216,13 @@
       "id": "ar-06",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "installment_max": 280000
           },
-          "elapsed_ms": 0.519599998369813,
+          "elapsed_ms": 0.7496999987779418,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -211,8 +235,10 @@
       "id": "ar-07",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.021100000594742596,
+          "elapsed_ms": 0.02719999974942766,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -225,19 +251,23 @@
       "id": "ar-08",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "down_max": 970000,
             "cadence": "quarterly",
             "installment_max": 315000,
             "price_max": 12000000
           },
-          "elapsed_ms": 0.7003999926382676,
+          "elapsed_ms": 0.8624999991297955,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "down_max": 970000,
             "cadence": "quarterly",
@@ -248,7 +278,7 @@
             "handover_by": "2029-09-15",
             "wants_visit": true
           },
-          "elapsed_ms": 0.8131000067805871,
+          "elapsed_ms": 1.0528999991947785,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -261,6 +291,8 @@
       "id": "ar-09",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -269,13 +301,15 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.0924999951384962,
+          "elapsed_ms": 1.3992999993206467,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -285,7 +319,7 @@
             "wants_visit": true,
             "installment_max": 310000
           },
-          "elapsed_ms": 0.34189999860245734,
+          "elapsed_ms": 0.5600000004051253,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -298,8 +332,10 @@
       "id": "ar-10",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.015300000086426735,
+          "elapsed_ms": 0.023099999452824704,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -312,8 +348,10 @@
       "id": "ar-11",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.010599993402138352,
+          "elapsed_ms": 0.016899999536690302,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -326,6 +364,8 @@
       "id": "ar-12",
       "turns": [
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -336,7 +376,7 @@
             "installment_max": 295000,
             "down_max": 1100000
           },
-          "elapsed_ms": 1.3483000075211748,
+          "elapsed_ms": 2.064000000245869,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -349,6 +389,8 @@
       "id": "ar-13",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -356,13 +398,15 @@
             "down_max": 2000000,
             "handover_by": "2030-06-30"
           },
-          "elapsed_ms": 0.9953000117093325,
+          "elapsed_ms": 1.3061999998171814,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -373,7 +417,7 @@
             "installment_max": 360000,
             "wants_visit": false
           },
-          "elapsed_ms": 0.6944000051589683,
+          "elapsed_ms": 0.6517000001622364,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -386,6 +430,8 @@
       "id": "ar-14",
       "turns": [
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "wants_visit": true,
             "district": "fifth_settlement",
@@ -396,7 +442,7 @@
             "cadence": "quarterly",
             "installment_max": 350000
           },
-          "elapsed_ms": 1.3713000080315396,
+          "elapsed_ms": 1.9763000000239117,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -409,8 +455,10 @@
       "id": "ar-15",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.07860000187065452,
+          "elapsed_ms": 0.11489999997138511,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -423,19 +471,23 @@
       "id": "ar-16",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "cadence": "quarterly",
             "installment_max": 270000,
             "down_max": 1000000,
             "price_max": 9900000
           },
-          "elapsed_ms": 0.669400003971532,
+          "elapsed_ms": 1.0122000003320863,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "cadence": "quarterly",
             "installment_max": 290000,
@@ -444,13 +496,15 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.614099990343675,
+          "elapsed_ms": 0.8471000001009088,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "cadence": "quarterly",
             "installment_max": 290000,
@@ -461,7 +515,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.5126000032760203,
+          "elapsed_ms": 0.586000000112108,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -474,8 +528,10 @@
       "id": "ar-17",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.07650000043213367,
+          "elapsed_ms": 0.0808000004326459,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -488,11 +544,13 @@
       "id": "ar-18",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 3,
             "down_max": 750000
           },
-          "elapsed_ms": 0.4996000061510131,
+          "elapsed_ms": 0.5160999990039272,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -505,19 +563,23 @@
       "id": "ar-19",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 9000000,
             "down_max": 900000,
             "cadence": "quarterly",
             "installment_max": 260000
           },
-          "elapsed_ms": 0.745700002880767,
+          "elapsed_ms": 0.9898000007524388,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 9000000,
             "down_max": 900000,
@@ -526,7 +588,7 @@
             "bedrooms": 2,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.38109999150037766,
+          "elapsed_ms": 0.44580000030691735,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -539,18 +601,22 @@
       "id": "ar-20",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 2,
             "down_max": 1300000,
             "price_max": 13000000
           },
-          "elapsed_ms": 0.636800003121607,
+          "elapsed_ms": 1.051999999617692,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 3,
             "down_max": 1300000,
@@ -558,13 +624,15 @@
             "district": "fifth_settlement",
             "wants_visit": true
           },
-          "elapsed_ms": 0.5069999897386879,
+          "elapsed_ms": 0.7677000012336066,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "bedrooms": 3,
             "down_max": 1300000,
@@ -575,7 +643,7 @@
             "installment_max": 400000,
             "handover_by": "2029-01-01"
           },
-          "elapsed_ms": 0.7195000071078539,
+          "elapsed_ms": 1.1426000000938075,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -588,8 +656,10 @@
       "id": "ar-21",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.0312999909510836,
+          "elapsed_ms": 0.04690000059781596,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -602,6 +672,8 @@
       "id": "ar-22",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 14000000,
             "district": "fifth_settlement",
@@ -611,13 +683,15 @@
             "installment_max": 330000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 1.0006999946199358,
+          "elapsed_ms": 1.5346000000135973,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "price_max": 14000000,
             "district": "fifth_settlement",
@@ -628,7 +702,7 @@
             "handover_by": "2030-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.40639999497216195,
+          "elapsed_ms": 0.6076000008761184,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -641,22 +715,26 @@
       "id": "ar-23",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 0.3733999910764396,
+          "elapsed_ms": 0.5528000001504552,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 0.11779999476857483,
+          "elapsed_ms": 0.1781999999366235,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -669,20 +747,24 @@
       "id": "ar-24",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.34220000088680536,
+          "elapsed_ms": 0.5209000009926967,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.020000006770715117,
+          "elapsed_ms": 0.0458999984402908,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -695,17 +777,21 @@
       "id": "ar-25",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.44350000098347664,
+          "elapsed_ms": 0.8447999989584787,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -714,13 +800,15 @@
             "cadence": "quarterly",
             "installment_max": 320000
           },
-          "elapsed_ms": 0.7356999994954094,
+          "elapsed_ms": 1.1696000001393259,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -731,7 +819,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.49819999549072236,
+          "elapsed_ms": 0.7630999989487464,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -744,12 +832,14 @@
       "id": "ar-26",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "cadence": "monthly",
             "installment_max": 85000,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.5042999982833862,
+          "elapsed_ms": 0.7566000003862428,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -762,19 +852,23 @@
       "id": "ar-27",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": true,
             "district": "fifth_settlement",
             "bedrooms": 2,
             "down_max": 980000
           },
-          "elapsed_ms": 0.6768999883206561,
+          "elapsed_ms": 1.0619999993650708,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "wants_visit": true,
             "district": "fifth_settlement",
@@ -785,7 +879,7 @@
             "installment_max": 275625,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 0.7690000056754798,
+          "elapsed_ms": 1.2036000007356051,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -798,18 +892,22 @@
       "id": "ar-28",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "down_max": 1500000,
             "cadence": "quarterly",
             "installment_max": 305000
           },
-          "elapsed_ms": 0.5729999975301325,
+          "elapsed_ms": 1.1425000011513475,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "down_max": 1500000,
             "cadence": "quarterly",
@@ -820,7 +918,7 @@
             "handover_by": "2029-05-01",
             "wants_visit": true
           },
-          "elapsed_ms": 1.0596000065561384,
+          "elapsed_ms": 1.6844000001583481,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -833,20 +931,24 @@
       "id": "ar-29",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 2
           },
-          "elapsed_ms": 0.3328000020701438,
+          "elapsed_ms": 0.48439999955007806,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {
             "bedrooms": 2
           },
-          "elapsed_ms": 0.023499989765696228,
+          "elapsed_ms": 0.028399999791872688,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -859,20 +961,24 @@
       "id": "ar-30",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "down_max": 1300000
           },
-          "elapsed_ms": 0.44319999869912863,
+          "elapsed_ms": 0.5118999997648643,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {
             "down_max": 1300000
           },
-          "elapsed_ms": 0.050300004659220576,
+          "elapsed_ms": 0.07499999992433004,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -885,6 +991,8 @@
       "id": "ar-31",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -892,13 +1000,15 @@
             "installment_max": 285000,
             "down_max": 1350000
           },
-          "elapsed_ms": 0.7499999919673428,
+          "elapsed_ms": 1.1897000003955327,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -909,7 +1019,7 @@
             "handover_by": "2031-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.9920000011334196,
+          "elapsed_ms": 1.7258000007132068,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -922,8 +1032,10 @@
       "id": "ar-32",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.07139999070204794,
+          "elapsed_ms": 0.1066999993781792,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -936,18 +1048,22 @@
       "id": "ar-33",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "price_max": 9600000
           },
-          "elapsed_ms": 0.5700000037904829,
+          "elapsed_ms": 0.8671999985381262,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -956,13 +1072,15 @@
             "cadence": "quarterly",
             "installment_max": 285000
           },
-          "elapsed_ms": 0.7585999992443249,
+          "elapsed_ms": 1.2887000011687633,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -973,7 +1091,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.6398000114131719,
+          "elapsed_ms": 0.9763999987626448,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -986,19 +1104,23 @@
       "id": "ar-34",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "cadence": "monthly",
             "installment_max": 115000,
             "price_max": 10400000,
             "down_max": 1000000
           },
-          "elapsed_ms": 0.7286999898497015,
+          "elapsed_ms": 1.1614000013651093,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "cadence": "monthly",
             "installment_max": 115000,
@@ -1009,7 +1131,7 @@
             "wants_visit": true,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 0.6171999993966892,
+          "elapsed_ms": 0.957800000833231,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1022,6 +1144,8 @@
       "id": "ar-35",
       "turns": [
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 4,
@@ -1032,7 +1156,7 @@
             "cadence": "quarterly",
             "installment_max": 500000
           },
-          "elapsed_ms": 1.4208000065991655,
+          "elapsed_ms": 2.391199999692617,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1045,6 +1169,8 @@
       "id": "ar-36",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 10100000,
             "down_max": 1050000,
@@ -1052,13 +1178,15 @@
             "bedrooms": 2,
             "handover_by": "2029-03-31"
           },
-          "elapsed_ms": 0.8803999953670427,
+          "elapsed_ms": 1.3923000005888753,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "price_max": 10100000,
             "down_max": 1050000,
@@ -1069,7 +1197,7 @@
             "installment_max": 280000,
             "wants_visit": false
           },
-          "elapsed_ms": 0.6385000015143305,
+          "elapsed_ms": 0.975799999650917,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1082,25 +1210,29 @@
       "id": "ar-37",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "handover_by": "2028-08-01",
             "district": "fifth_settlement",
             "bedrooms": 4
           },
-          "elapsed_ms": 0.7113999890862033,
+          "elapsed_ms": 0.9829000009631272,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "handover_by": "2028-08-01",
             "district": "fifth_settlement",
             "bedrooms": 4,
             "down_max": 2100000
           },
-          "elapsed_ms": 0.4321000014897436,
+          "elapsed_ms": 0.6197999991854886,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1113,18 +1245,22 @@
       "id": "ar-38",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 0.5615999980363995,
+          "elapsed_ms": 1.008499999443302,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1135,7 +1271,7 @@
             "installment_max": 310000,
             "wants_visit": true
           },
-          "elapsed_ms": 0.9255000040866435,
+          "elapsed_ms": 1.4518999996653292,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1148,18 +1284,22 @@
       "id": "ar-39",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "price_max": 12000000
           },
-          "elapsed_ms": 0.47849999100435525,
+          "elapsed_ms": 0.727099999494385,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -1169,7 +1309,7 @@
             "installment_max": 300000,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 0.6837000109953806,
+          "elapsed_ms": 1.073200000973884,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1182,19 +1322,23 @@
       "id": "ar-40",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "handover_by": "2027-12-31",
             "wants_visit": false
           },
-          "elapsed_ms": 0.727299993741326,
+          "elapsed_ms": 1.12989999979618,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -1205,7 +1349,7 @@
             "cadence": "quarterly",
             "installment_max": 325000
           },
-          "elapsed_ms": 0.7674999942537397,
+          "elapsed_ms": 1.3402000004134607,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1218,26 +1362,30 @@
       "id": "en-01",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "down_max": 1400000,
             "cadence": "monthly",
             "installment_max": 108000
           },
-          "elapsed_ms": 0.7046000100672245,
+          "elapsed_ms": 1.0608000011416152,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "down_max": 1400000,
             "cadence": "monthly",
             "installment_max": 110000
           },
-          "elapsed_ms": 0.39289999403990805,
+          "elapsed_ms": 0.5854999999428401,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1250,8 +1398,10 @@
       "id": "en-02",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.013800003216601908,
+          "elapsed_ms": 0.020199999198666774,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1264,19 +1414,23 @@
       "id": "en-03",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "wants_visit": true,
             "handover_by": "2031-01-01"
           },
-          "elapsed_ms": 0.8840999944368377,
+          "elapsed_ms": 1.3311000002431683,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1287,13 +1441,15 @@
             "installment_max": 340000,
             "down_max": 1100000
           },
-          "elapsed_ms": 0.7018000032985583,
+          "elapsed_ms": 1.0622999998304294,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1304,7 +1460,7 @@
             "installment_max": 340000,
             "down_max": 900000
           },
-          "elapsed_ms": 0.41369999235030264,
+          "elapsed_ms": 0.6140000004961621,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1317,19 +1473,23 @@
       "id": "en-04",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "handover_by": "2030-12-31",
             "wants_visit": true,
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.6372000061674044,
+          "elapsed_ms": 1.1694000004354166,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "handover_by": "2030-12-31",
             "wants_visit": true,
@@ -1340,7 +1500,7 @@
             "down_max": 1250000,
             "price_max": 11500000
           },
-          "elapsed_ms": 0.7326999912038445,
+          "elapsed_ms": 1.1346999999659602,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1353,18 +1513,22 @@
       "id": "en-05",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 0.5334000015864149,
+          "elapsed_ms": 0.7741999997961102,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -1374,13 +1538,15 @@
             "cadence": "quarterly",
             "installment_max": 280000
           },
-          "elapsed_ms": 0.66230000811629,
+          "elapsed_ms": 1.0445999996591127,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -1391,7 +1557,7 @@
             "installment_max": 280000,
             "wants_visit": false
           },
-          "elapsed_ms": 0.38409999979194254,
+          "elapsed_ms": 0.5686999993486097,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1404,8 +1570,10 @@
       "id": "en-06",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.016599995433352888,
+          "elapsed_ms": 0.028399999791872688,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1418,18 +1586,22 @@
       "id": "en-07",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "handover_by": "2028-10-30"
           },
-          "elapsed_ms": 0.6315999926300719,
+          "elapsed_ms": 0.9492000008322066,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -1440,7 +1612,7 @@
             "installment_max": 280000,
             "wants_visit": true
           },
-          "elapsed_ms": 1.0477000032551587,
+          "elapsed_ms": 1.6386000006605173,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1453,19 +1625,23 @@
       "id": "en-08",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 10800000,
             "down_max": 1000000,
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 0.6799999973736703,
+          "elapsed_ms": 1.0511000000406057,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "price_max": 10800000,
             "down_max": 1000000,
@@ -1476,7 +1652,7 @@
             "handover_by": "2028-12-30",
             "wants_visit": true
           },
-          "elapsed_ms": 0.7900999917183071,
+          "elapsed_ms": 1.1813999990408774,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1489,6 +1665,8 @@
       "id": "en-09",
       "turns": [
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "handover_by": "2030-01-15",
             "district": "fifth_settlement",
@@ -1499,7 +1677,7 @@
             "cadence": "quarterly",
             "installment_max": 410000
           },
-          "elapsed_ms": 1.2734999909298494,
+          "elapsed_ms": 1.9976999992650235,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1512,19 +1690,23 @@
       "id": "en-10",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "cadence": "quarterly",
             "installment_max": 375000,
             "down_max": 1500000,
             "price_max": 12500000
           },
-          "elapsed_ms": 0.7519000064348802,
+          "elapsed_ms": 0.8311000001413049,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "cadence": "quarterly",
             "installment_max": 375000,
@@ -1535,7 +1717,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.7053999870549887,
+          "elapsed_ms": 0.8109000009426381,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1548,22 +1730,26 @@
       "id": "en-11",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 2,
             "price_max": 10500000
           },
-          "elapsed_ms": 0.49339998804498464,
+          "elapsed_ms": 0.6078999995224876,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {
             "bedrooms": 2,
             "price_max": 10500000
           },
-          "elapsed_ms": 0.14600000577047467,
+          "elapsed_ms": 0.1540000012028031,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1576,12 +1762,14 @@
       "id": "en-12",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 1,
             "wants_visit": true,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.5844999977853149,
+          "elapsed_ms": 0.6066999994800426,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1594,18 +1782,22 @@
       "id": "en-13",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "wants_visit": true,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.4994999908376485,
+          "elapsed_ms": 0.6955999997444451,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "wants_visit": true,
@@ -1616,7 +1808,7 @@
             "installment_max": 276000,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 0.8814000029815361,
+          "elapsed_ms": 1.2199000011605676,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1629,8 +1821,10 @@
       "id": "en-14",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.019400002202019095,
+          "elapsed_ms": 0.027800000680144876,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1643,18 +1837,22 @@
       "id": "en-15",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.516500003868714,
+          "elapsed_ms": 0.7717000007687602,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -1665,7 +1863,7 @@
             "installment_max": 335000,
             "handover_by": "2029-06-30"
           },
-          "elapsed_ms": 0.9805000008782372,
+          "elapsed_ms": 1.3771000012638979,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1678,19 +1876,23 @@
       "id": "en-16",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "cadence": "monthly",
             "installment_max": 150000,
             "down_max": 2300000,
             "price_max": 13300000
           },
-          "elapsed_ms": 0.7462999928975478,
+          "elapsed_ms": 1.1290000002190936,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "cadence": "monthly",
             "installment_max": 150000,
@@ -1701,7 +1903,7 @@
             "handover_by": "2029-10-01",
             "wants_visit": false
           },
-          "elapsed_ms": 0.7653999928152189,
+          "elapsed_ms": 1.0347000006731832,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1714,19 +1916,23 @@
       "id": "en-17",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "price_max": 10300000,
             "down_max": 1200000
           },
-          "elapsed_ms": 0.7870999979786575,
+          "elapsed_ms": 1.4768000000913162,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1735,13 +1941,15 @@
             "cadence": "monthly",
             "installment_max": 95000
           },
-          "elapsed_ms": 0.3687999997055158,
+          "elapsed_ms": 0.5529000009119045,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1752,7 +1960,7 @@
             "handover_by": "2029-07-15",
             "wants_visit": true
           },
-          "elapsed_ms": 0.8453000045847148,
+          "elapsed_ms": 0.9691999985079747,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1765,12 +1973,14 @@
       "id": "en-18",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "down_max": 980000,
             "cadence": "quarterly",
             "installment_max": 290000
           },
-          "elapsed_ms": 0.5344999954104424,
+          "elapsed_ms": 0.561099999686121,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1783,6 +1993,8 @@
       "id": "en-19",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "down_max": 2000000,
@@ -1790,13 +2002,15 @@
             "cadence": "quarterly",
             "installment_max": 500000
           },
-          "elapsed_ms": 0.7675000088056549,
+          "elapsed_ms": 1.0775999999168562,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "down_max": 2000000,
@@ -1807,7 +2021,7 @@
             "bedrooms": 2,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 0.5277999880490825,
+          "elapsed_ms": 0.6563999995705672,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1820,6 +2034,8 @@
       "id": "en-20",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1828,13 +2044,15 @@
             "cadence": "quarterly",
             "installment_max": 275624
           },
-          "elapsed_ms": 0.8843999967211857,
+          "elapsed_ms": 1.3097999999445165,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1845,7 +2063,7 @@
             "handover_by": "2030-05-10",
             "wants_visit": true
           },
-          "elapsed_ms": 0.6121000042185187,
+          "elapsed_ms": 0.7592000001750421,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1858,18 +2076,22 @@
       "id": "en-21",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "handover_by": "2027-12-31",
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 0.5524000007426366,
+          "elapsed_ms": 0.5622000007861061,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "handover_by": "2027-12-31",
             "district": "fifth_settlement",
@@ -1878,7 +2100,7 @@
             "down_max": 1100000,
             "wants_visit": true
           },
-          "elapsed_ms": 0.6641000072704628,
+          "elapsed_ms": 0.7008000011410331,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1891,20 +2113,24 @@
       "id": "en-22",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": true
           },
-          "elapsed_ms": 0.3698999935295433,
+          "elapsed_ms": 0.3631999989011092,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {
             "wants_visit": true
           },
-          "elapsed_ms": 0.018600010662339628,
+          "elapsed_ms": 0.019199998860131018,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1917,6 +2143,8 @@
       "id": "en-23",
       "turns": [
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -1927,7 +2155,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.2589999969350174,
+          "elapsed_ms": 1.4151999985188013,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1940,19 +2168,23 @@
       "id": "en-24",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "price_max": 10000000,
             "down_max": 850000
           },
-          "elapsed_ms": 0.6958000012673438,
+          "elapsed_ms": 0.7339000003412366,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -1961,13 +2193,15 @@
             "cadence": "quarterly",
             "installment_max": 285000
           },
-          "elapsed_ms": 0.5779999919468537,
+          "elapsed_ms": 0.8417000008194009,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -1978,7 +2212,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.5082999996375293,
+          "elapsed_ms": 0.729499999579275,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1991,8 +2225,10 @@
       "id": "en-25",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.0686999992467463,
+          "elapsed_ms": 0.0987999992503319,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2005,22 +2241,26 @@
       "id": "en-26",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.37769999471493065,
+          "elapsed_ms": 0.5329999985406175,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.0641999940853566,
+          "elapsed_ms": 0.09390000013809185,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2033,8 +2273,10 @@
       "id": "en-27",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.05040000542066991,
+          "elapsed_ms": 0.0774000000092201,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2047,22 +2289,26 @@
       "id": "en-28",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "installment_max": 260000
           },
-          "elapsed_ms": 0.414699999964796,
+          "elapsed_ms": 0.6334999998216517,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "installment_max": 260000,
             "wants_visit": false,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.4346000059740618,
+          "elapsed_ms": 0.6123000002844492,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2075,6 +2321,8 @@
       "id": "en-29",
       "turns": [
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2085,13 +2333,15 @@
             "handover_by": "2029-01-01",
             "wants_visit": true
           },
-          "elapsed_ms": 1.1698999878717586,
+          "elapsed_ms": 1.878999999462394,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2102,7 +2352,7 @@
             "handover_by": "2029-01-01",
             "wants_visit": false
           },
-          "elapsed_ms": 0.39250000554602593,
+          "elapsed_ms": 0.5724999991798541,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2115,18 +2365,22 @@
       "id": "en-30",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 1,
             "wants_visit": true
           },
-          "elapsed_ms": 0.487900004372932,
+          "elapsed_ms": 0.7084999997459818,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 1,
@@ -2137,7 +2391,7 @@
             "installment_max": 350000,
             "handover_by": "2031-12-31"
           },
-          "elapsed_ms": 0.8291999984066933,
+          "elapsed_ms": 1.0082999997393927,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2150,8 +2404,10 @@
       "id": "en-31",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.047900000936351717,
+          "elapsed_ms": 0.06460000076913275,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -2164,8 +2420,10 @@
       "id": "en-32",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.11419999646022916,
+          "elapsed_ms": 0.17149999985122122,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -2178,11 +2436,13 @@
       "id": "en-33",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 10500000,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.5143000016687438,
+          "elapsed_ms": 0.627199999144068,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2195,17 +2455,21 @@
       "id": "en-34",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.5009000014979392,
+          "elapsed_ms": 0.7769999992888188,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2216,7 +2480,7 @@
             "handover_by": "2029-02-28",
             "wants_visit": true
           },
-          "elapsed_ms": 1.1287999950582162,
+          "elapsed_ms": 1.5535000002273591,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2229,6 +2493,8 @@
       "id": "en-35",
       "turns": [
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -2239,7 +2505,7 @@
             "installment_max": 300000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 1.14380000741221,
+          "elapsed_ms": 1.273899999432615,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2252,6 +2518,8 @@
       "id": "en-36",
       "turns": [
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2262,7 +2530,7 @@
             "price_max": 9950000,
             "wants_visit": false
           },
-          "elapsed_ms": 1.406199997290969,
+          "elapsed_ms": 1.52429999980086,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2275,6 +2543,8 @@
       "id": "en-37",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2282,13 +2552,15 @@
             "installment_max": 325000,
             "price_max": 11000000
           },
-          "elapsed_ms": 0.7093000021995977,
+          "elapsed_ms": 0.8219000010285527,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2298,7 +2570,7 @@
             "down_max": 1000000,
             "handover_by": "2029-08-20"
           },
-          "elapsed_ms": 0.5716999876312912,
+          "elapsed_ms": 0.8077000002231216,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2311,6 +2583,8 @@
       "id": "en-38",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2320,7 +2594,7 @@
             "handover_by": "2029-12-15",
             "wants_visit": false
           },
-          "elapsed_ms": 1.3154000043869019,
+          "elapsed_ms": 1.377800001137075,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2333,20 +2607,24 @@
       "id": "en-39",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 1
           },
-          "elapsed_ms": 0.33830000029411167,
+          "elapsed_ms": 0.413499999922351,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {
             "bedrooms": 1
           },
-          "elapsed_ms": 0.01819999306462705,
+          "elapsed_ms": 0.02029999996011611,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2359,19 +2637,23 @@
       "id": "en-40",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "price_max": 9900000,
             "down_max": 1000000,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.7420999900205061,
+          "elapsed_ms": 1.019100000121398,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "price_max": 9900000,
@@ -2381,13 +2663,15 @@
             "installment_max": 300000,
             "handover_by": "2029-04-01"
           },
-          "elapsed_ms": 0.6359999970300123,
+          "elapsed_ms": 0.7036999995762017,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "price_max": 9900000,
@@ -2398,7 +2682,7 @@
             "handover_by": "2029-04-01",
             "wants_visit": true
           },
-          "elapsed_ms": 0.37369999336078763,
+          "elapsed_ms": 0.3949999991164077,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2411,6 +2695,8 @@
       "id": "mixed-01",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2419,13 +2705,15 @@
             "installment_max": 385000,
             "down_max": 2100000
           },
-          "elapsed_ms": 0.8951999916462228,
+          "elapsed_ms": 0.9202999990520766,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2436,7 +2724,7 @@
             "handover_by": "2029-11-30",
             "wants_visit": true
           },
-          "elapsed_ms": 0.7580999954370782,
+          "elapsed_ms": 0.8910999986255774,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2449,18 +2737,22 @@
       "id": "mixed-02",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "wants_visit": true
           },
-          "elapsed_ms": 0.5479000101331621,
+          "elapsed_ms": 0.6252000002859859,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2471,7 +2763,7 @@
             "down_max": 1500000,
             "handover_by": "2029-12-01"
           },
-          "elapsed_ms": 0.9875999967334792,
+          "elapsed_ms": 1.4136000008875271,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2484,20 +2776,24 @@
       "id": "mixed-03",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 8500000
           },
-          "elapsed_ms": 0.3949999954784289,
+          "elapsed_ms": 0.5827999993925914,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {
             "price_max": 8500000
           },
-          "elapsed_ms": 0.014999997802078724,
+          "elapsed_ms": 0.018599999748403206,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2510,19 +2806,23 @@
       "id": "mixed-04",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 4,
             "price_max": 17000000,
             "cadence": "quarterly",
             "installment_max": 460000
           },
-          "elapsed_ms": 0.6738999945810065,
+          "elapsed_ms": 0.7201999997050734,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 4,
             "price_max": 17000000,
@@ -2531,7 +2831,7 @@
             "down_max": 2500000,
             "handover_by": "2030-09-30"
           },
-          "elapsed_ms": 0.5865999992238358,
+          "elapsed_ms": 0.6227999983821064,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2544,6 +2844,8 @@
       "id": "mixed-05",
       "turns": [
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "down_max": 1700000,
             "cadence": "quarterly",
@@ -2554,7 +2856,7 @@
             "handover_by": "2030-07-01",
             "wants_visit": true
           },
-          "elapsed_ms": 1.3468999968608841,
+          "elapsed_ms": 1.4003999986016424,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2567,8 +2869,10 @@
       "id": "mixed-06",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.06720000237692147,
+          "elapsed_ms": 0.09049999971466605,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2581,18 +2885,22 @@
       "id": "mixed-07",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "price_max": 10500000
           },
-          "elapsed_ms": 0.585199988563545,
+          "elapsed_ms": 0.9135999989666743,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2602,13 +2910,15 @@
             "down_max": 1000000,
             "handover_by": "2029-06-01"
           },
-          "elapsed_ms": 0.8215999987442046,
+          "elapsed_ms": 1.2105999994673766,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2619,7 +2929,7 @@
             "handover_by": "2029-06-01",
             "wants_visit": false
           },
-          "elapsed_ms": 0.44779999007005244,
+          "elapsed_ms": 0.45000000136496965,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2632,19 +2942,23 @@
       "id": "mixed-08",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "down_max": 1150000,
             "price_max": 10400000
           },
-          "elapsed_ms": 1.0154999908991158,
+          "elapsed_ms": 0.8453999998891959,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2655,7 +2969,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.7160999957704917,
+          "elapsed_ms": 0.6833000006736256,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2668,18 +2982,22 @@
       "id": "mixed-09",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 0.5657000001519918,
+          "elapsed_ms": 0.5459000003611436,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -2690,7 +3008,7 @@
             "down_max": 1500000,
             "handover_by": "2030-01-31"
           },
-          "elapsed_ms": 1.0621000110404566,
+          "elapsed_ms": 1.0082999997393927,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2703,19 +3021,23 @@
       "id": "mixed-10",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "wants_visit": true,
             "bedrooms": 3,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 0.8077999955276027,
+          "elapsed_ms": 0.7039000010991003,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "wants_visit": true,
@@ -2726,7 +3048,7 @@
             "installment_max": 450000,
             "price_max": 15500000
           },
-          "elapsed_ms": 1.0784000041894615,
+          "elapsed_ms": 0.8387999987462536,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2739,6 +3061,8 @@
       "id": "mixed-11",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2747,13 +3071,15 @@
             "price_max": 11500000,
             "down_max": 1350000
           },
-          "elapsed_ms": 1.0217999952146783,
+          "elapsed_ms": 0.9769000007509021,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2764,7 +3090,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.5681999900843948,
+          "elapsed_ms": 0.6210999999893829,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2777,6 +3103,8 @@
       "id": "mixed-12",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -2784,13 +3112,15 @@
             "cadence": "quarterly",
             "installment_max": 380000
           },
-          "elapsed_ms": 0.7765000045765191,
+          "elapsed_ms": 0.7961999999679392,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -2801,7 +3131,7 @@
             "price_max": 14000000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 0.6713999900966883,
+          "elapsed_ms": 0.6819999998697313,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2814,6 +3144,8 @@
       "id": "mixed-13",
       "turns": [
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2824,7 +3156,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": false
           },
-          "elapsed_ms": 1.2115000135963783,
+          "elapsed_ms": 1.2267999991308898,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2837,6 +3169,8 @@
       "id": "mixed-14",
       "turns": [
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -2847,7 +3181,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.2725999986287206,
+          "elapsed_ms": 1.403500000378699,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2860,19 +3194,23 @@
       "id": "mixed-15",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 10000000,
             "down_max": 1000000,
             "cadence": "quarterly",
             "installment_max": 280000
           },
-          "elapsed_ms": 0.7965999975567684,
+          "elapsed_ms": 0.8719000015844358,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "price_max": 10000000,
             "down_max": 1000000,
@@ -2882,13 +3220,15 @@
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 0.5441999965114519,
+          "elapsed_ms": 0.5584000009548618,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "price_max": 10000000,
             "down_max": 1000000,
@@ -2899,7 +3239,7 @@
             "wants_visit": true,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 0.4098999925190583,
+          "elapsed_ms": 0.44940000043425243,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2912,22 +3252,26 @@
       "id": "mixed-16",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.3878999996231869,
+          "elapsed_ms": 0.3998000011051772,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.02239999594166875,
+          "elapsed_ms": 0.023299999156733975,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2940,8 +3284,10 @@
       "id": "mixed-17",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.047599998652003706,
+          "elapsed_ms": 0.05149999924469739,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2954,8 +3300,10 @@
       "id": "mixed-18",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.014699995517730713,
+          "elapsed_ms": 0.014799999917158857,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2968,8 +3316,10 @@
       "id": "mixed-19",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.014200006262399256,
+          "elapsed_ms": 0.01489999885961879,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2982,18 +3332,22 @@
       "id": "mixed-20",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
             "down_max": 1250000
           },
-          "elapsed_ms": 0.5952000065008178,
+          "elapsed_ms": 0.625999999101623,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -3003,7 +3357,7 @@
             "price_max": 10200000,
             "wants_visit": true
           },
-          "elapsed_ms": 0.7083999953465536,
+          "elapsed_ms": 0.744200000553974,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3016,6 +3370,8 @@
       "id": "mixed-21",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -3023,7 +3379,7 @@
             "cadence": "monthly",
             "installment_max": 95000
           },
-          "elapsed_ms": 0.7735999970464036,
+          "elapsed_ms": 0.7941000003484078,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3036,18 +3392,22 @@
       "id": "mixed-22",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": true,
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.5414000042947009,
+          "elapsed_ms": 0.5505999997694744,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "wants_visit": true,
             "district": "fifth_settlement",
@@ -3058,7 +3418,7 @@
             "installment_max": 275625,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 0.912499992409721,
+          "elapsed_ms": 0.9511999996902887,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3071,8 +3431,10 @@
       "id": "mixed-23",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.0892000098247081,
+          "elapsed_ms": 0.08490000072924886,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -3085,8 +3447,10 @@
       "id": "mixed-24",
       "turns": [
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.0754000066081062,
+          "elapsed_ms": 0.07519999962823931,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -3099,19 +3463,23 @@
       "id": "mixed-25",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "down_max": 975000,
             "price_max": 10300000,
             "cadence": "quarterly",
             "installment_max": 310000
           },
-          "elapsed_ms": 0.7314999966183677,
+          "elapsed_ms": 0.7472999986930517,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "down_max": 975000,
             "price_max": 10300000,
@@ -3122,7 +3490,7 @@
             "wants_visit": true,
             "handover_by": "2029-01-31"
           },
-          "elapsed_ms": 0.8145000028889626,
+          "elapsed_ms": 0.8441999998467509,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3135,6 +3503,8 @@
       "id": "mixed-26",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -3143,13 +3513,15 @@
             "cadence": "quarterly",
             "installment_max": 300000
           },
-          "elapsed_ms": 0.7488999981433153,
+          "elapsed_ms": 0.8202999997592997,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -3160,7 +3532,7 @@
             "wants_visit": true,
             "handover_by": "2027-12-31"
           },
-          "elapsed_ms": 0.5340000061551109,
+          "elapsed_ms": 0.5536999997275416,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3173,22 +3545,26 @@
       "id": "mixed-27",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.4602999979397282,
+          "elapsed_ms": 0.45929999942018185,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.16899999172892421,
+          "elapsed_ms": 0.1692000005277805,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3201,24 +3577,28 @@
       "id": "mixed-28",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "installment_max": 290000
           },
-          "elapsed_ms": 0.6961000035516918,
+          "elapsed_ms": 0.5302999998093583,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "installment_max": 295000
           },
-          "elapsed_ms": 0.4704999882960692,
+          "elapsed_ms": 0.39769999966665637,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3231,18 +3611,22 @@
       "id": "mixed-29",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 0.481400013086386,
+          "elapsed_ms": 0.4589000000123633,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -3253,13 +3637,15 @@
             "installment_max": 293000,
             "handover_by": "2029-07-01"
           },
-          "elapsed_ms": 1.106299998355098,
+          "elapsed_ms": 1.0437999990244862,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -3270,7 +3656,7 @@
             "installment_max": 293000,
             "handover_by": "2029-07-01"
           },
-          "elapsed_ms": 0.414699999964796,
+          "elapsed_ms": 0.4288000000087777,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3283,6 +3669,8 @@
       "id": "mixed-30",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -3290,13 +3678,15 @@
             "handover_by": "2029-01-10",
             "wants_visit": true
           },
-          "elapsed_ms": 1.0051999997813255,
+          "elapsed_ms": 1.0281000013492303,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 3,
@@ -3307,7 +3697,7 @@
             "cadence": "quarterly",
             "installment_max": 298000
           },
-          "elapsed_ms": 0.6089999951655045,
+          "elapsed_ms": 0.7302000012714416,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3320,22 +3710,26 @@
       "id": "mixed-31",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "down_max": 1400000,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.4229000041959807,
+          "elapsed_ms": 0.4415000003064051,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {
             "down_max": 1400000,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.07389999518636614,
+          "elapsed_ms": 0.07709999954386149,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -3348,18 +3742,22 @@
       "id": "mixed-32",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "handover_by": "2029-03-15"
           },
-          "elapsed_ms": 0.6389000045601279,
+          "elapsed_ms": 0.6431000001612119,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -3369,13 +3767,15 @@
             "cadence": "quarterly",
             "installment_max": 260000
           },
-          "elapsed_ms": 0.7217999955173582,
+          "elapsed_ms": 0.7370999992417637,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ready",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -3386,7 +3786,7 @@
             "installment_max": 300000,
             "wants_visit": true
           },
-          "elapsed_ms": 0.6049000076018274,
+          "elapsed_ms": 0.7255000000441214,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3399,13 +3799,15 @@
       "id": "mixed-33",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "cadence": "monthly",
             "installment_max": 90000,
             "price_max": 9500000,
             "bedrooms": 3
           },
-          "elapsed_ms": 0.7728000055067241,
+          "elapsed_ms": 0.9155999996437458,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3418,8 +3820,10 @@
       "id": "mixed-34",
       "turns": [
         {
+          "action": "stopped",
+          "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.023200002033263445,
+          "elapsed_ms": 0.023800001144991256,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3432,17 +3836,21 @@
       "id": "mixed-35",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 0.4597999941324815,
+          "elapsed_ms": 0.4940999988320982,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "bedrooms": 2,
             "wants_visit": true,
@@ -3452,7 +3860,7 @@
             "installment_max": 315000,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 0.8027000003494322,
+          "elapsed_ms": 0.8686000001034699,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3465,19 +3873,23 @@
       "id": "mixed-36",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 4,
             "wants_visit": false,
             "handover_by": "2029-05-15"
           },
-          "elapsed_ms": 0.7660999981453642,
+          "elapsed_ms": 0.821699999505654,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 4,
@@ -3488,7 +3900,7 @@
             "down_max": 3500000,
             "price_max": 18000000
           },
-          "elapsed_ms": 0.7588999869767576,
+          "elapsed_ms": 0.8352000004379079,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3501,12 +3913,14 @@
       "id": "mixed-37",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "down_max": 950000
           },
-          "elapsed_ms": 0.5806999979540706,
+          "elapsed_ms": 0.6162999998196028,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3519,20 +3933,24 @@
       "id": "mixed-38",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "installment_max": 260000
           },
-          "elapsed_ms": 0.34410000080242753,
+          "elapsed_ms": 0.3603999994084006,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "review",
+          "incomplete": false,
           "fields": {
             "installment_max": 260000
           },
-          "elapsed_ms": 0.0703999976394698,
+          "elapsed_ms": 0.06459999895014334,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -3545,19 +3963,23 @@
       "id": "mixed-39",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
             "down_max": 1250000,
             "price_max": 10100000
           },
-          "elapsed_ms": 0.7240999984787777,
+          "elapsed_ms": 0.7440999997925246,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "no_match",
+          "incomplete": false,
           "fields": {
             "district": "fifth_settlement",
             "bedrooms": 2,
@@ -3568,7 +3990,7 @@
             "wants_visit": false,
             "handover_by": "2030-02-01"
           },
-          "elapsed_ms": 0.9849000052781776,
+          "elapsed_ms": 1.0409999995317776,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3581,19 +4003,23 @@
       "id": "mixed-40",
       "turns": [
         {
+          "action": "ask",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
             "bedrooms": 2,
             "handover_by": "2029-02-01"
           },
-          "elapsed_ms": 0.7506999972974882,
+          "elapsed_ms": 0.7648999999219086,
           "tokens": null,
           "error": null,
           "provider_response": false,
           "provider_requested": false
         },
         {
+          "action": "nurture",
+          "incomplete": false,
           "fields": {
             "wants_visit": false,
             "district": "fifth_settlement",
@@ -3604,7 +4030,7 @@
             "cadence": "quarterly",
             "installment_max": 345000
           },
-          "elapsed_ms": 0.7211999909486622,
+          "elapsed_ms": 0.835900000311085,
           "tokens": null,
           "error": null,
           "provider_response": false,

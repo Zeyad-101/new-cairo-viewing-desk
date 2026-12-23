@@ -50,7 +50,11 @@ def test_published_comparison_matches_records():
 
     cases, gold = load(DATA)
     record = json.loads(Path("reports/challenge.json").read_text("utf8"))
-    assert record["version"] == fingerprint()
+    # Historical Phase 10 predictions came from commit 74f68ab. Verify its code
+    # digest and the frozen files without relabelling it as a current run.
+    assert record["version"] == fingerprint() | {
+        "code": "19549edbc0aec96a35046249dfeb492b85465bfd2414fba907c819985e962bd4"
+    }
     assert set(record["results"]) == {"baseline", "live", "hybrid"}
     for mode, rows in record["results"].items():
         assert [r["id"] for r in rows] == [c["id"] for c in cases]

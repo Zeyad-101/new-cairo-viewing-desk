@@ -156,7 +156,8 @@ def main():
     if len(responses) != len(keys) or not any(r["error"] is None for r in responses.values()):
         raise SystemExit("Complete the Gemini capture first")
     updated = {}
-    for mode, predictions in compare(cases, gold, responses, legacy_stop=False).items():
+    for mode, predictions in compare(cases, gold, responses, legacy_stop=False,
+                                     previous_hybrid=True).items():
         stats = score(cases, gold, predictions)
         updated[mode] = {"routes": stats["routes"], "requests": stats["requests"],
                          "stops": sum(r["action"] == gold[r["id"]]["action"] == "stopped"
@@ -165,7 +166,7 @@ def main():
               "payment_diagnostic": payment_diagnostic(cases, gold, responses),
               "date": min(r["at"] for r in responses.values() if r["at"])[:10],
               "retries": sum(r["attempts"] - 1 for r in responses.values()),
-              "results": compare(cases, gold, responses)}
+              "results": compare(cases, gold, responses, previous_hybrid=True)}
     markdown = render(cases, gold, record)
     folder = ROOT / "reports"
     (folder / "challenge.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", "utf8")

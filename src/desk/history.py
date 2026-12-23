@@ -7,6 +7,37 @@ from desk.fields import Fact, validate_facts
 from desk.route import FIELDS
 
 
+RECOVERABLE = "Hybrid evidence requires clarification"
+
+
+def merge_partial(profile: dict, text: str, facts: list[Fact],
+                  incomplete: bool) -> tuple[dict, list[Fact]]:
+    """Keep only independent verified changes. Recovery requires a fresh full profile."""
+    from desk.partial import validate_partial
+
+    if profile.get("stopped") or profile.get("manual_hold"):
+        return profile, []
+    candidates, rejected = validate_partial(text, facts)
+    changes = {}
+    blocked = set()
+    for fact in candidates:
+        previous = profile.get(fact.field)
+        if fact.field in changes or (
+            previous is not None and previous != fact.value and not fact.explicit_correction
+        ):
+            blocked.add(fact.field)
+        changes[fact.field] = fact
+    pair = {"installment_max", "cadence"}
+    if blocked & pair or (changes.keys() & pair and not pair <= changes.keys()):
+        blocked.update(pair)
+    accepted = [fact for key, fact in changes.items() if key not in blocked]
+    updates = {fact.field: fact.value for fact in accepted}
+    review = bool(incomplete or rejected or blocked or not accepted)
+    if profile.get("review") and not updates.keys() >= set(FIELDS):
+        review = True
+    return profile | updates | {"review": review}, accepted
+
+
 def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = False) -> dict:
     """Merge one turn atomically, keeping prior evidence on conflict."""
     if profile.get("stopped") or profile.get("review"):
@@ -35,7 +66,7 @@ def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = Fa
 
 
 def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
-                hybrid: bool = False) -> dict:
+                hybrid: bool = False, incomplete: bool = False) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -59,12 +90,22 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
         latest = 0
         for field, value, latest in history:
             profile[field] = value
-        if latest >= sequence or profile["review"]:
+        if latest >= sequence:
             return profile
-
-        profile = apply_turn(profile, text, facts, hybrid=hybrid)
-        if profile["review"]:
-            return profile
+        if hybrid:
+            if profile["review"]:
+                previous = conn.execute(
+                    """SELECT state, extractor_mode, failure_reason FROM events
+                       WHERE conversation_id = %s AND sequence < %s
+                       ORDER BY sequence DESC LIMIT 1""", (cid, sequence)
+                ).fetchone()
+                if previous != ("review", "hybrid", RECOVERABLE):
+                    return profile | {"manual_hold": True}
+            profile, facts = merge_partial(profile, text, facts, incomplete)
+        else:
+            profile = apply_turn(profile, text, facts)
+            if profile["review"]:
+                return profile
         for fact in facts:
             conn.execute(
                 """INSERT INTO facts (event_id, field, value, evidence, revision)

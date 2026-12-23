@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from desk.fields import Fact
-from desk.history import record_turn
+from desk.history import RECOVERABLE, record_turn
 from desk.match import load_units
 from desk.route import decide
 from desk.store import connect, emit_once
@@ -99,7 +99,8 @@ def _claim() -> _Claim | None:
         return _Claim(cid, event_id, sequence, text, token, [{"text": t} for t, in history])
 
 
-def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None) -> str | None:
+def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
+            *, incomplete: bool = False) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -126,13 +127,25 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None) ->
 
         language = _language(claim.text)
         action = "review"
-        if failure is None:
-            profile = record_turn(conn, claim.event_id, facts, hybrid=mode == "hybrid")
+        if failure is None or mode == "hybrid":
+            profile = record_turn(conn, claim.event_id, facts, hybrid=mode == "hybrid",
+                                  incomplete=incomplete or failure is not None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
             action = route["action"]
             if action == "review":
                 failure = "Profile requires review" if profile["review"] else "Check inventory terms"
+                if mode == "hybrid" and profile["review"] and not profile.get("manual_hold"):
+                    failure = RECOVERABLE
+            elif mode == "hybrid":
+                # A complete restatement supersedes the open evidence checks. Keep
+                # the original reason and quotes for the consultant's audit trail.
+                conn.execute(
+                    """UPDATE events SET state = 'done'
+                       WHERE conversation_id = %s AND sequence < %s AND state = 'review'
+                         AND extractor_mode = 'hybrid' AND failure_reason = %s""",
+                    (claim.cid, claim.sequence, RECOVERABLE),
+                )
 
         asked = False
         if current[0] and action == "ask":
@@ -161,11 +174,17 @@ def drain(limit: int, execution_id: str = "local") -> dict:
         if claim is None:
             break
         try:
-            facts = extract(claim.text, claim.history, mode)
+            incomplete = False
+            if mode == "hybrid":
+                from desk.partial import extract_partial
+
+                facts, incomplete = extract_partial(claim.text, claim.history)
+            else:
+                facts = extract(claim.text, claim.history, mode)
         except ReviewRequired as exc:
             action = _finish(claim, [], mode, str(exc))
         else:
-            action = _finish(claim, facts, mode, None)
+            action = _finish(claim, facts, mode, None, incomplete=incomplete)
         logging.getLogger("uvicorn.error").info(
             "execution_id=%r event_id=%r outcome=%s", execution_id, claim.event_id, action or "stale"
         )

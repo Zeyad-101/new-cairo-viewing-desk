@@ -50,3 +50,18 @@ Repeat it to resume after a quota interruption. Keep that directory private. The
 offline and rewrites the published results. Both model pipelines use the same response whenever they
 request the same history. Their token counts overlap and should not be added to estimate a bill.
 Fresh provider responses and timings can vary.
+
+## Review recovery
+
+The [recovery benchmark](../reports/recovery.md) uses a third set of 120 synthetic buyers across 220 turns. Each language group has the same action counts as the previous challenge. Independent review covered the cumulative labels and inventory thresholds. We shuffled IDs before capture and checked for near duplicates against both earlier sets. One short opt-out in `recovery-063` shares its first six words with `challenge-en-13`. This is a controlled language test. It cannot establish real-world conversion or opt-out reliability.
+
+Run the offline checks with `uv run --frozen pytest tests/test_recovery_report.py`. To repeat the experiment, use the private environment file described above with `MODEL_ID=gemini-3.5-flash-lite`.
+
+```powershell
+uv run --frozen --env-file .env.live python -m evals.recovery_run capture --model gemini-3.5-flash-lite
+uv run --frozen python -m evals.recovery_run report --model gemini-3.5-flash-lite
+```
+
+Capture can incur charges. Repeat the first command to resume with the same model and private checkpoints. The second command runs offline. It compares the original rules, Gemini with strict validation and the new hybrid. It also replays the previous hybrid with the same stop policy, buyer messages and provider replies. This isolates the pipeline change from differences between datasets and models. The initial 3.1 Flash-Lite capture hit its daily quota and was excluded from this comparison.
+
+Inspect [turn-level predictions](../reports/recovery.json) for the confirmed fields and routing history. Scores include provider failures. Recovery measures correct final decisions after an initial review, excluding cases that should end in review or stop. The eligible cases can differ by pipeline. No consultant interventions are simulated.

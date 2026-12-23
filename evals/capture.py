@@ -22,12 +22,16 @@ MODEL = "gemini-3.1-flash-lite"
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 
 
-def prefixes(cases):
+class CapturePaused(RuntimeError):
+    """A provider status that can be safely reported without the response body."""
+
+
+def prefixes(cases, *, legacy_stop=True):
     for case in cases:
         prior = []
         for text in case["turns"]:
             # Reproduce the intake policy frozen before the challenge audit.
-            if is_stop_request(text, legacy=True):
+            if is_stop_request(text, legacy=legacy_stop):
                 break
             prior.append(text)
             yield tuple(prior)
@@ -48,14 +52,14 @@ def request(turns):
             if status == 429:
                 body = exc.response.text
                 if re.search(r"per.?day|daily|limit: 0", body, re.I):
-                    raise RuntimeError("Daily quota reached. Resume with the same cache.") from None
+                    raise CapturePaused("Daily quota reached. Resume with the same cache.") from None
                 delay = re.search(r"retry in ([\d.]+)s", body, re.I)
                 if attempt == 4:
-                    raise RuntimeError("Rate limit persists. Resume later.") from None
+                    raise CapturePaused("Rate limit persists. Resume later.") from None
                 time.sleep(float(delay[1]) + 2 if delay else 62)
                 continue
             if status < 500:
-                raise RuntimeError(f"Model configuration rejected (HTTP {status})") from None
+                raise CapturePaused(f"Model configuration rejected (HTTP {status})") from None
             error = "provider failure"
         except httpx.TransportError as exc:
             error = "timeout" if isinstance(exc, httpx.TimeoutException) else "provider failure"
@@ -69,9 +73,9 @@ def request(turns):
             "tokens": usage.get("total_tokens"), "at": datetime.now(UTC).isoformat()}
 
 
-def checkpoints(cases, path: Path):
+def checkpoints(cases, path: Path, *, legacy_stop=True):
     keys = {hashlib.sha256(json.dumps(turns).encode()).hexdigest(): turns
-            for turns in prefixes(cases)}
+            for turns in prefixes(cases, legacy_stop=legacy_stop)}
     results = {}
     if path.exists():
         for line in path.read_text("utf8").splitlines():
@@ -83,24 +87,32 @@ def checkpoints(cases, path: Path):
     return keys, results
 
 
-def collect(cases, path: Path, workers=3):
+def collect(cases, path: Path, workers=3, *, legacy_stop=True):
     # Each prefix is independent. Only the coordinator writes checkpoints.
-    keys, results = checkpoints(cases, path)
+    keys, results = checkpoints(cases, path, legacy_stop=legacy_stop)
     path.parent.mkdir(parents=True, exist_ok=True)
     remaining = iter(k for k in keys if keys[k] not in results)
     with path.open("a", encoding="utf8") as out, ThreadPoolExecutor(workers) as pool:
         active = {}
+        failure = None
         while True:
-            while len(active) < workers:
+            while failure is None and len(active) < workers:
                 key = next(remaining, None)
                 if key is None:
                     break
                 active[pool.submit(request, keys[key])] = key
             if not active:
+                if failure is not None:
+                    raise failure
                 return results
             for job in wait(active, return_when=FIRST_COMPLETED).done:
                 key = active.pop(job)
-                result = job.result()
+                try:
+                    result = job.result()
+                except RuntimeError as exc:
+                    # Drain successful in-flight calls before pausing for quota.
+                    failure = failure or exc
+                    continue
                 results[keys[key]] = result
                 print(json.dumps({"key": key, **result}), file=out, flush=True)
                 if len(results) % 10 == 0 or len(results) == len(keys):

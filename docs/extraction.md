@@ -49,8 +49,12 @@ This command runs on the host. To change the running API's mode, recreate it wit
 
 Hybrid mode runs the same rules extractor used for the baseline. It checks whether the proposed fields cover the message, including financial amounts and viewing intent. A supported message such as `280k quarterly` can be processed locally. Certain risky inputs, including instructions to override the system, go straight to a consultant.
 
-For unresolved turns, the model receives the original buyer message and prior buyer messages. It proposes facts and exact quotes. The validator recognizes additional phrases such as “each quarter” and “أوضتين” while preserving the source text. Missing evidence, conflicting details and model errors can all cause review. A review holds the previous confirmed profile until a consultant resolves it. Opt-outs are handled at intake.
+For unresolved turns, the model receives the original buyer message and prior buyer messages. It proposes facts and exact quotes. The [field validator](../src/desk/partial.py) checks each quote against the current message. An installment and its frequency must be supported together. Missing evidence, conflicting details and model errors can all cause review. Opt-outs are handled at intake.
+
+For example, a buyer initially gives a budget of EGP 10 million, then writes “Budget 11m. 2 beds”. Midan keeps the original budget, saves the two-bedroom requirement and pauses follow-up. A consultant can confirm the revised budget using the quote “11m”. Midan checks the submitted and stored facts together and prevents changes to saved evidence.
+
+An automatic review can also clear when a buyer restates all eight required fields in one validated turn. A change to a confirmed value still needs an explicit correction. A short reply cannot release the hold. The worker closes superseded evidence reviews in the same transaction and retains their original reasons and quotes. Manual holds and opt-outs cannot be cleared this way. A consultant still approves any viewing offer.
 
 To try this locally, set `EXTRACT_MODE=hybrid` and the three model variables in your private Compose `.env`. Rebuild the API with the command above. The UI shows the configured mode. The replay buttons are available only in replay mode. Model requests can incur charges. Never use this demonstration with customer records.
 
-The [three-way comparison](../reports/challenge.md) runs independently of Docker. See [how to reproduce it](../evals/README.md#fresh-qualification-challenge).
+The [recovery comparison](../reports/recovery.md) runs independently of Docker. See [how to reproduce it](../evals/README.md#review-recovery).

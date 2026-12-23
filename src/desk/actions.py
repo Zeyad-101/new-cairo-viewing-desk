@@ -68,18 +68,37 @@ def resolve(conversation_id: Identifier, body: Resolution, session: Session = De
     with connect() as conn:
         status, owner = _lock(conn, cid, body.revision, session)
         pending = conn.execute(
-            """SELECT event_id, sequence, text, state FROM events
+            """SELECT event_id, sequence, text, state, extractor_mode FROM events
                WHERE conversation_id = %s AND state IN ('review', 'queued', 'processing')
                ORDER BY sequence""", (cid,)
         ).fetchall()
         if (status != "review" or not pending or pending[0][0] != body.event_id
                 or any(row[3] != "review" for row in pending)):
             raise HTTPException(409, "Refresh and resolve the oldest review first")
-        event_id, sequence, text, _ = pending[0]
-        try:
-            facts = validate_facts(text, body.facts, require_coverage=True)
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from None
+        event_id, sequence, text, _, mode = pending[0]
+        existing = {}
+        if mode == "hybrid":
+            from desk.partial import validate_partial
+
+            existing = {key: Fact(field=key, value=value, quote=quote)
+                        for key, value, quote in conn.execute(
+                            "SELECT field, value, evidence FROM facts WHERE event_id=%s",
+                            (event_id,),
+                        )}
+            additions = []
+            for fact in body.facts:
+                if fact.field not in existing:
+                    additions.append(fact)
+                elif fact != existing[fact.field]:
+                    raise HTTPException(409, "Cannot replace verified evidence")
+            facts, incomplete = validate_partial(text, [*existing.values(), *additions])
+            if incomplete or len({f.field for f in body.facts}) != len(body.facts):
+                raise HTTPException(422, "Provide the missing evidence for this message")
+        else:
+            try:
+                facts = validate_facts(text, body.facts, require_coverage=True)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
 
         # A consultant may confirm a changed limit without an explicit correction
         # marker. Keep the original quote and never combine unrelated schedules.
@@ -87,6 +106,8 @@ def resolve(conversation_id: Identifier, body: Resolution, session: Session = De
         if len(fields & {"installment_max", "cadence"}) == 1:
             raise HTTPException(422, "Include the installment amount and frequency together")
         for fact in facts:
+            if fact.field in existing:
+                continue
             written = conn.execute(
                 """INSERT INTO facts (event_id, field, value, evidence, revision)
                    VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",

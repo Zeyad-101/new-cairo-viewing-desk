@@ -132,3 +132,47 @@ def test_opt_out_is_final(agent, correction, db):
         "stopped", True
     )
     assert db.execute("SELECT count(*) FROM audit").fetchone() == (0,)
+
+
+@pytest.mark.parametrize("repeat_bedrooms", [False, True])
+def test_resolve_hybrid_preserves_accepted_evidence(agent, db, monkeypatch, repeat_bedrooms):
+    monkeypatch.setenv("EXTRACT_MODE", "hybrid")
+    accept(Event(event_id="first", conversation_id="c1", text="budget 10m"))
+    accept(Event(event_id="update", conversation_id="c1", text="budget 11m. 2 beds"))
+    assert drain(2)["review"] == 1
+    query = "SELECT field, value, evidence FROM facts WHERE event_id='update' ORDER BY field"
+    assert db.execute(query).fetchall() == [("bedrooms", 2, "2 beds")]
+
+    url = "/desk/c1/resolve"
+    body = {"event_id": "update", "revision": 2, "reason": "Confirmed new budget"}
+    price = {"field": "price_max", "value": 11000000, "quote": "11m"}
+    beds = {"field": "bedrooms", "value": 2, "quote": "2 beds"}
+    for facts in ([beds], [price, price], [price | {"quote": "2 beds"}]):
+        assert agent.post(url, json=body | {"facts": facts}).status_code == 422
+    for changed in (beds | {"value": 3}, beds | {"quote": "beds"}):
+        assert agent.post(url, json=body | {"facts": [price, changed]}).status_code == 409
+
+    facts = [price, beds] if repeat_bedrooms else [price]
+    response = agent.post(url, json=body | {"facts": facts})
+    assert response.status_code == 200
+    assert response.json()["status"] == "ask"
+    assert db.execute(query).fetchall() == [
+        ("bedrooms", 2, "2 beds"), ("price_max", 11000000, "11m")
+    ]
+    assert agent.post(url, json=body | {"facts": facts}).status_code == 409
+
+
+def test_consultant_can_confirm_fully_recorded_followup(agent, db, monkeypatch):
+    monkeypatch.setenv("EXTRACT_MODE", "hybrid")
+    for i, text in enumerate(["budget 10m", "budget 11m", "2 beds"]):
+        accept(Event(event_id=str(i), conversation_id="c1", text=text))
+    assert drain(3)["review"] == 2
+    for i, (field, value, quote) in enumerate([
+        ("price_max", 11000000, "11m"), ("bedrooms", 2, "2 beds")
+    ], 1):
+        body = {"event_id": str(i), "revision": i + 2, "reason": "Checked evidence",
+                "facts": [{"field": field, "value": value, "quote": quote}]}
+        response = agent.post("/desk/c1/resolve", json=body)
+        assert response.status_code == 200
+    assert response.json()["status"] == "ask"
+    assert db.execute("SELECT count(*) FROM facts").fetchone() == (3,)
