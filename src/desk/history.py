@@ -3,16 +3,30 @@
 import psycopg
 from psycopg.types.json import Jsonb
 
-from desk.fields import Fact, validate_facts
+from desk.fields import Fact, _DIGITS, _MONEY, normalize_money, validate_facts
 from desk.route import FIELDS
 
 
 RECOVERABLE = "Hybrid evidence requires clarification"
 
 
+def _clarifies_amount(first: str | None, updates: dict) -> bool:
+    """A bare first message is resolved by assigning it one unambiguous role."""
+    if not first:
+        return False
+    raw = first.strip().translate(_DIGITS).casefold()
+    if not _MONEY.fullmatch(raw):
+        return False
+    try:
+        amount = normalize_money(raw)
+    except ValueError:
+        return False
+    return sum(updates.get(k) == amount for k in ("price_max", "down_max", "installment_max")) == 1
+
+
 def merge_partial(profile: dict, text: str, facts: list[Fact],
-                  incomplete: bool) -> tuple[dict, list[Fact]]:
-    """Keep only independent verified changes. Recovery requires a fresh full profile."""
+                  incomplete: bool, *, first: str | None = None) -> tuple[dict, list[Fact]]:
+    """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
     if profile.get("stopped") or profile.get("manual_hold"):
@@ -33,7 +47,8 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
     accepted = [fact for key, fact in changes.items() if key not in blocked]
     updates = {fact.field: fact.value for fact in accepted}
     review = bool(incomplete or rejected or blocked or not accepted)
-    if profile.get("review") and not updates.keys() >= set(FIELDS):
+    if (profile.get("review") and not updates.keys() >= set(FIELDS)
+            and not _clarifies_amount(first, updates)):
         review = True
     return profile | updates | {"review": review}, accepted
 
@@ -93,15 +108,18 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
         if latest >= sequence:
             return profile
         if hybrid:
+            first = None
             if profile["review"]:
                 previous = conn.execute(
-                    """SELECT state, extractor_mode, failure_reason FROM events
+                    """SELECT state, extractor_mode, failure_reason, text FROM events
                        WHERE conversation_id = %s AND sequence < %s
                        ORDER BY sequence DESC LIMIT 1""", (cid, sequence)
                 ).fetchone()
-                if previous != ("review", "hybrid", RECOVERABLE):
+                if not previous or previous[:3] != ("review", "hybrid", RECOVERABLE):
                     return profile | {"manual_hold": True}
-            profile, facts = merge_partial(profile, text, facts, incomplete)
+                if sequence == 2:
+                    first = previous[3]
+            profile, facts = merge_partial(profile, text, facts, incomplete, first=first)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:

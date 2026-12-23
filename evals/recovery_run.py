@@ -60,7 +60,12 @@ def summarize(cases, gold, rows):
 def render(record):
     metrics = record["metrics"]
     names = {"baseline": "Rules", "live": "Gemini", "hybrid": "Hybrid"}
-    lines = ["# Recovery benchmark", ""]
+    lines = ["# Recovery benchmark", "",
+             "This is a follow-up replay after inspecting the first results. "
+             "The [independent first pass](https://github.com/Zeyad-101/new-cairo-viewing-desk/blob/7587c49116e81a0b1dcf06463b41c751dbe118b7/reports/recovery.md) "
+             "includes four opt-outs missed by the original detector. The revised detector filters "
+             "them before extraction. Clarification and validation rules also changed. "
+             "These scores measure regression performance on known examples.", ""]
     if record["model"]:
         prior = record["previous_hybrid"]
         lines += [f"The {len(record['results']['live'])} synthetic conversations contain "

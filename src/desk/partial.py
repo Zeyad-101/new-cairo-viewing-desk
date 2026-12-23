@@ -17,7 +17,7 @@ from desk.fields import (
 # compound amounts and English fractions intact.
 _SPLIT = re.compile(
     _BREAK.pattern.replace("and\\s+", r"and\s+(?!a half)") +
-    r"|\s+/\s+|\s+و(?=ميزاني|سعر|التسليم|الاستلام|عايز|ممكن|\d(?!\d*\s+[أا]لف\b))"
+    r"|\s+/\s+|\s+و(?=ميزاني|السعر|سعر|التسليم|الاستلام|عايز|ممكن|\d(?!\d*\s+[أا]لف\b))"
     r"|\s+(?:with|including|incl|after|شامل|منهم)\s+(?=[^.،,;]*(?:down|deposit|upfront|مقدم|on signing))",
     re.I,
 )
@@ -45,11 +45,11 @@ _ALIASES = [
     (r"no time for a", "no"),
     (r"grand|آلاف", "thousand"),
     (r"on signing|first payment|الدفعة الأولى|أول دفعة|كمقدم|للمقدم", "down"),
-    (r"سعر|إجمالي", "price"),
-    (r"مفيش|بلاش|من غير|skip|hold off on|not ready for", "no"),
+    (r"سعر|سعرها|إجمالي", "price"),
+    (r"مفيش|بلاش|من غير|(?:skip|pass on)(?: the)?|hold off on|not ready for", "no"),
     (r"walkthrough|tours|viewings|site visits?|[أا]تفرج(?: على الشقة)?|نشوفها|أشوفها", "visit"),
     (r"let's|عايزين|رتبلي|احجزلي|نفسي|هاجي|هعدي", "want"),
-    (r"أنزل|نيجي|جاي|هنزل|ألحق", ""),
+    (r"أنزل|نيجي|جاي|هنزل|ألحق|أجي|آجي", ""),
 ]
 _REWRITE = [(re.compile(rf"\b(?:{pattern})\b"), word) for pattern, word in _ALIASES]
 _MONTHS = {name.lower(): i for names in (calendar.month_name, calendar.month_abbr,
@@ -81,20 +81,23 @@ def _compound_amount(match: re.Match) -> str:
 
 def _canonical(raw: str) -> str:
     text = hybrid.canonical(raw)
+    text = re.sub(r"^can we view\b", "can we visit", text)
     text = re.sub(r"\b(\d+)br\b", r"\1 bedrooms", text)
     text = re.sub(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b",
                   lambda m: f"{m[3]}-{m[2]}-{m[1]}" if int(m[1]) > 12 else m[0], text)
     text = _DATE.sub(_date, text)
+    text = re.sub(r"\b(\d{1,3}) مليون ونص\b", r"\1.5m", text)
+    text = re.sub(r"\b(\d{1,3}) مليون وربع\b", r"\1.25m", text)
     text = re.sub(r"\b(?:([0-9]{1,3}) )?(?:مليون|ملايين) و([0-9]{1,3}|مية|ميتين) [أا]لف\b",
                   _compound_amount, text)
     for pattern, word in _REWRITE:
         text = pattern.sub(word, text)
-    text = re.sub(r"\b(?:need|can take|لازم|عايز)\s+(?=handover)", "", text)
+    text = re.sub(r"\b(?:need|can take|لازم|عايز)\s+(?=handover|delivery)", "", text)
     return " ".join(text.split())
 
 
 def _money(text: str) -> str:
-    text = re.sub(r"^(?:my |i can (?:cover|stretch to) )", "", text)
+    text = re.sub(r"^(?:only |my |i can (?:cover|stretch to) )", "", text)
     text = re.sub(r"\b(?:tops out at|cheques?|payments?|limit|cap|ceiling|tops|works|cash|"
                   r"مناسب|أقصاه|سقف|في القسط|بحد|نهائي|الإجمالي|عندي|أقدر أدفع)\b", " ", text)
     return re.sub(r"\s+", " ", text).strip()
@@ -134,6 +137,8 @@ def _supported_here(fact: Fact, clause: str, quote: str) -> bool:
             r"(?:before|قبل) \d{4}", clause
         ):
             return False
+        if re.fullmatch(r"\d{4}", quote) and clause.endswith(" " + quote):
+            quote = clause
     if fact.field in {"district", "wants_visit"} and re.search(
         r"\b(?:if|unless|but|friend|relative|office|do you|zayed|heliopolis|لو|لكن|صاحبي|زايد)\b",
         clause
@@ -141,8 +146,9 @@ def _supported_here(fact: Fact, clause: str, quote: str) -> bool:
         return False
     if fact.field in _LABELS:
         clause, quote = _money(clause), _money(quote)
-    if fact.field == "cadence" and quote == "quarter" and "per quarter" in clause:
-        quote = "per quarter"
+    if fact.field == "cadence" and quote == "quarter" and "quarter" in clause:
+        if re.search(r"\b(?:quarterly|per quarter)\b", clause):
+            quote = "quarterly"
     return _supported(fact, clause, quote)
 
 
@@ -190,7 +196,9 @@ def validate_partial(text: str, facts: list[Fact]) -> tuple[list[Fact], bool]:
     for i, clause in enumerate(clauses):
         fields = {field for field, (index, _) in accepted.items() if index == i}
         if markers[i] - fields or (not fields and clause not in {
-            "", "hi", "hello", "please", "thanks", "شكرا", "السلام عليكم"
+            "", "hi", "hello", "please", "thanks", "شكرا", "السلام عليكم",
+            "to clarify", "let me clarify", "let me spell it out", "here's everything",
+            "أوضح تاني", "توضيح", "معلش أصحح كلامي"
         }):
             review = True
         try:
@@ -221,7 +229,12 @@ def extract_partial(text: str, history: list[dict], usage: dict | None = None) -
             groups = [_safe_local(part) for part in parts]
             if None not in groups:
                 return validate_partial(text, [f for group in groups for f in group])[0], True
-            forced_review = True
+            # The strict rules may not recognize a synonym. Only release that
+            # hold if the entire normalized message passes the same safety checks.
+            try:
+                hybrid.check_clauses([_canonical(part) for part in parts])
+            except ValueError:
+                forced_review = True
             local = None
         if local is not None:
             return validate_partial(text, local)

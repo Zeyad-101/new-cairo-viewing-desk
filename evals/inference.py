@@ -35,7 +35,8 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                     from desk.partial import extract_partial
 
                     facts, incomplete = extract_partial(text, history, usage)
-                    profile, _ = merge_partial(profile, text, facts, incomplete)
+                    first = history[0]["text"] if len(history) == 1 else None
+                    profile, _ = merge_partial(profile, text, facts, incomplete, first=first)
                 else:
                     facts = (baseline(text) if mode == "baseline"
                              else extract(text, history, mode, usage=usage))

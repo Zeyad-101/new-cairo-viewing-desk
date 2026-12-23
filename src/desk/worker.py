@@ -138,7 +138,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
                 if mode == "hybrid" and profile["review"] and not profile.get("manual_hold"):
                     failure = RECOVERABLE
             elif mode == "hybrid":
-                # A complete restatement supersedes the open evidence checks. Keep
+                # A validated clarification supersedes the open evidence checks. Keep
                 # the original reason and quotes for the consultant's audit trail.
                 conn.execute(
                     """UPDATE events SET state = 'done'

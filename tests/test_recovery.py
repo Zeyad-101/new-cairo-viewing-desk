@@ -95,3 +95,22 @@ def test_ambiguous_restatement_never_releases_review(monkeypatch, original, ambi
     monkeypatch.setattr("desk.extract._live", lambda *_: {"facts": []})
     run = predict(["Maybe visit", FULL.replace(original, ambiguous)], "hybrid")
     assert [turn["action"] for turn in run["turns"]] == ["review", "review"]
+
+
+@pytest.mark.parametrize("first,reply,action", [
+    ("260k", "260000 quarterly", "ask"),
+    ("١٫٢ مليون", "1.2m down", "ask"),
+    ("260k", "270k quarterly", "review"),
+    ("260k", "2 beds", "review"),
+    ("260k or 300k", "260k quarterly", "review"),
+    ("260k", "260k down. 260k quarterly", "review"),
+    ("260k", "260k down. Maybe visit", "review"),
+])
+def test_isolated_amount_requires_unique_grounded_clarification(db, monkeypatch, first, reply, action):
+    monkeypatch.setenv("EXTRACT_MODE", "hybrid")
+    monkeypatch.setattr("desk.extract._live", lambda *_: {"facts": []})
+    assert send(1, first)["review"] == 1
+    send(2, reply)
+    assert predict([first, reply], "hybrid")["action"] == action
+    assert db.execute("SELECT status FROM conversations").fetchone() == (action,)
+    assert db.execute("SELECT count(*) FROM messages").fetchone() == (int(action == "ask"),)

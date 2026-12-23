@@ -68,7 +68,23 @@ flowchart LR
 
 ## Evaluation
 
-### How well does Midan handle unfamiliar wording?
+### What changes when Midan keeps verified details?
+
+A buyer gives a budget of EGP 10 million, then writes “Budget 11m. 2 beds”. Hybrid keeps the original budget and records the two-bedroom requirement. The consultant can confirm the new budget without entering the bedroom count again. [How review recovery works](docs/extraction.md#hybrid-qualification)
+
+The [independent recovery test](https://github.com/Zeyad-101/new-cairo-viewing-desk/blob/7587c49116e81a0b1dcf06463b41c751dbe118b7/reports/recovery.md) covered 120 new conversations and 220 turns. The previous and revised hybrids used the same Gemini 3.5 Flash-Lite replies. Field-level checks raised exact payment matches from 5 to 50 out of 84. Correct final actions fell from 33 to 31 out of 120. No eligible conversation recovered from initial review.
+
+We then revised how Midan handles clarifications, colloquial phrases and opt-outs. The [follow-up replay](reports/recovery.md) uses those same cases, so the scores below measure performance on known examples.
+
+| Pipeline | Correct final action | Exact installment and frequency | Model requests | Final reviews |
+|---|---:|---:|---:|---:|
+| Rules | 45/120 | 17/84 | 0 | 86 |
+| Gemini | 35/120 | 4/84 | 205 | 103 |
+| Hybrid | 37/120 | 54/84 | 162 | 101 |
+
+Hybrid recovered 2 of 45 eligible conversations. All 15 opt-outs were detected after the fix. **Keep hybrid experimental.** All three pipelines missed all 30 viewing-ready buyers. Better payment extraction has yet to produce reliable qualification. [Run the comparison](evals/README.md#review-recovery)
+
+### Earlier language challenge
 
 We tested [120 new synthetic conversations](reports/challenge.md) in Egyptian Arabic, English and a mix of both. Each pipeline used the same inventory. Gemini and hybrid shared the same model responses where both needed one.
 
@@ -78,7 +94,7 @@ We tested [120 new synthetic conversations](reports/challenge.md) in Egyptian Ar
 | Gemini 3.1 Flash-Lite | 24/120 | 197 | 114 |
 | Hybrid | 22/120 | 139 | 116 |
 
-Hybrid cut requests by 29% but missed all 30 buyers eligible for a viewing, as did both alternatives. Gemini proposed the correct installment and frequency on 69 of 72 turns containing both pieces of evidence. One unsupported detail can still invalidate the whole turn, and review freezes the profile. **Keep hybrid experimental.** The next step is to preserve independently verified details while holding uncertain ones for review.
+Hybrid cut requests by 29% but missed all 30 buyers eligible for a viewing, as did both alternatives. Gemini proposed the correct installment and frequency on 69 of 72 turns containing both pieces of evidence. The earlier validator rejected entire turns over a single unsupported detail, which motivated the field-level checks above.
 
 Three provider requests failed, including one daily quota rejection. The comparison includes these failures. The original opt-out detector caught 4 of 15 requests. After we expanded it, all 15 passed on replay. The [report](reports/challenge.md#opt-out-audit) separates this fix from the first comparison.
 

@@ -87,14 +87,15 @@ _CONTACT_STOP = re.compile(
     r"(?:actually )?(?:(?:please|من فضلك|لو سمحت(?:وا)?|بعد اذنك(?:وا)?|يا ?ريت) )?"
     r"(?:(?:delete|remove|erase) my (?:phone )?number"
     r"|stop (?:all )?calls|stop (?:calling|texting|messaging) and (?:calling|texting|messaging) me"
-    r"|(?:take me off|remove me from) (?:your|the) (?:(?:contact|mailing|calling) )?list"
+    r"|(?:take (?:me|my number) off|remove me from) (?:your|the) (?:(?:contact|mailing|calling) )?list"
     r"|no more (?:sales |marketing )?(?:calls|messages|texts)"
     r"|(?:امسح|شيل|احذف)(?:وا)? (?:رقمي|نمرتي)"
     r"|شيل(?:و)?ني من (?:القايم[ةه]|القائم[ةه])"
     r"|(?:الغوا|الغي|تلغوا) اشتراكي"
     r"|(?:ما ?|م)تبعتوش (?:حاجة تاني|رسايل|رسائل)"
     r"|محدش (?:يتواصل معايا|يكلمني)(?: تاني|$)"
-    r"|(?:بلاش|وقف(?:وا)?) (?:اي )?(?:تواصل|مكالمات|رسائل|رسايل))\b"
+    r"|ممنوع تتواصلوا معايا|(?:اشتريت خلاص )?بلاش تبعتولي تاني"
+    r"|(?:بلاش|وقف(?:وا)?) (?:(?:اي|كل) )?(?:ال)?(?:تواصل|مكالمات|رسائل|رسايل))\b"
 )
 
 # Mask quoted examples before splitting, including punctuation inside the quotes.

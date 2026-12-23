@@ -53,7 +53,9 @@ For unresolved turns, the model receives the original buyer message and prior bu
 
 For example, a buyer initially gives a budget of EGP 10 million, then writes “Budget 11m. 2 beds”. Midan keeps the original budget, saves the two-bedroom requirement and pauses follow-up. A consultant can confirm the revised budget using the quote “11m”. Midan checks the submitted and stored facts together and prevents changes to saved evidence.
 
-An automatic review can also clear when a buyer restates all eight required fields in one validated turn. A change to a confirmed value still needs an explicit correction. A short reply cannot release the hold. The worker closes superseded evidence reviews in the same transaction and retains their original reasons and quotes. Manual holds and opt-outs cannot be cleared this way. A consultant still approves any viewing offer.
+An automatic review can clear when a buyer restates all eight required fields in one validated turn. A change to a confirmed value still needs an explicit correction. If the first message contains only an amount like “260k”, the next message can clarify it with “260000 quarterly”. The same amount must appear in exactly one validated financial role. An unrelated short reply cannot release the hold.
+
+The worker closes superseded evidence reviews in the same transaction and retains their original reasons and quotes. Manual holds and opt-outs cannot be cleared this way. A consultant still approves any viewing offer.
 
 To try this locally, set `EXTRACT_MODE=hybrid` and the three model variables in your private Compose `.env`. Rebuild the API with the command above. The UI shows the configured mode. The replay buttons are available only in replay mode. Model requests can incur charges. Never use this demonstration with customer records.
 

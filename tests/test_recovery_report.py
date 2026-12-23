@@ -4,7 +4,7 @@ import json
 
 from desk.match import load_units
 from desk.route import decide
-from evals.capture import prefixes
+from evals.capture import prefixes, is_stop_request
 from evals.dataset import _similar, _tokens, load
 from evals.recovery_run import DATA, REPORTS, ROOT, render, summarize
 from evals.run import versions
@@ -20,6 +20,7 @@ def test_fresh_recovery_corpus():
         tokens = _tokens(case["turns"])
         assert not any(_similar(tokens, old) for old in seen), case["id"]
         label = gold[case["id"]]
+        assert any(map(is_stop_request, case["turns"])) == (label["action"] == "stopped")
         if label["action"] not in {"review", "stopped"}:
             assert decide(label["turns"][-1]["fields"], units)["action"] == label["action"]
 

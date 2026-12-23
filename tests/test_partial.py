@@ -224,3 +224,46 @@ def test_uncertain_sibling_does_not_block_independent_provider_fact(monkeypatch)
         budget.model_dump(), {"field": "bedrooms", "value": "three", "quote": "unusual"},
     ]})
     assert extract_partial(text, []) == ([budget], True)
+
+
+@pytest.mark.parametrize("text,field,value,quote", [
+    ("Handover before 2032", "handover_by", "2031-12-31", "2032"),
+    ("التسليم قبل ٢٠٣١", "handover_by", "2030-12-31", "٢٠٣١"),
+    ("Only 850k upfront", "down_max", 850000, "850k"),
+    ("I'll pass on the viewing", "wants_visit", False, "pass on the viewing"),
+    ("I will skip the tour", "wants_visit", False, "skip the tour"),
+    ("Can we view next week?", "wants_visit", True, "Can we view next week?"),
+    ("عايز أجي أشوفها", "wants_visit", True, "أشوفها"),
+])
+def test_restatement_evidence(text, field, value, quote):
+    item = fact(field, value, quote)
+    assert validate_partial(text, [item]) == ([item], False)
+
+
+def test_restatement_keeps_amount_and_frequency_grounded():
+    pair = [fact("installment_max", 310000, "310k"), fact("cadence", "quarterly", "quarter")]
+    assert validate_partial("310k a quarter", pair) == (pair, False)
+    assert validate_partial("310k a month", pair) == ([], True)
+    assert validate_partial("310k a quarter", pair[1:]) == ([], True)
+
+
+def test_clear_decline_can_pass_after_broader_validation(monkeypatch):
+    facts = [fact("price_max", 9000000, "9m"), fact("wants_visit", False, "skip the tour")]
+    monkeypatch.setattr("desk.extract._live", lambda *_: {"facts": [f.model_dump() for f in facts]})
+    assert extract_partial("My budget is 9m. I'll skip the tour.", []) == (facts, False)
+    assert extract_partial("My budget is 9m. Maybe I'll skip the tour.", [])[1]
+
+
+@pytest.mark.parametrize("text,field,value,quote", [
+    ("Need delivery by end of 2031", "handover_by", "2031-12-31", "end of 2031"),
+    ("سعرها ١٢ مليون ونص", "price_max", 12500000, "١٢ مليون ونص"),
+    ("سعرها ٩ مليون وربع", "price_max", 9250000, "٩ مليون وربع"),
+])
+def test_compound_phrases(text, field, value, quote):
+    item = fact(field, value, quote)
+    assert validate_partial(text, [item]) == ([item], False)
+
+
+def test_arabic_conjoined_limits_remain_separate():
+    facts = [fact("down_max", 1000000, "المقدم مليون"), fact("price_max", 12000000, "١٢ مليون")]
+    assert validate_partial("المقدم مليون والسعر ١٢ مليون", facts) == (facts, False)
