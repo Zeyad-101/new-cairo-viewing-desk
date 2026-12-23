@@ -1,0 +1,69 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+env:
+  EXTRACT_MODE: replay
+  UV_FROZEN: "1"
+  UV_PYTHON: "3.12"
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.13"
+      - run: uv sync --frozen
+      - run: uv run --frozen playwright install --with-deps chromium
+      - name: Run offline tests against disposable PostgreSQL
+        run: |
+          for key in POSTGRES_PASSWORD SESSION_SECRET INTERNAL_TOKEN WEBHOOK_TOKEN; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            export "$key=$value"
+          done
+          docker run -d --rm --name desk-ci -p 127.0.0.1:55432:5432 \
+            -e POSTGRES_USER=desk -e POSTGRES_DB=desk_test -e POSTGRES_PASSWORD postgres:16.10-alpine
+          trap 'docker stop desk-ci' EXIT
+          export TEST_DATABASE_URL="postgresql://desk:$POSTGRES_PASSWORD@127.0.0.1:55432/desk_test"
+          timeout 60 bash -c 'until docker exec desk-ci pg_isready -h 127.0.0.1 -U desk -d desk_test; do sleep 1; done'
+          uv run --frozen pytest -q -rs --junitxml=results.xml \
+            --ignore=tests/test_flows.py --deselect=tests/test_extract.py::test_live_smoke
+      - name: Reject unexpected skips
+        run: |
+          uv run --frozen python - <<'PY'
+          import xml.etree.ElementTree as ET
+          if ET.parse("results.xml").findall(".//skipped"):
+              raise SystemExit("Unexpected skipped tests. See pytest summary.")
+          PY
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RUN_STACK_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.13"
+      - run: uv sync --frozen
+      - name: Exercise real n8n webhooks with isolated Compose credentials
+        run: uv run --frozen pytest -q -rs --junitxml=results.xml tests/test_flows.py
+      - name: Reject unexpected skips
+        run: |
+          uv run --frozen python - <<'PY'
+          import xml.etree.ElementTree as ET
+          if ET.parse("results.xml").findall(".//skipped"):
+              raise SystemExit("Unexpected skipped tests. See pytest summary.")
+          PY

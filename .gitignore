@@ -19,3 +19,5 @@ playwright-report/
 04-Flagship-AI-SDR-Engine.md
 docs/superpowers/
 .superpowers/
+results.xml
+reports/live.json

@@ -14,7 +14,7 @@ The first screen should answer three questions for an agent. Who needs a reply? 
 
 | Source and scope | Observation | Use |
 | --- | --- | --- |
-| [Arabian Estate, December 2026, New Cairo by unit type](https://arabianestate.com/en/market-report) | Median advertised price of EGP 9.8m across 157 two-bedroom apartments and EGP 13.77m across 221 three-bedroom apartments | Anchor fictional inventory by bedroom count. This is one portal’s changing sample of asking prices. |
+| [Arabian Estate, December 2026, New Cairo apartments](https://arabianestate.com/en/market-report/area/new-cairo) | On 23 December the two-bedroom table showed 130 offers with a median starting price of EGP 9.48m. Counts change as the portal updates. | The fictional EGP 9.8m price is in the same range. Holding price constant across examples isolates payment schedules, availability, handover and bedroom count. |
 | [Knight Frank, Destination Egypt 2025, p. 11](https://www.knightfrank.ae/site-assets/research/gated-reports/2025/destination-egypt-2025.pdf#page=11) | Greater Cairo averages in Q2 2025 were 7.2% down and 8.5 years of installments | Include upfront cash and payment term as separate fields. These historical averages do not describe any particular unit. |
 
 These sources establish that the workflow exists. They do not quantify lost sales, prove willingness to pay or establish the most popular messaging channel. A brokerage pilot would need to verify which fields agents actually require before offering a viewing.

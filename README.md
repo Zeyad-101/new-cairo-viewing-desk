@@ -1,0 +1,98 @@
+# Midan · New Cairo viewing desk
+
+A buyer can afford an apartment priced at EGP 9.8 million on a 32-quarter payment plan. Shorten the plan by a year and the same apartment costs EGP 35,000 more per quarter than the buyer can pay.
+
+Midan helps a property consultant spot that difference before offering a viewing. It takes inquiries in Egyptian Arabic, English and a mix of both, keeps the buyer’s words beside each constraint, and reserves a time only after the consultant and buyer agree.
+
+[Watch the two-minute walkthrough](docs/media/viewing.mp4) · [Try the Arabic inquiry](docs/demo.md) · [Read the evaluation](reports/evaluation.md)
+
+![Midan comparing quarterly payments alongside the buyer’s original Arabic messages](docs/media/desk.png)
+
+## The decision
+
+> بدور على شقة غرفتين في التجمع، آخري ١٠ مليون ومعايا مليون مقدم. الاستلام قبل ٢٠٢٩. ينفع أعاين السبت؟
+
+The buyer wants two bedrooms in the Fifth Settlement, a total price up to EGP 10 million, EGP 1 million down and delivery before 2029. They ask about a Saturday visit. One piece is missing. How much can they pay each month or quarter?
+
+> ٢٨٠ ألف كل ٣ شهور بالكتير.
+
+That means at most EGP 280,000 every three months. Both apartments require EGP 980,000 down. The remaining EGP 8,820,000 leads to two different decisions.
+
+| Apartment | Payment schedule | Difference from buyer limit | Decision |
+|---|---:|---:|---|
+| A | 32 × EGP 275,625 | EGP 4,375 under | Offer a viewing |
+| B | 28 × EGP 315,000 | EGP 35,000 over | Exclude |
+
+The [December 2026 New Cairo report](https://arabianestate.com/en/market-report/area/new-cairo) from Arabian Estate gives context for the price range. The [research notes](docs/research/new-cairo.md) explain the assumptions. All properties, inquiries, schedules and appointments here are synthetic. A completed demo booking tests the software and tells us nothing about sales conversion.
+
+## Run locally
+
+Install Git, [uv](https://docs.astral.sh/uv/) and Docker with Compose v2. Start Docker with Linux containers enabled. The project pins Python 3.12.
+
+```powershell
+git clone https://github.com/Zeyad-101/new-cairo-viewing-desk.git
+cd new-cairo-viewing-desk
+uv sync --frozen
+uv run --frozen python scripts/bootstrap.py
+```
+
+Open [Midan](http://127.0.0.1:18080/), choose **Open consultant inbox**, then **Load examples**. Select **NC-104** to compare payments. To follow the entire workflow, choose **New inquiry** and send the suggested Arabic messages.
+
+Setup creates private local secrets, migrates PostgreSQL, seeds two Saturdays of viewing times and publishes three workflows. The [n8n editor](http://127.0.0.1:15678/) can prompt for a local owner account. You can use the demo without opening it. Keep the stack on loopback. Anyone on this workstation can assume either demo role.
+
+**Default mode** `EXTRACT_MODE=replay` uses exact, prerecorded inputs. A different message goes to review. [Live mode](docs/extraction.md) sends synthetic buyer turns to a configured model endpoint and can incur charges. Neither mode sends external messages or writes to a real calendar.
+
+## How an inquiry moves
+
+```mermaid
+flowchart LR
+    Buyer[Buyer simulator] -->|Inquiry| Relay[FastAPI relay]
+    Relay --> Hook[n8n webhook]
+    Hook -->|Store once| API[FastAPI]
+    Hook -->|Drain after receipt| API
+    Timer[n8n schedules] -->|Recovery and reminders| API
+    API --> Worker[Python worker]
+    Worker -->|Proposed facts| Check[Evidence validation]
+    Check --> Rules[Payment and eligibility rules]
+    Rules --> Desk[Consultant desk]
+    Desk -->|Approved times| Buyer
+    Buyer -->|Choose a slot| API
+    API <--> DB[(PostgreSQL)]
+    Worker <--> DB
+```
+
+- [Intake](workflows/intake.json) authenticates the request and retries temporary failures with the same event ID. The receipt acknowledges storage. Qualification can finish later.
+- [Recovery](workflows/drain.json) checks queued work and expired claims every minute. [Reminders](workflows/reminders.json) recheck unanswered questions every 15 minutes after a 24-hour wait. A stop request suppresses further replies.
+- [Extraction](src/desk/extract.py) proposes facts with source quotes. [Validation](src/desk/fields.py) checks those quotes. [Payment calculations](src/desk/match.py) use whole EGP and require matching payment frequencies. Ambiguous evidence needs a consultant.
+- [Booking](src/desk/visits.py) checks the approved conversation revision. Two buyers can receive the same option. Only one can reserve it. Retrying the same selection returns its original receipt.
+
+## Evaluation
+
+| Rules baseline on the frozen synthetic set | Result |
+|---|---:|
+| Correct final action | 119 / 120 |
+| Exact installment amount and frequency when both were known | 106 / 106 |
+| Conversations per language group | 40 |
+| Total buyer turns | 213 |
+
+The [one missed action](evals/README.md) involved quarterly payments without an amount. These examples use a controlled vocabulary. Live model performance and cost remain unverified. The [report](reports/evaluation.md) includes field errors, timing boundaries, the confusion tables and raw predictions.
+
+```powershell
+uv run --frozen playwright install chromium
+uv run --frozen --env-file .env pytest -q --ignore=tests/test_flows.py -k "not live_smoke"
+uv run --frozen python -m evals.run --mode baseline
+```
+
+The baseline command rewrites the report and run metadata, including timings. [Run the separate Docker suite](docs/local-intake.md#verify-the-installation) to exercise real webhooks, outages and restarts. See [the walkthrough](docs/demo.md) for resetting the examples.
+
+## English walkthrough
+
+| Time | What happens |
+|---|---|
+| 0:00 | The consultant checks the queue for inquiries that need a reply. |
+| 0:15 | A buyer asks in Arabic for a two-bedroom apartment in the Fifth Settlement and a Saturday viewing. |
+| 0:35 | The desk asks about installments. The buyer sets a quarterly cap of EGP 280,000. |
+| 0:55 | The consultant checks the original words and compares the two schedules. Only A fits the quarterly cap. |
+| 1:15 | The consultant approves viewing times for the model apartment. The times remain available until selection. |
+| 1:35 | The buyer picks 11 a.m. Playwright drops the first response. Retrying returns the same booking ID. |
+| 1:50 | The consultant checks the event history and sees one confirmed appointment. |

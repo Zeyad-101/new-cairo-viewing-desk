@@ -4,11 +4,10 @@ A consultant offers a shortlist of viewing times after the buyer qualifies. Offe
 
 ## Local calendar
 
-Fresh Compose volumes run `db/002.sql` automatically. On an older demo volume with only the intake schema, apply this migration once before starting the new API.
+The [bootstrap script](local-intake.md) applies missing migrations, including the viewing calendar and the reminder revision. Run it again after upgrading an older demo volume.
 
 ```powershell
-docker compose exec -T db psql -U desk -d desk -v ON_ERROR_STOP=1 -1 -f /docker-entrypoint-initdb.d/002.sql
-docker compose up -d --build --wait api
+uv run --frozen python scripts/bootstrap.py
 ```
 
 Each available model apartment has its own fictional gallery room. The initial schedule covers the next two Saturdays at 11:00 and 14:00 in Africa/Cairo. PostgreSQL stores the instants with time zones. Extend the calendar as weeks pass with the following command. Repeated runs preserve existing slots and reservations.

@@ -6,7 +6,7 @@ Use the [local API setup](local-intake.md). Run from the source checkout or the 
 
 The API defaults to `EXTRACT_MODE=replay`. This mode looks up exact buyer turns in [the replay file](../data/replays.json) and makes no model request. Punctuation, spaces and prior turns count. An unknown conversation goes to review.
 
-Use the local API docs and the same `X-Internal-Token` header for both routes. On this project's developer machine the docs are at [port 18080](http://127.0.0.1:18080/docs). A new checkout defaults to port 8000.
+Use the [local API docs](http://127.0.0.1:18080/docs) and the same `X-Internal-Token` header for both routes. The host port defaults to 18080.
 
 1. Post a new event to `/internal/events` with a fresh conversation ID and the first text below.
 2. Post `{"limit": 1}` to `/internal/drain`. This processes the oldest eligible event across the queue. Repeat if older inquiries are waiting. The response counts completed events and the subset sent to review.
