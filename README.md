@@ -68,6 +68,22 @@ flowchart LR
 
 ## Evaluation
 
+### Does model-led extraction generalize?
+
+**Phase 14 tied Phase 13 on two fresh sets of 60 synthetic conversations.** Gemini selected buyer quotes and flagged requirements it could not represent. Python checked the amounts, payment frequency and intent against the original clauses. Each set included Egyptian Arabic, English and mixed-language messages.
+
+| Correct final decisions | Rules | Gemini with strict validation | Phase 13 hybrid | Phase 14 hybrid |
+|---|---:|---:|---:|---:|
+| [First set](reports/generalization.md) | 15/60 | 14/60 | 15/60 | 15/60 |
+| [Second set, first run](reports/transfer-initial.md) | 12/60 | 13/60 | 14/60 | 14/60 |
+| [Second set, replay after fixes](reports/transfer.md) | 14/60 | 15/60 | 16/60 | 16/60 |
+
+The second run exposed two missed opt-outs. Recognizing both accounts for the entire two-decision gain on replay. The revised hybrid captured more purchase budgets than Phase 13 (29/79 versus 24/79) and more viewing intentions (12/39 versus 6/39), but fewer complete installment schedules (13/47 versus 16/47).
+
+**Where do the details go?** On the second set, Gemini [proposed 329 of 338 new or changed values](reports/proposal-audit.md) correctly with a matching quote. Across those same 338 values, Phase 14 recorded 149 correctly in the buyer profile, Phase 13 recorded 156, rules recorded 65 and strict Gemini recorded 16. Checking a quote against a full sentence still loses useful details. Accepting every proposal would also have recorded three wrong values.
+
+Only one of 15 ready buyers reached the viewing stage. All 80 model-assisted turns on the revised replay required review. No buyer was incorrectly marked ready. The demo defaults to replay while hybrid qualification remains experimental. See the [evaluation method](evals/README.md#phase-14-generalization-and-transfer).
+
 ### When can a buyer clear a review?
 
 A buyer who first gives a deposit percentage can later state a limit in Egyptian pounds. Midan keeps the other verified details and checks whether that amount resolves the outstanding question. A different bedroom count or a new installment schedule still needs evidence. [Try a two-message recovery](docs/extraction.md#recovering-a-buyer-brief).

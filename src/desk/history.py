@@ -29,7 +29,8 @@ def _clarifies_amount(first: str | None, updates: dict) -> bool:
 def merge_partial(profile: dict, text: str, facts: list[Fact],
                   incomplete: bool, *, first: str | None = None,
                   clarified: str | None = None, enhanced: bool = False,
-                  holds: tuple[str, ...] = ()) -> tuple[dict, list[Fact]]:
+                  holds: tuple[str, ...] = (), model_led: bool = False, assessed: bool = False,
+                  phase13: bool = False) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
@@ -42,6 +43,10 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
         candidates, rejected = facts, True
     elif enhanced and facts and not incomplete and covered(text) == facts:
         candidates, rejected = facts, False
+    elif model_led and facts:
+        from desk.grounding import ground
+
+        candidates, rejected = ground(text, facts, assessed=assessed)
     else:
         candidates, rejected = validate_partial(text, facts)
     changes = {}
@@ -73,6 +78,10 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
             for held in holds:
                 conflicts = {f.field for f in covered(held)
                              if profile.get(f.field) is not None and profile[f.field] != f.value}
+                if not phase13:
+                    from desk.grounding import disputed_fields
+
+                    conflicts.update(disputed_fields(held, profile))
                 if conflicts - {f.field for f in accepted if f.explicit_correction}:
                     review = True
                 if pending_issue(held) and not resolved(held, profile, accepted):
@@ -115,7 +124,7 @@ def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = Fa
 
 def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 hybrid: bool = False, incomplete: bool = False, reply: Reply | None = None,
-                clarified: str | None = None) -> dict:
+                clarified: str | None = None, model_led: bool = False, assessed: bool = False) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -164,7 +173,8 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                        AND sequence < %s AND state = 'review' ORDER BY sequence""", (cid, sequence)
                 ))
             profile, facts = merge_partial(profile, text, facts, incomplete, first=first,
-                                           clarified=clarified, enhanced=True, holds=holds)
+                                           clarified=clarified, enhanced=True, holds=holds,
+                                           model_led=model_led, assessed=assessed)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:

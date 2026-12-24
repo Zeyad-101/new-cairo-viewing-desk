@@ -53,7 +53,7 @@ def _replay(turns: list[str]) -> dict:
     return index[tuple(turns)]
 
 
-def _live(text: str, prior: list[str], usage: dict | None) -> dict:
+def _live(text: str, prior: list[str], usage: dict | None, *, coverage=True) -> dict:
     url = httpx.URL(os.getenv("MODEL_URL", "").strip())
     model = os.getenv("MODEL_ID", "").strip()
     key = os.getenv("MODEL_API_KEY", "").strip()
@@ -61,7 +61,7 @@ def _live(text: str, prior: list[str], usage: dict | None) -> dict:
     if (not model or not key or not url.host or url.userinfo or url.query or url.fragment
             or (url.scheme != "https" and not local)):
         raise ReviewRequired("Invalid model configuration")
-    prompt = (_ROOT / "prompts/extract.txt").read_text(encoding="utf-8")
+    prompt = (_ROOT / ("prompts/qualify.txt" if coverage else "prompts/extract.txt")).read_text(encoding="utf-8")
     buyer = json.dumps({"history": prior, "current": text}, ensure_ascii=False)
     with httpx.Client(timeout=15) as client:
         response = client.post(url, headers={"Authorization": f"Bearer {key}"}, json={
@@ -89,6 +89,14 @@ def _live(text: str, prior: list[str], usage: dict | None) -> dict:
             raise ReviewRequired("Invalid model response")
 
 
+def facts_only(proposal):
+    """Keep strict and historical validators independent of the coverage verdict."""
+    if (isinstance(proposal, dict) and proposal.keys() == {"facts", "unresolved"}
+            and type(proposal["unresolved"]) is bool):
+        return {"facts": proposal["facts"]}
+    return proposal
+
+
 def extract(text: str, history: list[dict], mode: str, *, usage: dict | None = None) -> list[Fact]:
     try:
         prior = [turn["text"] for turn in history]
@@ -112,7 +120,7 @@ def extract(text: str, history: list[dict], mode: str, *, usage: dict | None = N
             proposal = _live(text, prior, usage)
         else:
             raise ReviewRequired("Unknown extraction mode")
-        return validate_facts(text, _Proposal.model_validate(proposal).facts,
+        return validate_facts(text, _Proposal.model_validate(facts_only(proposal)).facts,
                               require_coverage=mode == "live", hybrid=mode == "hybrid")
     except httpx.TimeoutException:
         raise ModelTimeout("Model request timed out") from None

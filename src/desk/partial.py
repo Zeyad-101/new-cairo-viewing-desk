@@ -208,7 +208,8 @@ def validate_partial(text: str, facts: list[Fact]) -> tuple[list[Fact], bool]:
     return [fact for _, fact in accepted.values()], review
 
 
-def extract_partial(text: str, history: list[dict], usage: dict | None = None) -> tuple[list[Fact], bool]:
+def extract_partial(text: str, history: list[dict], usage: dict | None = None, *,
+                    model_led: bool = False) -> tuple[list[Fact], bool]:
     """Use the hybrid fast path, otherwise check provider facts independently."""
     if usage is not None:
         usage["total_tokens"] = 0
@@ -224,17 +225,19 @@ def extract_partial(text: str, history: list[dict], usage: dict | None = None) -
         except ValueError:
             # A conflicting clause may still have independent, safe peers.
             parts = [part for part in _SPLIT.split(text) if part.strip()]
-            if len(parts) < 2:
+            if not model_led and len(parts) < 2:
                 return [], True
             groups = [_safe_local(part) for part in parts]
-            if None not in groups:
+            if not model_led and None not in groups:
                 return validate_partial(text, [f for group in groups for f in group])[0], True
             # The strict rules may not recognize a synonym. Only release that
             # hold if the entire normalized message passes the same safety checks.
             try:
                 hybrid.check_clauses([_canonical(part) for part in parts])
             except ValueError:
-                forced_review = True
+                # Phase 14 verifies the whole original message independently.
+                # A failed rule match alone cannot veto supported model spans.
+                forced_review = not model_led
             local = None
         if local is not None:
             return validate_partial(text, local)
@@ -242,6 +245,13 @@ def extract_partial(text: str, history: list[dict], usage: dict | None = None) -
             usage.pop("total_tokens")
             usage["provider_requested"] = True
         proposal = extract._live(text, prior, usage)
+        original = proposal
+        proposal = extract.facts_only(original)
+        assessed = proposal is not original
+        if model_led and assessed:
+            forced_review = original["unresolved"]
+            if usage is not None:
+                usage["assessed"] = True
         if not isinstance(proposal, dict) or proposal.keys() != {"facts"} or not isinstance(proposal["facts"], list):
             return [], True
         facts = []
@@ -250,7 +260,15 @@ def extract_partial(text: str, history: list[dict], usage: dict | None = None) -
                 facts.append(Fact.model_validate(item))
             except ValueError:
                 continue
-        accepted, review = validate_partial(text, facts)
+        if model_led:
+            from desk.grounding import ground
+
+            accepted, review = ground(text, facts, assessed=assessed)
+            if usage is not None:
+                usage["grounded"] = bool(accepted and not review and not forced_review
+                                         and len(facts) == len(proposal["facts"]))
+        else:
+            accepted, review = validate_partial(text, facts)
         return accepted, forced_review or review or len(facts) != len(proposal["facts"])
     except httpx.TimeoutException:
         raise extract.ModelTimeout("Model request timed out") from None

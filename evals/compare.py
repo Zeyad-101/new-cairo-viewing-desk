@@ -6,7 +6,8 @@ from desk.extract import ModelTimeout, ReviewRequired
 from evals.inference import predict
 
 
-def _predict_case(case, mode, responses, legacy_stop, *, previous_hybrid=False, phase11=False, phase12=False):
+def _predict_case(case, mode, responses, legacy_stop, *, previous_hybrid=False, phase11=False,
+                  phase12=False, phase13=False):
     latency = {}
 
     def captured(text, prior, usage):
@@ -27,19 +28,22 @@ def _predict_case(case, mode, responses, legacy_stop, *, previous_hybrid=False, 
 
     with patch("desk.extract._live", captured):
         prediction = predict(case["turns"], mode, legacy_stop=legacy_stop,
-                             previous_hybrid=previous_hybrid, phase11=phase11, phase12=phase12)
+                             previous_hybrid=previous_hybrid, phase11=phase11, phase12=phase12,
+                             phase13=phase13)
     for index, elapsed in latency.items():
         turn = prediction["turns"][index]
         turn["elapsed_ms"] = None if elapsed is None else turn["elapsed_ms"] + elapsed
     return {"id": case["id"], **prediction}
 
 
-def compare(cases, gold, responses, *, legacy_stop=True, previous_hybrid=False, phase11=False, phase12=False):
+def compare(cases, gold, responses, *, legacy_stop=True, previous_hybrid=False, phase11=False,
+            phase12=False, phase13=False):
     """Return raw predictions. Only check label alignment before inference."""
     if len(cases) != len(gold) or {case["id"] for case in cases} != set(gold):
         raise ValueError("Expected one label per conversation")
     return {
         mode: [_predict_case(case, mode, responses, legacy_stop,
-                             previous_hybrid=previous_hybrid, phase11=phase11, phase12=phase12) for case in cases]
+                             previous_hybrid=previous_hybrid, phase11=phase11, phase12=phase12,
+                             phase13=phase13) for case in cases]
         for mode in ("baseline", "live", "hybrid")
     }

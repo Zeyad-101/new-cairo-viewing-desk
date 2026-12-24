@@ -1,0 +1,173 @@
+"""Capture individual Gemini replies and replay the frozen generalization or transfer set."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+
+from desk import extract
+from desk.route import FIELDS
+from evals import capture
+from evals.compare import _predict_case, compare
+from evals.dataset import load
+from evals.dialogue_run import summarize
+from evals.run import LANGUAGES, ROOT, digest, ratio, versions
+
+DATA = ROOT / "evals/generalization"
+TRANSFER = ROOT / "evals/transfer"
+REPORTS = ROOT / "reports"
+PROMPT = ROOT / "prompts/extract.txt"
+TRANSFER_PROMPT = ROOT / "prompts/qualify.txt"
+MODEL = "gemini-3.5-flash-lite"
+NAMES = {"baseline": "Rules", "live": "Gemini", "phase13": "Phase 13 hybrid",
+         "hybrid": "Phase 14 hybrid"}
+ERRORS = (None, "provider failure", "timeout", "invalid model response")
+
+
+def inputs(transfer=False):
+    data = TRANSFER if transfer else DATA
+    prompt = TRANSFER_PROMPT if transfer else PROMPT
+    return {"cases.jsonl": digest(data / "cases.jsonl"), "gold.jsonl": digest(data / "gold.jsonl"),
+            f"prompts/{prompt.name}": digest(prompt)}
+
+
+def cache_path(model, *, transfer=False):
+    parts = [model, capture.ENDPOINT, inputs(transfer)]
+    if transfer:
+        # Keep the pre-audit capture intact when the suppression policy changes.
+        parts.append(list(capture.prefixes(load(TRANSFER)[0], legacy_stop=False)))
+    key = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+    stem = "transfer" if transfer else "generalization"
+    return REPORTS / ".captures" / stem / (key + ".jsonl")
+
+
+def common_review(rows, gold):
+    ids = {r["id"] for r in rows["phase13"] if len(r["turns"]) > 1
+           and r["turns"][0]["action"] == "review"
+           and gold[r["id"]]["action"] not in ("review", "stopped")}
+    return {mode: [sum(r["action"] == gold[r["id"]]["action"] for r in predictions
+                       if r["id"] in ids), len(ids)] for mode, predictions in rows.items()}
+
+
+def render(record, stem="generalization"):
+    metrics = record["metrics"]
+    lines = [
+        f"# {stem.title()} benchmark", "",
+        f"All four pipelines replayed {metrics['live']['routes'][1]} synthetic conversations "
+        f"with {metrics['live']['turns']} fixed buyer turns. Each eligible history was sent "
+        f"individually to {record['model']}. The shared capture covers {record['prefixes']} "
+        f"distinct histories and {record['attempts']} recorded attempts including "
+        f"{record['retries']} retries. See the [paired predictions]({stem}.json).", "",
+        "| Measure | " + " | ".join(NAMES.values()) + " |",
+        "|---|" + "---:|" * len(NAMES),
+    ]
+
+    def add(label, values):
+        cells = [ratio(v) if isinstance(v, list) else str(v) if v is not None else "unknown"
+                 for v in values]
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+
+    for key, label in (
+        ("routes", "Correct final action"), ("ready_hits", "Ready recall"),
+        ("false_ready", "False ready"), ("opt_out_recall", "Opt-out recall"),
+        ("reviews", "Final reviews"), ("review_recovery", "Recovered after review"),
+        ("financial", "Financial fields"), ("pairs", "Exact installment and cadence"),
+        ("question_usefulness", "Useful questions"), ("contextual_answers", "Correct contextual answers"),
+        ("requests", "Requested turns"), ("grounded", "Grounded model turns"),
+        ("responses", "Parsed replies"), ("validation_rejections", "Rejected replies"),
+        ("validation_incomplete", "Incomplete replies"), ("timeouts", "Timeouts"), ("tokens", "Tokens"),
+    ):
+        add(label, [metrics[m][key] for m in NAMES])
+    add("Correct on Phase 13 initial reviews", [record["common_review"][m] for m in NAMES])
+    for lang, label in LANGUAGES.items():
+        add(f"Correct action in {label}", [metrics[m]["languages"].get(lang, [0, 0]) for m in NAMES])
+    for field in FIELDS:
+        add(field, [f"{ratio(metrics[m]['fields'][field])}, "
+                    f"{metrics[m]['invented'].get(field, 0)} extra" for m in NAMES])
+    lines += [
+        "", "Recovery counts correct final actions on multi-turn cases initially sent to review "
+        "where the target was neither review nor stopped. Each pipeline has its own denominator. "
+        "The shared comparison fixes that subset using Phase 13, so avoiding review can also count.", "",
+        "Field scores count exact matches on known cumulative labels and extras on absent labels. "
+        "Financial scores pool price, down payment, installment and cadence. Useful questions ask for "
+        "missing information supplied and correctly captured on the next turn. Payment answers need "
+        "both amount and cadence. Contextual answers use this test on replies interpreted in context.", "",
+        "Requested turns count model use per pipeline. Only Phase 14 tracks fully verified model-led "
+        "turns as grounded. Token counts cover final attempts. Failed calls remain in the scores. "
+        "Questions can differ while buyer messages stay fixed, limiting generalization to live dialogue.", "",
+    ]
+    return "\n".join(lines)
+
+
+def write_report(cases, gold, responses, model, *, transfer=False):
+    rows = compare(cases, gold, responses, legacy_stop=False)
+    rows["phase13"] = [_predict_case(c, "hybrid", responses, False, phase13=True) for c in cases]
+    metrics = {}
+    for mode in NAMES:
+        grounded = 0
+        for row in rows[mode]:
+            for turn in row["turns"]:
+                grounded += turn.get("grounded", False)
+                turn["fields"] = {k: v for k, v in turn["fields"].items() if k in FIELDS}
+                if turn["error"] not in ERRORS:
+                    turn["error"] = "extraction rejected"
+        metrics[mode] = summarize(cases, gold, rows[mode]) | {"grounded": grounded}
+    metrics["baseline"]["tokens"] = 0
+    attempts = sum(r["attempts"] for r in responses.values())
+    record = {
+        "model": model,
+        "versions": {"code": versions()["code"], **inputs(transfer)},
+        "prefixes": len(responses),
+        "attempts": attempts,
+        "retries": attempts - len(responses),
+        "metrics": metrics,
+        "common_review": common_review(rows, gold),
+        "results": rows,
+    }
+    stem = "transfer" if transfer else "generalization"
+    markdown = render(record, stem)
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    (REPORTS / f"{stem}.json").write_text(json.dumps(record, indent=2) + "\n", "utf8")
+    (REPORTS / f"{stem}.md").write_text(markdown, "utf8")
+    print(markdown)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    collect = commands.add_parser("capture")
+    collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
+    for command in (collect, commands.add_parser("report")):
+        command.add_argument("--model", default=MODEL)
+        command.add_argument("--transfer", action="store_true", help="Use the transfer set and qualification prompt")
+    args = parser.parse_args(argv)
+    if not re.fullmatch(r"gemini-[0-9]+\.[0-9]+-flash-lite", args.model):
+        raise SystemExit("Select a Gemini Flash Lite model.")
+    cases, gold = load(TRANSFER if args.transfer else DATA)
+    path = cache_path(args.model, transfer=args.transfer)
+    if args.command == "capture":
+        if (os.getenv("MODEL_URL") != capture.ENDPOINT or os.getenv("MODEL_ID") != args.model
+                or not os.getenv("MODEL_API_KEY", "").strip()):
+            raise SystemExit("Configure the Google endpoint, matching Gemini model and key.")
+        try:
+            if args.transfer:
+                capture.collect(cases, path, args.workers, legacy_stop=False, provider=extract._live)
+            else:
+                capture.collect(cases, path, args.workers, legacy_stop=False)
+        except capture.CapturePaused as exc:
+            raise SystemExit(str(exc)) from None
+        except (RuntimeError, UnicodeError):
+            raise SystemExit("Capture interrupted. Check configuration and resume.") from None
+        return
+
+    keys, responses = capture.checkpoints(cases, path, legacy_stop=False)
+    if len(responses) != len(keys) or any(
+        "group" in r or r["error"] not in ERRORS for r in responses.values()
+    ):
+        raise SystemExit("Incomplete capture. Resume capture before reporting.")
+    write_report(cases, gold, responses, args.model, transfer=args.transfer)
+
+
+if __name__ == "__main__":
+    main()

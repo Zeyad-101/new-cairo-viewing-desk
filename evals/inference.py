@@ -15,7 +15,8 @@ _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 
 
 def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
-            previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False) -> dict:
+            previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False,
+            phase13: bool = False) -> dict:
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
     profile = {}
@@ -47,11 +48,16 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                         profile, _ = apply_reply(profile, text, reply)
                     else:
                         enhanced = not (phase11 or phase12)
-                        extractor = qualify if enhanced else extract_partial
-                        facts, incomplete = extractor(text, history, usage)
+                        if enhanced:
+                            facts, incomplete = qualify(text, history, usage, phase13=phase13)
+                        else:
+                            facts, incomplete = extract_partial(text, history, usage)
                         first = history[0]["text"] if len(history) == 1 else None
                         profile, _ = merge_partial(profile, text, facts, incomplete, first=first,
-                                                   enhanced=enhanced, holds=tuple(holds),
+                                                   enhanced=enhanced, holds=tuple(holds), phase13=phase13,
+                                                   model_led=enhanced and not phase13 and
+                                                   usage.get("provider_requested", False),
+                                                   assessed=usage.get("assessed", False),
                                                    clarified=question if retried else None)
                 else:
                     facts = (baseline(text) if mode == "baseline"
@@ -81,6 +87,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             "fields": {k: v for k, v in profile.items() if k not in {"stopped", "review"}},
             "elapsed_ms": elapsed, "tokens": usage.get("total_tokens"), "error": error,
             "provider_response": usage.get("provider_response", False),
+            "grounded": usage.get("grounded", False),
             "provider_requested": usage.get("provider_requested", mode == "live" and not profile.get("stopped", False)),
         })
     return {"turns": results, "action": action}

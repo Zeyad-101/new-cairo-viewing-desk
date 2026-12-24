@@ -49,7 +49,9 @@ This command runs on the host. To change the running API's mode, recreate it wit
 
 Hybrid mode runs the same rules extractor used for the baseline. It checks whether the proposed fields cover the message, including financial amounts and viewing intent. A supported message such as `280k quarterly` can be processed locally. Certain risky inputs, including instructions to override the system, go straight to a consultant.
 
-For unresolved turns, the model receives the original buyer message and prior buyer messages. It proposes facts and exact quotes. The [field validator](../src/desk/partial.py) checks each quote against the current message. An installment and its frequency must be supported together. Missing evidence, conflicting details and model errors can all cause review. Opt-outs are handled at intake.
+For unresolved turns, the model receives the current inquiry and earlier buyer messages. The [qualification prompt](../prompts/qualify.txt) asks for typed facts, exact quotes from the current message and an `unresolved` flag. A true flag keeps the proposal under review. A false flag still requires [Python verification](../src/desk/grounding.py). The worker repeats the evidence checks when it writes the profile. Opt-outs are handled at intake.
+
+For example, Gemini can select “9.3m” from “Our purchase budget tops out at 9.3m for the apartment.” Python checks that the amount is EGP 9,300,000 and the surrounding words identify a purchase budget. “9.3m exceeds my budget” fails that check. An installment and its frequency must have support in the same clause. Unsupported terms, conflicting details and model failures can all cause review.
 
 For example, a buyer initially gives a budget of EGP 10 million, then writes “Budget 11m. 2 beds”. Midan keeps the original budget, saves the two-bedroom requirement and pauses follow-up. A consultant can confirm the revised budget using the quote “11m”. Midan checks the submitted and stored facts together and prevents changes to saved evidence.
 

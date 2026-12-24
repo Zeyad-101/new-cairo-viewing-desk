@@ -24,7 +24,8 @@ def digest(path):
 
 def versions():
     paths = sorted([*(ROOT / "src/desk").glob("*.py"), *(ROOT / "evals").glob("*.py"),
-                    ROOT / "data/units.json", ROOT / "prompts/extract.txt", ROOT / "uv.lock"])
+                    ROOT / "data/units.json", ROOT / "prompts/extract.txt",
+                    ROOT / "prompts/qualify.txt", ROOT / "uv.lock"])
     fingerprint = "".join(f"{path.relative_to(ROOT).as_posix()} {digest(path)}\n" for path in paths)
     return {"code": hashlib.sha256(fingerprint.encode()).hexdigest(),
             **json.loads((ROOT / "evals/hashes.json").read_text("utf8"))}

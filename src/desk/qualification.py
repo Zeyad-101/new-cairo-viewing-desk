@@ -91,7 +91,14 @@ def _confirms_frequency(text, pending):
                for f in financial_facts(text))
 
 
-def qualify(text: str, history: list[dict], usage: dict | None = None):
+def qualify(text: str, history: list[dict], usage: dict | None = None, *, phase13=False):
+    from desk.grounding import uncertain_limit
+
+    if not phase13 and (uncertain_limit(text) or re.search(
+        r"\b(?:my (?:cousin|friend|relative|colleague|neighbor|neighbour)|"
+        r"صاحبي|صاحبتي|زميلي|قريبي|ابن عمي|بنت عمي)\b", text, re.I
+    )):
+        return [], True
     if any(_UNSAFE.search(turn["text"]) or re.search(LOCATION_DETAIL, turn["text"], re.I)
            for turn in [*history, {"text": text}]):
         return [], True
@@ -111,7 +118,7 @@ def qualify(text: str, history: list[dict], usage: dict | None = None):
         if usage is not None:
             usage["total_tokens"] = 0
         return facts, False
-    return extract_partial(text, history, usage)
+    return extract_partial(text, history, usage, model_led=not phase13)
 
 
 def resolved(previous: str | None, profile: dict, accepted: list[Fact]) -> bool:

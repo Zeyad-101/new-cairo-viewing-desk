@@ -214,7 +214,8 @@ def write_report(cases, gold, responses, model, *, interim=False, qualification=
         cases = included
         gold = {c["id"]: gold[c["id"]] for c in cases}
         responses = {k: responses[k] for k in capture.prefixes(cases, legacy_stop=False)}
-    rows = compare(cases, gold, responses, legacy_stop=False, phase12=not qualification)
+    rows = compare(cases, gold, responses, legacy_stop=False, phase12=not qualification,
+                   phase13=qualification)
     if qualification:
         rows["phase12"] = [_predict_case(c, "hybrid", responses, False, phase12=True) for c in cases]
     else:

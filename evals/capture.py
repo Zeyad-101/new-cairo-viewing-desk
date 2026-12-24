@@ -7,16 +7,19 @@ import re
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 import httpx
 
-from desk.extract import ReviewRequired, _live
+from desk.extract import ReviewRequired, _live as _provider
 from desk.store import is_stop_request
 from evals.dataset import load
 from evals.run import ROOT, digest
 
 DATA = ROOT / "evals/challenge"
+# Historical benchmarks use the original extraction prompt.
+_live = partial(_provider, coverage=False)
 CACHE = ROOT / "reports/.captures"
 MODEL = "gemini-3.1-flash-lite"
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
@@ -37,14 +40,16 @@ def prefixes(cases, *, legacy_stop=True):
             yield tuple(prior)
 
 
-def request(turns):
+def request(turns, *, provider=None):
+    if provider is None:
+        provider = _live
     start = time.perf_counter()
     proposal = error = None
     usage = {}
     for attempt in range(1, 5):
         usage = {}
         try:
-            proposal = _live(turns[-1], list(turns[:-1]), usage)
+            proposal = provider(turns[-1], list(turns[:-1]), usage)
             error = None
             break
         except httpx.HTTPStatusError as exc:
@@ -87,11 +92,12 @@ def checkpoints(cases, path: Path, *, legacy_stop=True):
     return keys, results
 
 
-def collect(cases, path: Path, workers=3, *, legacy_stop=True):
+def collect(cases, path: Path, workers=3, *, legacy_stop=True, provider=None):
     # Each prefix is independent. Only the coordinator writes checkpoints.
     keys, results = checkpoints(cases, path, legacy_stop=legacy_stop)
     path.parent.mkdir(parents=True, exist_ok=True)
     remaining = iter(k for k in keys if keys[k] not in results)
+    submit = request if provider is None else partial(request, provider=provider)
     with path.open("a", encoding="utf8") as out, ThreadPoolExecutor(workers) as pool:
         active = {}
         failure = None
@@ -100,7 +106,7 @@ def collect(cases, path: Path, workers=3, *, legacy_stop=True):
                 key = next(remaining, None)
                 if key is None:
                     break
-                active[pool.submit(request, keys[key])] = key
+                active[pool.submit(submit, keys[key])] = key
             if not active:
                 if failure is not None:
                     raise failure

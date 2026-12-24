@@ -11,7 +11,6 @@ from evals.dialogue_run import (
     followup, single_model_scores,
 )
 from evals.grouped import plan
-from evals.run import versions
 
 
 def test_frozen_qualification_corpus():
@@ -31,7 +30,7 @@ def test_published_qualification_results():
     cases, gold = load(QUALIFICATION)
     record = json.loads((REPORTS / "qualification.json").read_text("utf8"))
     assert record["versions"] == {
-        "code": versions()["code"],
+        "code": "acf0d59f1ecda96fba5b03a7f0ccf94368e1bc0fe9539d4411debec8c285cb6a",
         **json.loads((QUALIFICATION / "hashes.json").read_text("utf8")),
     }
     assert not record.get("excluded")

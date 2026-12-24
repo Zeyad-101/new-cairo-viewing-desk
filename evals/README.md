@@ -18,6 +18,30 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 14 generalization and transfer
+
+Two independent authors each wrote 60 synthetic inquiries, 20 per language group. Each group contains five viewing-ready buyers, four who need a question, three nurture cases, three with no match, three requiring review and two opt-outs. The tests check overlap against earlier scripts, verify inventory decisions and recompute metrics from public predictions.
+
+The [first run](../reports/generalization.md) used the previous prompt. Its author saw part of the qualification module while locating the decision function. That run exposed three missed opt-outs and weak financial extraction. We kept those scores, fixed the three intake patterns and added a coverage verdict to the prompt. A second author created the [transfer set](transfer) without reading the extraction code or seeing predictions. We froze the scripts before capture and finished the validator using separate examples before scoring.
+
+Each eligible history went individually to Gemini. The provider saw buyer text only. Strict Gemini, the Phase 13 validator and the Phase 14 hybrid shared identical captured replies whenever they requested the same history. The controls consume the facts alone. Only Phase 14 uses the extra verdict. All modes share intake and inventory. The Phase 13 column measures the previous validator under the same prompt and intake policy as its peers. Rules run offline.
+
+Compare modes within each report. The two sets differ in wording and turn count, so changes across reports cannot isolate the prompt effect. The buyer follows a fixed script even when the system asks a different question. The common review row uses the same eligible conversations across all modes.
+
+The [first transfer run](../reports/transfer-initial.md) used 105 histories. After scoring, we inspected two missed opt-outs, expanded suppression, retained more independently supported fields under review and strengthened the check for disputed budgets. The [revised replay](../reports/transfer.md) reused 103 eligible histories from that capture. All 60 conversations remain in the denominator. This is a regression check on seen data. The [proposal audit](../reports/proposal-audit.md) separately measures what Gemini offered before Midan applied its checks.
+
+Run the [transfer comparison](../reports/transfer.md) with an endpoint and key in an ignored local environment file. Capture can incur charges. Resume with the same command after a rate limit. The report step uses private local checkpoints. A new capture can give different predictions.
+
+```powershell
+$env:MODEL_ID = "gemini-3.5-flash-lite"
+uv run --frozen --env-file .env.live python -m evals.generalization_run capture --transfer --workers 3
+uv run --frozen python -m evals.generalization_run report --transfer
+uv run --frozen python -m scripts.proposal_audit
+uv run --frozen pytest -q tests/test_generalization_report.py tests/test_proposal_audit.py
+```
+
+The final test command runs independently without a key or private files. The original generalization report preserves the pre-fix opt-out policy and code digest. Regenerating it with current code changes the experiment.
+
 ## Fresh qualification challenge
 
 The [three-way report](../reports/challenge.md) uses 120 new synthetic conversations with 201 buyer turns.
