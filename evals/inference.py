@@ -17,9 +17,10 @@ _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False,
             phase13: bool = False, ai_first: bool = False, clarify: bool = False,
-            reasoning: bool = False) -> dict:
+            reasoning: bool = False, semantic: bool = False) -> dict:
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
+    reasoning = reasoning or semantic
     if reasoning:
         ai_first = clarify = True
     profile = {}
@@ -66,10 +67,11 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             facts = step.local
                             usage["total_tokens"] = 0
                         else:
-                            facts, incomplete = propose(text, history, usage, reasoning=reasoning, step=step)
+                            facts, incomplete = propose(text, history, usage, reasoning=reasoning,
+                                                        semantic=semantic, step=step)
                         profile, accepted = apply_step(profile, text, facts, incomplete, step,
                                                       history[-1]["text"] if history else "",
-                                                      reasoning=reasoning, saved=saved)
+                                                      reasoning=reasoning, saved=saved, semantic=semantic)
                     elif reply:
                         usage["total_tokens"] = 0
                         profile, _ = apply_reply(profile, text, reply)
@@ -79,7 +81,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             from desk.risk import propose
 
                             facts, incomplete = propose(text, history, usage, reasoning=reasoning,
-                                                        allow_question=not retried)
+                                                        allow_question=not retried, semantic=semantic)
                             step = usage.get("step")
                         elif enhanced:
                             facts, incomplete = qualify(text, history, usage, phase13=phase13)
@@ -88,11 +90,12 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                         first = history[0]["text"] if len(history) == 1 else None
                         if step:
                             profile, accepted = apply_step(profile, text, facts, incomplete, step, "",
-                                                           reasoning=reasoning)
+                                                           reasoning=reasoning, semantic=semantic)
                         else:
                             model_led = enhanced and not phase13 and usage.get("provider_requested", False)
                             profile, accepted = merge_partial(
                                 profile, text, facts, incomplete, first=first, reasoning=reasoning,
+                                semantic=semantic, links=usage.get("links", ()),
                                 saved=saved, enhanced=enhanced, holds=tuple(holds), phase13=phase13,
                                 model_led=model_led, assessed=usage.get("assessed", False),
                                 ai_first=ai_first, clarify=clarify, clarified=question if retried else None,

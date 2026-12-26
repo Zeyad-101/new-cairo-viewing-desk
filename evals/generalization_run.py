@@ -66,7 +66,7 @@ def cache_path(model, *, transfer=False, risk=False, clarification=False, reason
 
 
 def common_review(rows, gold):
-    control = next(k for k in ("phase16", "phase15", "phase14", "phase13") if k in rows)
+    control = next(k for k in ("phase17", "phase16", "phase15", "phase14", "phase13") if k in rows)
     ids = {r["id"] for r in rows[control] if len(r["turns"]) > 1
            and r["turns"][0]["action"] == "review"
            and gold[r["id"]]["action"] not in ("review", "stopped")}
@@ -110,6 +110,13 @@ def render(record, stem="generalization"):
         f"individually to {record['model']}. The shared capture covers {record['prefixes']} "
         f"distinct histories and {record['attempts']} recorded attempts including "
         f"{record['retries']} retries. See the [paired predictions]({stem}.json).", "",
+    ]
+    return "\n".join(lines + comparison_table(record, names, prior, stem))
+
+
+def comparison_table(record, names, prior, stem):
+    metrics = record["metrics"]
+    lines = [
         "| Measure | " + " | ".join(names.values()) + " |",
         "|---|" + "---:|" * len(names),
     ]
@@ -131,7 +138,7 @@ def render(record, stem="generalization"):
     ):
         add(label, [metrics[m][key] for m in names])
     add(f"Correct on {prior} initial reviews", [record["common_review"][m] for m in names])
-    if stem in {"clarification", "reasoning"}:
+    if stem in {"clarification", "reasoning", "semantic"}:
         add("Clarifications resolved on the next turn", [metrics[m]["clarified"] for m in names])
     for lang, label in LANGUAGES.items():
         add(f"Correct action in {label}", [metrics[m]["languages"].get(lang, [0, 0]) for m in names])
@@ -147,17 +154,17 @@ def render(record, stem="generalization"):
         "missing information supplied and correctly captured on the next turn. Payment answers need "
         "both amount and cadence. Contextual answers use this test on replies interpreted in context.", "",
         ("Requested turns count model use per pipeline. Both hybrids track fully verified model-led "
-         if stem in {"risk", "clarification", "reasoning"} else
+         if stem in {"risk", "clarification", "reasoning", "semantic"} else
          "Requested turns count model use per pipeline. Only Phase 14 tracks fully verified model-led ") +
         "turns as grounded. Token counts cover final attempts. Failed calls remain in the scores. "
         "Questions can differ while buyer messages stay fixed, limiting generalization to live dialogue.", "",
     ]
-    if stem in {"clarification", "reasoning"}:
+    if stem in {"clarification", "reasoning", "semantic"}:
         lines += ["Clarification scores include only prompts followed by a buyer turn. "
                   "The reply must supply the missing value correctly without entering review or stopping. "
                   "Unlabeled amounts require a newly confirmed financial role. "
                   "The useful-question row counts only questions with a known target field.", ""]
-    return "\n".join(lines)
+    return lines
 
 
 def write_report(cases, gold, responses, model, *, transfer=False, risk=False, clarification=False, reasoning=False):

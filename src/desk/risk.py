@@ -63,13 +63,18 @@ def verify(text: str, facts: list[Fact]) -> tuple[list[Fact], bool]:
 
 
 def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
-            step=None, allow_question=False) -> tuple[list[Fact], bool]:
+            step=None, allow_question=False, semantic=False) -> tuple[list[Fact], bool]:
     prior = [turn["text"] for turn in history]
     if any(_UNSAFE.search(t) or phone_like(t) for t in [*prior, text]):
         usage["total_tokens"] = 0
         return [], True
     usage["provider_requested"] = True
     try:
+        if semantic:
+            from desk.semantic import interpret
+
+            response = extract._live(text, prior, usage, semantic=True)
+            return interpret(text, prior, response, usage, step, allow_question)
         response = extract._live(text, prior, usage)
         if (not isinstance(response, dict) or response.keys() != {"facts", "unresolved"}
                 or type(response["unresolved"]) is not bool or not isinstance(response["facts"], list)

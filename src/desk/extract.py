@@ -53,7 +53,7 @@ def _replay(turns: list[str]) -> dict:
     return index[tuple(turns)]
 
 
-def _live(text: str, prior: list[str], usage: dict | None, *, coverage=True) -> dict:
+def _live(text: str, prior: list[str], usage: dict | None, *, coverage=True, semantic=False) -> dict:
     url = httpx.URL(os.getenv("MODEL_URL", "").strip())
     model = os.getenv("MODEL_ID", "").strip()
     key = os.getenv("MODEL_API_KEY", "").strip()
@@ -61,7 +61,8 @@ def _live(text: str, prior: list[str], usage: dict | None, *, coverage=True) -> 
     if (not model or not key or not url.host or url.userinfo or url.query or url.fragment
             or (url.scheme != "https" and not local)):
         raise ReviewRequired("Invalid model configuration")
-    prompt = (_ROOT / ("prompts/qualify.txt" if coverage else "prompts/extract.txt")).read_text(encoding="utf-8")
+    name = "semantic" if semantic else "qualify" if coverage else "extract"
+    prompt = (_ROOT / "prompts" / f"{name}.txt").read_text(encoding="utf-8")
     buyer = json.dumps({"history": prior, "current": text}, ensure_ascii=False)
     with httpx.Client(timeout=15) as client:
         response = client.post(url, headers={"Authorization": f"Bearer {key}"}, json={

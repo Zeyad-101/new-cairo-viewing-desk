@@ -18,6 +18,37 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 18 semantic qualification
+
+An independent author created [60 synthetic conversations](semantic/cases.jsonl) with 104 buyer turns, including 42 multi-turn scripts. Each language group has 20 conversations. The overlap check covered all 900 scripts. Before scoring, a separate label audit removed one unconfirmed down payment from script 052. The buyer had asked about the required deposit. The message and expected final action stayed unchanged.
+
+Both prompts ran on the same 98 eligible buyer histories using Gemini 3.5 Flash-Lite. The standard prompt took 116 attempts and the semantic prompt took 118, including retries. Rules ran offline. Strict Gemini and Phase 17 read the standard responses, while Phase 18 read the semantic responses. These results measure the joint effect of prompt and policy changes. They cannot isolate prompt quality or predict how a buyer would respond to different questions.
+
+### Where the policies differed
+
+| Paired final decisions | Conversations |
+|---|---:|
+| Both correct | 21 |
+| Phase 17 alone correct | 11 |
+| Phase 18 alone correct | 3 |
+| Both wrong | 25 |
+
+All eleven regressions ended in review. Nine involved an incomplete turn and two involved a rejected response. Phase 18 recovered 1 of its 15 eligible initial reviews. Phase 17 recovered 0 of 17. Those denominators differ. On the same 17 cases initially held by Phase 17, Phase 18 got three final actions right, including cases where it avoided review.
+
+No scripts were used to tune the policy after scoring. An independent reviewer found an additional safety issue with attached location restrictions using separate examples. The resulting guard changed zero decisions across all 104 turns. The [report](../reports/semantic.md) uses the release code fingerprint.
+
+### Reproduce the comparison
+
+Run `uv run --frozen pytest tests/test_semantic_run.py` to recompute the published scores from [redacted predictions](../reports/semantic.json) without credentials. To collect two new paid samples in a clean checkout, configure the private provider settings and run these commands in PowerShell.
+
+```powershell
+$env:MODEL_ID = "gemini-3.5-flash-lite"
+uv run --frozen --env-file .env.live python -m evals.semantic_run capture --workers 3
+uv run --frozen python -m evals.semantic_run report
+```
+
+The capture command resumes each prompt independently. Keep raw checkpoints private. The report command requires both captures to be complete. New provider runs can produce different predictions.
+
 ## Phase 17 conversational reasoning
 
 An independent author prepared [60 scripts](reasoning/cases.jsonl) with 109 buyer turns and 47 multi-turn conversations. Each language group has 20 scripts. The dataset passed overlap checks against the 780 earlier conversations. A separate review checked the labels and inventory decisions.

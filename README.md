@@ -68,6 +68,21 @@ flowchart LR
 
 ## Evaluation
 
+### Does asking Gemini to explain uncertainty improve qualification?
+
+**Phase 17 remains the better choice on this benchmark.** Phase 18 asks Gemini to identify confirmed facts, open decisions and links to earlier messages. Python checks each proposal against the buyer’s words before updating the profile. Both policies were evaluated on the same 60 new synthetic conversations.
+
+| Fresh benchmark | Rules | Gemini with strict validation | Phase 17 | Phase 18 |
+|---|---:|---:|---:|---:|
+| Correct final action | 17/60 | 16/60 | **32/60** | 24/60 |
+| Viewing-ready buyers found | 0/15 | 0/15 | **6/15** | 5/15 |
+| Final reviews | 42 | 53 | 37 | 45 |
+| False ready | 0 | 0 | 0 | 0 |
+
+Phase 18 corrected three Phase 17 mistakes but sent eleven previously correct decisions to review. Six of those buyers needed follow-up, three were ready for a viewing and two had no matching unit. Every policy recognized all six opt-outs.
+
+The [semantic policy](docs/extraction.md#semantic-qualification) is opt-in. The [paired results](reports/semantic.md) and [evaluation method](evals/README.md#phase-18-semantic-qualification) explain the trade-off and how to verify the scores.
+
 ### What happens when a buyer comes back with an answer?
 
 A buyer asks for “2 or 3 bedrooms”. Midan asks which size to search for. The reply “3. My budget 10m” answers that question and adds a second constraint. In [Phase 17](docs/extraction.md#model-led-conversation-recovery), Midan uses the delivered question to interpret “3” and checks Gemini’s budget proposal against the rest of the message.

@@ -73,7 +73,8 @@ def satisfies(issue: Issue, facts: list[Fact]) -> bool:
     return issue.field in values and (not issue.choices or values[issue.field] in issue.choices)
 
 
-def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=False, saved=None):
+def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=False, saved=None,
+               semantic=False):
     """Re-derive the prompt and direct answer while holding the conversation lock."""
     def hold():
         return profile | {"review": True}, []
@@ -102,6 +103,8 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
                 return hold()
         elif reasoning:
             from desk.reasoning import joint, verify as check
+            if semantic:
+                from desk.semantic_ground import verify as check
 
             if not facts or (joint(text, issue, facts, recheck=True) != facts
                              and check(text, facts) != (facts, False)):

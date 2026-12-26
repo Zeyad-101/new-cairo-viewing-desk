@@ -45,6 +45,29 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## Semantic qualification
+
+Phase 18 is an opt-in experiment. To try it, configure the private provider URL, model ID and API key in the Compose `.env` and set
+
+```dotenv
+EXTRACT_MODE=hybrid
+HYBRID_POLICY=semantic
+```
+
+Rebuild with `uv run --frozen python scripts/bootstrap.py`. Use synthetic messages only. The provider receives earlier buyer messages together with the current turn. Requests can incur charges.
+
+The [semantic prompt](../prompts/semantic.txt) requests three arrays. The [validator](../src/desk/semantic.py) checks each before using it.
+
+| Array | Example | How Midan uses it |
+|---|---|---|
+| `facts` | “Budget 10m” | Verify the quoted price and check for a conflicting earlier limit. |
+| `issues` | “I will confirm my budget tomorrow” | Keep the budget open. Conditional or unsupported requirements require human review. |
+| `resolutions` | A new budget linked to that earlier sentence | Check the previous message, confirmed fields and any remaining objections before releasing a hold. |
+
+Try “Fifth Settlement. I will confirm my budget tomorrow.” followed by “Budget 10m”. A verified link can clear the deferred budget and let Midan ask about bedrooms. Add “Must have a pool” to the first message in a new conversation. The buyer’s budget cannot settle that condition. Live output can vary.
+
+The model has no booking permissions. Local checks still handle opt-outs and short answers to delivered questions. Phase 17 scored higher on the [fresh comparison](../reports/semantic.md). To use it, select `HYBRID_POLICY=reasoning` and rebuild.
+
 ## Model-led conversation recovery
 
 To try Phase 17, configure the provider URL, model ID and API key in the private Compose `.env`. Set the following values and rebuild with `uv run --frozen python scripts/bootstrap.py`.

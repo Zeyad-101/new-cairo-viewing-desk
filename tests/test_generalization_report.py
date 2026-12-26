@@ -58,7 +58,8 @@ def test_frozen_corpus(data):
                  "e5fd3be6598ffb95204b250ed662d7e49424b582394e6cb61e326dada0514a60", id="clarification"),
     pytest.param(REASONING, "reasoning-initial",
                  "c03607c7ab566c7d387aec82dafb2b7eba76be251306a2a4bf8128198f79c149", id="reasoning-initial"),
-    pytest.param(REASONING, "reasoning", None, id="reasoning"),
+    pytest.param(REASONING, "reasoning",
+                 "36bbd51c918892ef02bee26bab8ee43a2e2bab58ed29a59848ece4597dffb3c6", id="reasoning"),
 ])
 def test_published_results(data, stem, frozen_code):
     cases, gold = load(data)

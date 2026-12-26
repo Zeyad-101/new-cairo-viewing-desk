@@ -124,7 +124,7 @@ def _claim() -> _Claim | None:
 def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             *, incomplete: bool = False, reply: Reply | None = None,
             model_led: bool = False, assessed: bool = False, ai_first: bool = False,
-            clarify: bool = False, step=None, reasoning=False) -> str | None:
+            clarify: bool = False, step=None, reasoning=False, semantic=False, links=()) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -160,6 +160,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
                                   incomplete=incomplete or failure is not None, reply=reply, model_led=model_led,
                                   assessed=assessed, ai_first=ai_first,
                                   clarify=clarify, step=step, reasoning=reasoning,
+                                  semantic=semantic, links=links,
                                   clarified=claim.question if claim.retried else None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
@@ -210,7 +211,8 @@ def drain(limit: int, execution_id: str = "local") -> dict:
 
     mode = os.getenv("EXTRACT_MODE", "replay")
     policy = os.getenv("HYBRID_POLICY")
-    reasoning = mode == "hybrid" and policy == "reasoning"
+    semantic = mode == "hybrid" and policy == "semantic"
+    reasoning = semantic or (mode == "hybrid" and policy == "reasoning")
     clarify = reasoning or (mode == "hybrid" and policy == "clarify")
     ai_first = clarify or (mode == "hybrid" and policy == "ai_first")
     counts = {"processed": 0, "review": 0}
@@ -245,6 +247,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
 
                     facts, incomplete = propose(claim.text, claim.history, usage,
                                                 reasoning=reasoning, step=step,
+                                                semantic=semantic,
                                                 allow_question=not claim.retried and not step)
                     step = usage.get("step", step)
                 else:
@@ -257,6 +260,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
         else:
             action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply,
                              clarify=clarify, step=step, reasoning=reasoning,
+                             semantic=semantic, links=usage.get("links", ()),
                              model_led=usage.get("provider_requested", False),
                              assessed=usage.get("assessed", False), ai_first=ai_first)
         logging.getLogger("uvicorn.error").info(
