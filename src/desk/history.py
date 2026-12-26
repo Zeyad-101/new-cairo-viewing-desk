@@ -31,7 +31,8 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
                   clarified: str | None = None, enhanced: bool = False,
                   holds: tuple[str, ...] = (), model_led: bool = False, assessed: bool = False,
                   phase13: bool = False, ai_first: bool = False,
-                  clarify: bool = False) -> tuple[dict, list[Fact]]:
+                  clarify: bool = False, reasoning: bool = False,
+                  saved: list[Fact] | None = None) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
@@ -40,7 +41,11 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
     from desk.qualification import covered, pending_issue, resolved
 
     issue = pending_issue(text) if enhanced and incomplete and not ai_first else None
-    if ai_first:
+    if reasoning:
+        from desk.reason_ground import verify
+
+        candidates, rejected = verify(text, facts)
+    elif ai_first:
         from desk.risk import verify
 
         candidates, rejected = verify(text, facts)
@@ -89,6 +94,10 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
                 # A held turn never licenses a bare contextual answer. Only
                 # independently verified facts can settle its original issue.
                 held = detect(holds[0], held=True)
+                if not held and reasoning:
+                    from desk.reasoning import held_issue
+
+                    held = held_issue(holds[0], saved or [])
                 if (held and satisfies(held, accepted)
                         and all((profile | updates).get(f.field) == f.value for f in held.peers)):
                     return profile | updates | {"review": review}, accepted
@@ -157,10 +166,18 @@ def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = Fa
     return profile | updates
 
 
+def saved_facts(conn, cid, sequence):
+    return [Fact(field=k, value=v, quote=q) for k, v, q in conn.execute(
+        """SELECT f.field, f.value, f.evidence FROM facts f
+           JOIN events e ON f.event_id = e.event_id
+           WHERE e.conversation_id = %s AND e.sequence = %s ORDER BY f.field""", (cid, sequence)
+    )]
+
+
 def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 hybrid: bool = False, incomplete: bool = False, reply: Reply | None = None,
                 clarified: str | None = None, model_led: bool = False, assessed: bool = False,
-                ai_first: bool = False, clarify: bool = False, step=None) -> dict:
+                ai_first: bool = False, clarify: bool = False, step=None, reasoning=False) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -204,9 +221,10 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                     return profile | {"review": True, "manual_hold": True}
             if profile["review"]:
                 return profile | {"manual_hold": True}
+            saved = saved_facts(conn, cid, sequence - 1) if reasoning and previous else []
             profile, facts = apply_step(profile, text, facts, incomplete, step,
-                                        previous[1] if previous else "")
-            if previous and step.local and step.issue.field in {"cadence", "installment_max"}:
+                                        previous[1] if previous else "", reasoning=reasoning, saved=saved)
+            if previous and (step.local or reasoning) and step.issue.field in {"cadence", "installment_max"}:
                 # A complementary reply supplies only one half. Keep the other
                 # quote attached to the turn that actually supplied it.
                 prior_fact = next((f for f in facts if f.field == step.issue.field
@@ -219,6 +237,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
         elif hybrid:
             first = None
             holds = ()
+            saved = []
             if profile["review"]:
                 previous = conn.execute(
                     """SELECT state, extractor_mode, failure_reason, text FROM events
@@ -233,10 +252,12 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                     """SELECT text FROM events WHERE conversation_id = %s
                        AND sequence < %s AND state = 'review' ORDER BY sequence""", (cid, sequence)
                 ))
+                if reasoning and len(holds) == 1:
+                    saved = saved_facts(conn, cid, sequence - 1)
             profile, facts = merge_partial(profile, text, facts, incomplete, first=first,
                                            clarified=clarified, enhanced=True, holds=holds,
                                            model_led=model_led, assessed=assessed, ai_first=ai_first,
-                                           clarify=clarify)
+                                           clarify=clarify, reasoning=reasoning, saved=saved)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:

@@ -62,7 +62,8 @@ def verify(text: str, facts: list[Fact]) -> tuple[list[Fact], bool]:
     return accepted, review
 
 
-def propose(text: str, history: list[dict], usage: dict) -> tuple[list[Fact], bool]:
+def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
+            step=None, allow_question=False) -> tuple[list[Fact], bool]:
     prior = [turn["text"] for turn in history]
     if any(_UNSAFE.search(t) or phone_like(t) for t in [*prior, text]):
         usage["total_tokens"] = 0
@@ -81,7 +82,24 @@ def propose(text: str, history: list[dict], usage: dict) -> tuple[list[Fact], bo
                 facts.append(Fact.model_validate(item))
             except ValueError:
                 incomplete = True
-        accepted, review = verify(text, facts)
+        if reasoning:
+            from desk.reasoning import joint, question, verify as check
+
+            if step and len(facts) == len(response["facts"]):
+                combined = joint(text, step.issue, facts)
+                if combined:
+                    usage["grounded"] = True
+                    usage["joint"] = True
+                    return combined, False
+            elif allow_question and len(facts) == len(response["facts"]):
+                prompt = question(text, facts)
+                if prompt:
+                    usage["step"] = prompt
+                    usage["grounded"] = True
+                    return prompt.issue.peers, False
+        else:
+            check = verify
+        accepted, review = check(text, facts)
         usage["grounded"] = not (review or incomplete)
         return accepted, review or incomplete
     except httpx.TimeoutException:

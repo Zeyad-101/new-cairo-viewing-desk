@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 
 from desk.dialogue import Reply, clarification, interpret
 from desk.fields import Fact
-from desk.history import RECOVERABLE, record_turn
+from desk.history import RECOVERABLE, record_turn, saved_facts
 from desk.match import load_units
 from desk.route import decide
 from desk.store import connect, emit_once
@@ -72,6 +72,7 @@ class _Claim:
     retried: bool
     language: str | None
     targeted: bool = False
+    saved: list[Fact] | None = None
 
 
 def _claim() -> _Claim | None:
@@ -116,13 +117,14 @@ def _claim() -> _Claim | None:
             (cid, sequence - 1),
         ).fetchone()
         return _Claim(cid, event_id, sequence, text, token, [{"text": t} for t, in history],
-                      *(prompt or (None, False, None, False)))
+                      *(prompt or (None, False, None, False)),
+                      saved=saved_facts(conn, cid, sequence - 1) if prompt and prompt[3] else None)
 
 
 def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             *, incomplete: bool = False, reply: Reply | None = None,
             model_led: bool = False, assessed: bool = False, ai_first: bool = False,
-            clarify: bool = False, step=None) -> str | None:
+            clarify: bool = False, step=None, reasoning=False) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -157,7 +159,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             profile = record_turn(conn, claim.event_id, facts, hybrid=mode == "hybrid",
                                   incomplete=incomplete or failure is not None, reply=reply, model_led=model_led,
                                   assessed=assessed, ai_first=ai_first,
-                                  clarify=clarify, step=step,
+                                  clarify=clarify, step=step, reasoning=reasoning,
                                   clarified=claim.question if claim.retried else None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
@@ -173,7 +175,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             if action == "review":
                 failure = "Profile requires review" if profile["review"] else "Check inventory terms"
                 if (mode == "hybrid" and profile["review"] and not profile.get("manual_hold")
-                        and not claim.targeted):
+                        and not claim.targeted and not (reasoning and incomplete and not model_led)):
                     failure = RECOVERABLE
             elif mode == "hybrid":
                 # A validated clarification supersedes the open evidence checks. Keep
@@ -208,7 +210,8 @@ def drain(limit: int, execution_id: str = "local") -> dict:
 
     mode = os.getenv("EXTRACT_MODE", "replay")
     policy = os.getenv("HYBRID_POLICY")
-    clarify = mode == "hybrid" and policy == "clarify"
+    reasoning = mode == "hybrid" and policy == "reasoning"
+    clarify = reasoning or (mode == "hybrid" and policy == "clarify")
     ai_first = clarify or (mode == "hybrid" and policy == "ai_first")
     counts = {"processed": 0, "review": 0}
     for _ in range(limit):
@@ -226,7 +229,8 @@ def drain(limit: int, execution_id: str = "local") -> dict:
                 if clarify:
                     from desk.recovery import plan
 
-                    step = plan(claim.text, claim.history, claim.question, claim.retried, claim.targeted)
+                    step = plan(claim.text, claim.history, claim.question, claim.retried, claim.targeted,
+                                saved=claim.saved if reasoning else None)
                 if not step and not claim.targeted:
                     reply = interpret(claim.text, claim.history, claim.question, claim.retried,
                                       clarify=clarify)
@@ -239,16 +243,20 @@ def drain(limit: int, execution_id: str = "local") -> dict:
                 elif ai_first:
                     from desk.risk import propose
 
-                    facts, incomplete = propose(claim.text, claim.history, usage)
+                    facts, incomplete = propose(claim.text, claim.history, usage,
+                                                reasoning=reasoning, step=step,
+                                                allow_question=not claim.retried and not step)
+                    step = usage.get("step", step)
                 else:
                     facts, incomplete = qualify(claim.text, claim.history, usage)
             else:
                 facts = extract(claim.text, claim.history, mode)
         except ReviewRequired as exc:
-            action = _finish(claim, [], mode, str(exc), ai_first=ai_first)
+            action = _finish(claim, [], mode, str(exc), ai_first=ai_first,
+                             reasoning=reasoning, incomplete=True)
         else:
             action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply,
-                             clarify=clarify, step=step,
+                             clarify=clarify, step=step, reasoning=reasoning,
                              model_led=usage.get("provider_requested", False),
                              assessed=usage.get("assessed", False), ai_first=ai_first)
         logging.getLogger("uvicorn.error").info(

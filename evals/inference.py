@@ -16,13 +16,17 @@ _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 
 def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False,
-            phase13: bool = False, ai_first: bool = False, clarify: bool = False) -> dict:
+            phase13: bool = False, ai_first: bool = False, clarify: bool = False,
+            reasoning: bool = False) -> dict:
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
+    if reasoning:
+        ai_first = clarify = True
     profile = {}
     history = []
     results = []
     holds = []
+    saved = []
     question = None
     retried = False
     targeted = False
@@ -33,6 +37,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
         reply = None
         step = None
         usage = {}
+        accepted = []
         if profile.get("stopped") or is_stop_request(text, legacy=legacy_stop):
             profile["stopped"] = True
             if mode != "baseline":
@@ -46,7 +51,8 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                     if clarify:
                         from desk.recovery import apply_step, plan
 
-                        step = plan(text, history, question, retried, targeted)
+                        step = plan(text, history, question, retried, targeted,
+                                    saved=saved if reasoning else None)
                     if not phase11 and not step and not targeted:
                         reply = interpret(text, history, question, retried, enhanced=not phase12,
                                           clarify=clarify)
@@ -60,9 +66,10 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             facts = step.local
                             usage["total_tokens"] = 0
                         else:
-                            facts, incomplete = propose(text, history, usage)
-                        profile, _ = apply_step(profile, text, facts, incomplete, step,
-                                                history[-1]["text"] if history else "")
+                            facts, incomplete = propose(text, history, usage, reasoning=reasoning, step=step)
+                        profile, accepted = apply_step(profile, text, facts, incomplete, step,
+                                                      history[-1]["text"] if history else "",
+                                                      reasoning=reasoning, saved=saved)
                     elif reply:
                         usage["total_tokens"] = 0
                         profile, _ = apply_reply(profile, text, reply)
@@ -71,18 +78,25 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                         if ai_first:
                             from desk.risk import propose
 
-                            facts, incomplete = propose(text, history, usage)
+                            facts, incomplete = propose(text, history, usage, reasoning=reasoning,
+                                                        allow_question=not retried)
+                            step = usage.get("step")
                         elif enhanced:
                             facts, incomplete = qualify(text, history, usage, phase13=phase13)
                         else:
                             facts, incomplete = extract_partial(text, history, usage)
                         first = history[0]["text"] if len(history) == 1 else None
-                        profile, _ = merge_partial(profile, text, facts, incomplete, first=first,
-                                                   enhanced=enhanced, holds=tuple(holds), phase13=phase13,
-                                                   model_led=enhanced and not phase13 and
-                                                   usage.get("provider_requested", False),
-                                                   assessed=usage.get("assessed", False), ai_first=ai_first,
-                                                   clarify=clarify, clarified=question if retried else None)
+                        if step:
+                            profile, accepted = apply_step(profile, text, facts, incomplete, step, "",
+                                                           reasoning=reasoning)
+                        else:
+                            model_led = enhanced and not phase13 and usage.get("provider_requested", False)
+                            profile, accepted = merge_partial(
+                                profile, text, facts, incomplete, first=first, reasoning=reasoning,
+                                saved=saved, enhanced=enhanced, holds=tuple(holds), phase13=phase13,
+                                model_led=model_led, assessed=usage.get("assessed", False),
+                                ai_first=ai_first, clarify=clarify, clarified=question if retried else None,
+                            )
                 else:
                     facts = (baseline(text) if mode == "baseline"
                              else extract(text, history, mode, usage=usage))
@@ -95,8 +109,10 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
         action = route["action"]
         if step and step.asking and not profile.get("review"):
             action = "ask"
-        if targeted and action == "review":
+        failed = error or (incomplete and not usage.get("provider_requested"))
+        if action == "review" and (targeted or (reasoning and failed)):
             profile["manual_hold"] = True
+        saved = accepted
         question = route["missing_field"] if action == "ask" else None
         targeted = bool(step and step.asking and action == "ask")
         if targeted:
@@ -115,7 +131,8 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             "action": action,
             "question": question,
             "contextual": bool((reply and reply.facts and not reply.opening) or
-                               (step and not step.asking and step.local and action != "review")),
+                               (step and not step.asking and (step.local or usage.get("joint"))
+                                and action != "review")),
             "clarification": retried,
             "incomplete": incomplete,
             "fields": {k: v for k, v in profile.items() if k not in {"stopped", "review", "manual_hold"}},

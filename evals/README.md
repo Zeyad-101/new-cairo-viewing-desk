@@ -18,6 +18,28 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 17 conversational reasoning
+
+An independent author prepared [60 scripts](reasoning/cases.jsonl) with 109 buyer turns and 47 multi-turn conversations. Each language group has 20 scripts. The dataset passed overlap checks against the 780 earlier conversations. A separate review checked the labels and inventory decisions.
+
+All three model-backed policies used the same Gemini 3.5 Flash-Lite response for each requested history. The strict pipeline validates the whole extraction. Both hybrids use field-level checks. Phase 17 additionally checks whether the proposed facts explain every clause around one open question or deferred requirement. The rules baseline runs locally. The scripts stay fixed even if the questions differ, so they cannot measure how real buyers would respond.
+
+The [first run](../reports/reasoning-initial.md) recorded 105 eligible histories in 133 attempts. The two hybrids tied at 24/60, and neither recovered an eligible initial review. Every pipeline missed opt-outs 052 and 055. After inspecting those two scripts and errors in scripts 001–010, 021–030 and 041–050, I updated Arabic suppression and the handling of deferred decisions and installment questions.
+
+For the [release replay](../reports/reasoning.md), the revised intake rule suppressed both missed stop messages before inference. The other 103 histories reused the original responses. No calls were repeated. The new policy changed five additional final actions, all correctly, on scripts 004, 010, 021, 042 and 050. All seven gains occurred on inspected examples. The replay measures regression coverage. Generalization is still unproven.
+
+Of 21 eligible initial Phase 16 reviews, Phase 17 got four final actions right. That measure includes avoiding a review altogether. Phase 17 recovered three of its own 20 eligible initial reviews. A later turn counts as recovery only if the final action matches the label. Cases labeled review or stopped are excluded.
+
+Run `uv run --frozen pytest tests/test_generalization_report.py` to verify the published metrics without model access. To run a new paid comparison in a clean checkout, configure the private provider settings and use PowerShell.
+
+```powershell
+$env:MODEL_ID = "gemini-3.5-flash-lite"
+uv run --frozen --env-file .env.live python -m evals.generalization_run capture --reasoning --workers 3
+uv run --frozen python -m evals.generalization_run report --reasoning
+```
+
+Keep raw responses private. The capture command resumes from its local checkpoint. A fresh provider run can return different predictions.
+
 ## Phase 16 clarification and recovery
 
 The [60 scripts](clarification/cases.jsonl) contain 115 buyer turns, including 48 multi-turn conversations. Before scoring, a label audit corrected the cumulative payment frequency on two turns of script 010. The messages, target action and model inputs stayed the same. The suite checks overlap against all 720 earlier scripts.

@@ -7,6 +7,43 @@ from evals import capture
 from evals.capture import request
 
 
+def test_reasoning_capture_uses_qualification(runner, monkeypatch):
+    monkeypatch.setattr(runner, "REASONING", runner.DATA)
+
+    def collect(cases, path, workers, *, legacy_stop, provider):
+        assert workers == 3 and not legacy_stop and provider is runner.extract._live
+        assert path.parent.name == "reasoning"
+
+    monkeypatch.setattr(capture, "collect", collect)
+    runner.main(["capture", "--reasoning", "--workers", "3"])
+
+
+def test_reasoning_uses_previous_clarification_control(runner, monkeypatch):
+    from evals import compare
+
+    monkeypatch.setattr(runner, "REASONING", runner.DATA)
+    observed = []
+    predict = compare.predict
+
+    def trace(turns, mode, **options):
+        if mode == "hybrid" and options["ai_first"]:
+            observed.append((options["clarify"], options["reasoning"]))
+        return predict(turns, mode, **options)
+
+    monkeypatch.setattr(compare, "predict", trace)
+    cases, gold = runner.load(None)
+    replies = {("private buyer",): {"proposal": {"facts": [], "unresolved": True},
+                                    "tokens": 51, "attempts": 1, "error": None, "elapsed_ms": 1}}
+    runner.write_report(cases, gold, replies, runner.MODEL, reasoning=True)
+    assert observed == [(True, False), (True, True)]
+    record = json.loads((runner.REPORTS / "reasoning.json").read_text())
+    assert set(record["results"]) == {"phase16", "live", "baseline", "hybrid"}
+    assert record["metrics"]["phase16"]["requests"] == 1
+    assert record["metrics"]["hybrid"]["opt_out_recall"] == [1, 1]
+    assert "private buyer" not in json.dumps(record)
+    assert "Phase 16 hybrid | Phase 17 hybrid" in (runner.REPORTS / "reasoning.md").read_text()
+
+
 def test_clarification_compares_immediate_predecessor(runner, monkeypatch):
     cases, gold = runner.load(runner.DATA)
     monkeypatch.setattr(runner, "CLARIFICATION", runner.DATA)

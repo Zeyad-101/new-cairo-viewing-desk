@@ -41,11 +41,15 @@ def _complement(text: str, issue: Issue) -> list[Fact]:
     return [Fact(field=issue.field, value=issue.choices[0], quote=issue.fragment), new]
 
 
-def plan(text, history, question, retried, targeted):
+def plan(text, history, question, retried, targeted, *, saved=None):
     if any(_UNSAFE.search(t) or phone_like(t) for t in [text, *(h["text"] for h in history)]):
         return None
     if targeted and history:
         prior = detect(history[-1]["text"])
+        if not prior and saved:
+            from desk.reasoning import held_issue
+
+            prior = held_issue(history[-1]["text"], saved, deferred=False)
         if prior:
             return Step(prior, False, answer(text, prior) or _complement(text, prior) or None)
     if retried:
@@ -69,7 +73,7 @@ def satisfies(issue: Issue, facts: list[Fact]) -> bool:
     return issue.field in values and (not issue.choices or values[issue.field] in issue.choices)
 
 
-def apply_step(profile, text, facts, incomplete, step, previous):
+def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=False, saved=None):
     """Re-derive the prompt and direct answer while holding the conversation lock."""
     def hold():
         return profile | {"review": True}, []
@@ -77,6 +81,11 @@ def apply_step(profile, text, facts, incomplete, step, previous):
     if profile.get("review") or profile.get("stopped") or incomplete:
         return hold()
     issue = detect(text if step.asking else previous)
+    if not issue and reasoning:
+        from desk.reasoning import held_issue
+
+        issue = held_issue(text if step.asking else previous,
+                           facts if step.asking else saved or [], deferred=False)
     if not issue or issue != step.issue:
         return hold()
     targets = _PAIR if issue.field in _PAIR else {issue.field}
@@ -90,6 +99,12 @@ def apply_step(profile, text, facts, incomplete, step, previous):
             return hold()
         if step.local is not None:
             if facts != (answer(text, issue) or _complement(text, issue)):
+                return hold()
+        elif reasoning:
+            from desk.reasoning import joint, verify as check
+
+            if not facts or (joint(text, issue, facts, recheck=True) != facts
+                             and check(text, facts) != (facts, False)):
                 return hold()
         elif verify(text, facts) != (facts, False):
             return hold()

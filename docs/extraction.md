@@ -45,6 +45,28 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## Model-led conversation recovery
+
+To try Phase 17, configure the provider URL, model ID and API key in the private Compose `.env`. Set the following values and rebuild with `uv run --frozen python scripts/bootstrap.py`.
+
+```dotenv
+EXTRACT_MODE=hybrid
+HYBRID_POLICY=reasoning
+```
+
+Use synthetic conversations only. The provider receives the current message and earlier buyer messages, and requests can incur charges. The policy uses the same Gemini extraction prompt as Phase 16. Python reconciles Gemini’s proposed facts with the last delivered question and previously verified evidence. The model cannot book a visit or release a hold on its own.
+
+Try each example in a separate conversation.
+
+| First message | Follow-up | What to check |
+|---|---|---|
+| My family is looking in Fifth Settlement. Installment 275k. | Monthly | When the district is verified and Midan asks for frequency, the amount and frequency retain separate source messages. |
+| 2 or 3 bedrooms | 3. My budget 10m | Midan can use the answer and the model’s verified budget together. |
+| My family is looking in Fifth Settlement. Not sure about my budget. | My budget 10m | A single deferred limit can clear review if all earlier clauses are accounted for. |
+| Fifth Settlement must be pet friendly. Not sure about my budget. | My budget 10m | The unsupported condition keeps the inquiry with a consultant. |
+
+Model output can vary. A short answer only has context after the corresponding question was sent. A later message cannot automatically release a failed provider request or an unresolved manual hold.
+
 ## Targeted clarification
 
 For Phase 16, configure the model URL, ID and key in the private Compose `.env` and set

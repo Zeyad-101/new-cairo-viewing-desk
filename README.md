@@ -68,6 +68,19 @@ flowchart LR
 
 ## Evaluation
 
+### What happens when a buyer comes back with an answer?
+
+A buyer asks for “2 or 3 bedrooms”. Midan asks which size to search for. The reply “3. My budget 10m” answers that question and adds a second constraint. In [Phase 17](docs/extraction.md#model-led-conversation-recovery), Midan uses the delivered question to interpret “3” and checks Gemini’s budget proposal against the rest of the message.
+
+On [60 fresh synthetic conversations](reports/reasoning-initial.md), both hybrids got 24 final actions right. All four pipelines missed two Egyptian Arabic requests to stop contact. After correcting intake and reviewing a subset of failed conversations, I replayed the same model responses.
+
+| Correct final action | Rules | Gemini with strict validation | Phase 16 hybrid | Phase 17 hybrid |
+|---|---:|---:|---:|---:|
+| Fresh run | 12/60 | 15/60 | 24/60 | 24/60 |
+| Release replay | 14/60 | 17/60 | 26/60 | **31/60** |
+
+The [release replay](reports/reasoning.md) caught all six opt-outs. Phase 17 recovered 3 of 20 eligible reviews and identified 5 of 15 viewing-ready buyers, with zero false ready decisions. The seven additional correct actions all came from inspected examples. The policy remains opt-in pending a new evaluation. See the [method and limitations](evals/README.md#phase-17-conversational-reasoning).
+
 ### Can a follow-up prevent an unnecessary review?
 
 “Installment 275k” gives Midan an amount without a payment schedule. In [clarification mode](docs/extraction.md#targeted-clarification), it asks how often the buyer can pay. If the buyer replies “quarterly”, Midan saves the two facts together and keeps each quote on its original message.

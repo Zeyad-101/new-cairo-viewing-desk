@@ -15,6 +15,7 @@ from evals.dialogue_run import summarize
 from evals.run import LANGUAGES, ROOT, digest, ratio, versions
 
 DATA = ROOT / "evals/generalization"
+REASONING = ROOT / "evals/reasoning"
 CLARIFICATION = ROOT / "evals/clarification"
 RISK = ROOT / "evals/risk"
 TRANSFER = ROOT / "evals/transfer"
@@ -28,34 +29,44 @@ RISK_NAMES = {"baseline": "Rules", "live": "Gemini", "phase14": "Phase 14 hybrid
               "hybrid": "Phase 15 hybrid"}
 CLARIFICATION_NAMES = {"baseline": "Rules", "live": "Gemini", "phase15": "Phase 15 hybrid",
                        "hybrid": "Phase 16 hybrid"}
+REASONING_NAMES = {"baseline": "Rules", "live": "Gemini", "phase16": "Phase 16 hybrid",
+                   "hybrid": "Phase 17 hybrid"}
 ERRORS = (None, "provider failure", "timeout", "invalid model response")
 
 
-def corpus(transfer, risk, clarification):
+def _stem(transfer, risk, clarification, reasoning):
+    if reasoning:
+        return "reasoning"
+    return "clarification" if clarification else "risk" if risk else "transfer" if transfer else "generalization"
+
+
+def corpus(transfer, risk, clarification, reasoning=False):
+    if reasoning:
+        return REASONING
     if clarification:
         return CLARIFICATION
     return RISK if risk else TRANSFER if transfer else DATA
 
 
-def inputs(transfer=False, risk=False, clarification=False):
-    data = corpus(transfer, risk, clarification)
-    prompt = TRANSFER_PROMPT if transfer or risk or clarification else PROMPT
+def inputs(transfer=False, risk=False, clarification=False, reasoning=False):
+    data = corpus(transfer, risk, clarification, reasoning)
+    prompt = TRANSFER_PROMPT if transfer or risk or clarification or reasoning else PROMPT
     return {"cases.jsonl": digest(data / "cases.jsonl"), "gold.jsonl": digest(data / "gold.jsonl"),
             f"prompts/{prompt.name}": digest(prompt)}
 
 
-def cache_path(model, *, transfer=False, risk=False, clarification=False):
-    parts = [model, capture.ENDPOINT, inputs(transfer, risk, clarification)]
-    if transfer or risk or clarification:
+def cache_path(model, *, transfer=False, risk=False, clarification=False, reasoning=False):
+    parts = [model, capture.ENDPOINT, inputs(transfer, risk, clarification, reasoning)]
+    if transfer or risk or clarification or reasoning:
         # Keep the pre-audit capture intact when the suppression policy changes.
-        parts.append(list(capture.prefixes(load(corpus(transfer, risk, clarification))[0], legacy_stop=False)))
+        parts.append(list(capture.prefixes(load(corpus(transfer, risk, clarification, reasoning))[0], legacy_stop=False)))
     key = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
-    stem = "clarification" if clarification else "risk" if risk else "transfer" if transfer else "generalization"
+    stem = _stem(transfer, risk, clarification, reasoning)
     return REPORTS / ".captures" / stem / (key + ".jsonl")
 
 
 def common_review(rows, gold):
-    control = next(k for k in ("phase15", "phase14", "phase13") if k in rows)
+    control = next(k for k in ("phase16", "phase15", "phase14", "phase13") if k in rows)
     ids = {r["id"] for r in rows[control] if len(r["turns"]) > 1
            and r["turns"][0]["action"] == "review"
            and gold[r["id"]]["action"] not in ("review", "stopped")}
@@ -88,8 +99,9 @@ def clarified(rows, gold):
 
 
 def render(record, stem="generalization"):
-    names = {"clarification": CLARIFICATION_NAMES, "risk": RISK_NAMES}.get(stem, NAMES)
-    prior = {"clarification": "Phase 15", "risk": "Phase 14"}.get(stem, "Phase 13")
+    names = {"reasoning": REASONING_NAMES, "clarification": CLARIFICATION_NAMES,
+              "risk": RISK_NAMES}.get(stem, NAMES)
+    prior = {"reasoning": "Phase 16", "clarification": "Phase 15", "risk": "Phase 14"}.get(stem, "Phase 13")
     metrics = record["metrics"]
     lines = [
         f"# {stem.title()} benchmark", "",
@@ -119,7 +131,7 @@ def render(record, stem="generalization"):
     ):
         add(label, [metrics[m][key] for m in names])
     add(f"Correct on {prior} initial reviews", [record["common_review"][m] for m in names])
-    if stem == "clarification":
+    if stem in {"clarification", "reasoning"}:
         add("Clarifications resolved on the next turn", [metrics[m]["clarified"] for m in names])
     for lang, label in LANGUAGES.items():
         add(f"Correct action in {label}", [metrics[m]["languages"].get(lang, [0, 0]) for m in names])
@@ -135,12 +147,12 @@ def render(record, stem="generalization"):
         "missing information supplied and correctly captured on the next turn. Payment answers need "
         "both amount and cadence. Contextual answers use this test on replies interpreted in context.", "",
         ("Requested turns count model use per pipeline. Both hybrids track fully verified model-led "
-         if stem in {"risk", "clarification"} else
+         if stem in {"risk", "clarification", "reasoning"} else
          "Requested turns count model use per pipeline. Only Phase 14 tracks fully verified model-led ") +
         "turns as grounded. Token counts cover final attempts. Failed calls remain in the scores. "
         "Questions can differ while buyer messages stay fixed, limiting generalization to live dialogue.", "",
     ]
-    if stem == "clarification":
+    if stem in {"clarification", "reasoning"}:
         lines += ["Clarification scores include only prompts followed by a buyer turn. "
                   "The reply must supply the missing value correctly without entering review or stopping. "
                   "Unlabeled amounts require a newly confirmed financial role. "
@@ -148,9 +160,14 @@ def render(record, stem="generalization"):
     return "\n".join(lines)
 
 
-def write_report(cases, gold, responses, model, *, transfer=False, risk=False, clarification=False):
+def write_report(cases, gold, responses, model, *, transfer=False, risk=False, clarification=False, reasoning=False):
     rows = compare(cases, gold, responses, legacy_stop=False)
-    if clarification:
+    if reasoning:
+        rows["phase16"] = [_predict_case(c, "hybrid", responses, False, ai_first=True, clarify=True)
+                           for c in cases]
+        rows["hybrid"] = [_predict_case(c, "hybrid", responses, False, ai_first=True,
+                                        clarify=True, reasoning=True) for c in cases]
+    elif clarification:
         rows["phase15"] = [_predict_case(c, "hybrid", responses, False, ai_first=True) for c in cases]
         rows["hybrid"] = [_predict_case(c, "hybrid", responses, False, ai_first=True, clarify=True)
                           for c in cases]
@@ -169,13 +186,13 @@ def write_report(cases, gold, responses, model, *, transfer=False, risk=False, c
                 if turn["error"] not in ERRORS:
                     turn["error"] = "extraction rejected"
         metrics[mode] = summarize(cases, gold, rows[mode]) | {"grounded": grounded}
-        if clarification:
+        if clarification or reasoning:
             metrics[mode]["clarified"] = clarified(rows[mode], gold)
     metrics["baseline"]["tokens"] = 0
     attempts = sum(r["attempts"] for r in responses.values())
     record = {
         "model": model,
-        "versions": {"code": versions()["code"], **inputs(transfer, risk, clarification)},
+        "versions": {"code": versions()["code"], **inputs(transfer, risk, clarification, reasoning)},
         "prefixes": len(responses),
         "attempts": attempts,
         "retries": attempts - len(responses),
@@ -183,7 +200,7 @@ def write_report(cases, gold, responses, model, *, transfer=False, risk=False, c
         "common_review": common_review(rows, gold),
         "results": rows,
     }
-    stem = "clarification" if clarification else "risk" if risk else "transfer" if transfer else "generalization"
+    stem = _stem(transfer, risk, clarification, reasoning)
     markdown = render(record, stem)
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / f"{stem}.json").write_text(json.dumps(record, indent=2) + "\n", "utf8")
@@ -199,20 +216,23 @@ def main(argv=None):
     for command in (collect, commands.add_parser("report")):
         command.add_argument("--model", default=MODEL)
         dataset = command.add_mutually_exclusive_group()
+        dataset.add_argument("--reasoning", action="store_true", help="Compare against Phase 16")
         dataset.add_argument("--clarification", action="store_true", help="Compare against Phase 15")
         dataset.add_argument("--risk", action="store_true", help="Compare AI-first against Phase 14")
         dataset.add_argument("--transfer", action="store_true", help="Use the transfer set and qualification prompt")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"gemini-[0-9]+\.[0-9]+-flash-lite", args.model):
         raise SystemExit("Select a Gemini Flash Lite model.")
-    cases, gold = load(corpus(args.transfer, args.risk, args.clarification))
-    path = cache_path(args.model, transfer=args.transfer, risk=args.risk, clarification=args.clarification)
+    selected = dict(transfer=args.transfer, risk=args.risk, clarification=args.clarification,
+                    reasoning=args.reasoning)
+    cases, gold = load(corpus(**selected))
+    path = cache_path(args.model, **selected)
     if args.command == "capture":
         if (os.getenv("MODEL_URL") != capture.ENDPOINT or os.getenv("MODEL_ID") != args.model
                 or not os.getenv("MODEL_API_KEY", "").strip()):
             raise SystemExit("Configure the Google endpoint, matching Gemini model and key.")
         try:
-            if args.transfer or args.risk or args.clarification:
+            if any(selected.values()):
                 capture.collect(cases, path, args.workers, legacy_stop=False, provider=extract._live)
             else:
                 capture.collect(cases, path, args.workers, legacy_stop=False)
@@ -227,7 +247,7 @@ def main(argv=None):
         "group" in r or r["error"] not in ERRORS for r in responses.values()
     ):
         raise SystemExit("Incomplete capture. Resume capture before reporting.")
-    write_report(cases, gold, responses, args.model, transfer=args.transfer, risk=args.risk, clarification=args.clarification)
+    write_report(cases, gold, responses, args.model, **selected)
 
 
 if __name__ == "__main__":
