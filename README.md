@@ -68,6 +68,22 @@ flowchart LR
 
 ## Evaluation
 
+### Can a buyer clear a review after changing the subject?
+
+**Phase 21 remains experimental.** Gemini's daily quota allowed a paired comparison on 32 of 60 fresh scripts. Phase 21 matched Phase 20 on final actions. All 14 conversations that entered review before the last turn stayed there, excluding opt-outs. The new checks also retained fewer correct financial fields, down from 154 to 145 out of 166.
+
+| Policy | Correct final action | Reviews | Required reviews retained | Model calls before retries |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 7/32 | 24 | 3/5 | 0 |
+| Gemini with strict validation | 8/32 | 29 | 5/5 | 63 |
+| Phase 17 | 10/32 | 27 | 5/5 | 62 |
+| Phase 20 | 12/32 | 25 | 5/5 | 44 |
+| Phase 21 | 12/32 | 25 | 5/5 | 44 |
+
+In `stateful-001`, the buyer came back with both a down payment and a quarterly limit. The worker could not verify the entire reply, so it held the conversation and left those amounts out of the profile. Phase 21 identified three of seven viewing-ready buyers with no false positives. The sample is small and depends on capture order.
+
+[Read the partial benchmark](reports/stateful.md) · [Inspect the scripts](evals/stateful/cases.jsonl) · [Try an interrupted conversation](docs/extraction.md#conversation-state-and-review-recovery)
+
 ### Can one question save a consultant handoff?
 
 On 60 new synthetic conversations, Phase 20 sent 40 buyers to review. That saved 9 handoffs compared with rules and 11 compared with strict Gemini. **Phase 17 still made the most correct decisions.** Phase 20 matched Phase 19 with 47 fewer model calls before retries.

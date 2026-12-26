@@ -45,6 +45,24 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## Conversation state and review recovery
+
+Phase 21 is opt-in. Set `EXTRACT_MODE=hybrid` and `HYBRID_POLICY=stateful` in your private worker environment. The benchmark used `MODEL_ID=gemini-3.5-flash-lite`. Rebuild with `uv run --frozen python scripts/bootstrap.py`.
+
+Send these three messages in one new conversation, draining after each message. The regression tests exercise this sequence without a model call.
+
+| Message | Expected result |
+| --- | --- |
+| Not sure about my budget | Midan asks for the total price limit. |
+| Two bedrooms | Midan saves the bedroom count and keeps the budget open in review. |
+| Budget 10m | Midan records EGP 10 million and asks for the district. |
+
+The last message must name the budget. A bare “10m” after an interruption has lost the context of the original question. An unrelated deposit amount leaves the budget open too.
+
+The worker rebuilds the outstanding decisions from consecutive review events, the preceding clarification if delivered, and the quotes saved with those events. It checks evidence in reverse order so a value supplied before a dispute cannot settle it. Each open decision needs a later answer, and an installment needs both its amount and frequency. Conflicts require explicit corrections. Successful recovery closes earlier reviews while preserving their original reasons. Manual holds and opt-outs cannot be cleared by another buyer message.
+
+The stricter checks can reject useful details in a compound reply. See the [partial benchmark](../reports/stateful.md) before choosing this policy.
+
 ## Selective clarification
 
 To try Phase 20, configure the Gemini connection as above, then set these values in the private worker environment and rebuild with `uv run --frozen python scripts/bootstrap.py`.

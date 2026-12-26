@@ -73,13 +73,14 @@ class _Claim:
     language: str | None
     targeted: bool = False
     saved: list[Fact] | None = None
+    reviewing: bool = False
 
 
 def _claim() -> _Claim | None:
     with connect() as conn:
         # Lock in intake order. A live lease blocks later turns even across drain calls.
         row = conn.execute("""
-            SELECT c.id, e.event_id, e.sequence, e.text
+            SELECT c.id, e.event_id, e.sequence, e.text, c.status = 'review'
             FROM conversations c JOIN events e ON e.conversation_id = c.id
             WHERE c.stopped_at IS NULL AND (e.state = 'queued'
                 OR (e.state = 'processing' AND e.lease_until <= now()))
@@ -92,7 +93,7 @@ def _claim() -> _Claim | None:
         """).fetchone()
         if row is None:
             return None
-        cid, event_id, sequence, text = row
+        cid, event_id, sequence, text, reviewing = row
         token = uuid4()
         conn.execute(
             """UPDATE events SET state = 'processing', claim_token = %s,
@@ -118,14 +119,15 @@ def _claim() -> _Claim | None:
         ).fetchone()
         return _Claim(cid, event_id, sequence, text, token, [{"text": t} for t, in history],
                       *(prompt or (None, False, None, False)),
-                      saved=saved_facts(conn, cid, sequence - 1) if prompt and prompt[3] else None)
+                      saved=saved_facts(conn, cid, sequence - 1) if prompt and prompt[3] else None,
+                      reviewing=reviewing)
 
 
 def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             *, incomplete: bool = False, reply: Reply | None = None,
             model_led: bool = False, assessed: bool = False, ai_first: bool = False,
             clarify: bool = False, step=None, reasoning=False, semantic=False, links=(),
-            selective=False) -> str | None:
+            selective=False, stateful=False) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -161,7 +163,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
                                   incomplete=incomplete or failure is not None, reply=reply, model_led=model_led,
                                   assessed=assessed, ai_first=ai_first,
                                   clarify=clarify, step=step, reasoning=reasoning,
-                                  semantic=semantic, links=links, selective=selective,
+                                  semantic=semantic, links=links, selective=selective, stateful=stateful,
                                   clarified=claim.question if claim.retried else None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
@@ -177,7 +179,8 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             if action == "review":
                 failure = "Profile requires review" if profile["review"] else "Check inventory terms"
                 if (mode == "hybrid" and profile["review"] and not profile.get("manual_hold")
-                        and not claim.targeted and not (reasoning and incomplete and not model_led)):
+                        and (not claim.targeted or (stateful and step and step.interrupted))
+                        and not (reasoning and incomplete and not model_led)):
                     failure = RECOVERABLE
             elif mode == "hybrid":
                 # A validated clarification supersedes the open evidence checks. Keep
@@ -214,7 +217,8 @@ def drain(limit: int, execution_id: str = "local") -> dict:
     policy = os.getenv("HYBRID_POLICY")
     semantic = mode == "hybrid" and policy == "semantic"
     adaptive = mode == "hybrid" and policy == "adaptive"
-    selective = mode == "hybrid" and policy == "selective"
+    stateful = mode == "hybrid" and policy == "stateful"
+    selective = stateful or (mode == "hybrid" and policy == "selective")
     reasoning = semantic or adaptive or selective or (mode == "hybrid" and policy == "reasoning")
     clarify = reasoning or (mode == "hybrid" and policy == "clarify")
     ai_first = clarify or (mode == "hybrid" and policy == "ai_first")
@@ -235,8 +239,9 @@ def drain(limit: int, execution_id: str = "local") -> dict:
                     from desk.recovery import plan
 
                     step = plan(claim.text, claim.history, claim.question, claim.retried, claim.targeted,
-                                saved=claim.saved if reasoning else None, selective=selective)
-                if not step and not claim.targeted:
+                                saved=claim.saved if reasoning else None, selective=selective,
+                                stateful=stateful, reviewing=claim.reviewing)
+                if not step and not claim.targeted and not (stateful and claim.reviewing):
                     reply = interpret(claim.text, claim.history, claim.question, claim.retried,
                                       clarify=clarify)
                 if claim.targeted and not step:
@@ -251,7 +256,8 @@ def drain(limit: int, execution_id: str = "local") -> dict:
                     facts, incomplete = propose(claim.text, claim.history, usage,
                                                 reasoning=reasoning, step=step,
                                                 semantic=semantic, adaptive=adaptive, selective=selective,
-                                                allow_question=not claim.retried and not step)
+                                                allow_question=not claim.retried and not step
+                                                and not (stateful and claim.reviewing))
                     step = usage.get("step", step)
                 else:
                     facts, incomplete = qualify(claim.text, claim.history, usage)
@@ -264,7 +270,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
             action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply,
                              clarify=clarify, step=step, reasoning=reasoning,
                              semantic=semantic or usage.get("fallback_used", False),
-                             selective=selective,
+                             selective=selective, stateful=stateful,
                              links=usage.get("links", ()),
                              model_led=usage.get("provider_requested", False),
                              assessed=usage.get("assessed", False), ai_first=ai_first)

@@ -18,6 +18,7 @@ class Step:
     issue: Issue
     asking: bool
     local: list[Fact] | None
+    interrupted: bool = False
 
 
 def _complement(text: str, issue: Issue) -> list[Fact]:
@@ -41,13 +42,35 @@ def _complement(text: str, issue: Issue) -> list[Fact]:
     return [Fact(field=issue.field, value=issue.choices[0], quote=issue.fragment), new]
 
 
-def plan(text, history, question, retried, targeted, *, saved=None, selective=False):
+def _independent(text, issue):
+    """An interruption supplies its own context and leaves the question open."""
+    from desk.selective import local
+
+    facts = local(text)
+    fields = {f.field for f in facts}
+    targets = _PAIR if issue.field in _PAIR else {issue.field}
+    if issue.field == "amount_role" or fields & targets or len(fields) != len(facts):
+        return []
+    if fields & _PAIR and not _PAIR <= fields:
+        return []
+    return facts
+
+
+def plan(text, history, question, retried, targeted, *, saved=None, selective=False,
+         stateful=False, reviewing=False):
     if selective:
         from desk.extract import ReviewRequired
         from desk.selective import direct, find_issue, unsafe
 
         if unsafe(text):
             raise ReviewRequired("Disputed or unsupported buyer requirement")
+    if stateful:
+        from desk.ledger import changed_subject
+
+        if changed_subject(text):
+            raise ReviewRequired("Buyer or property scope changed")
+        if reviewing:
+            return None
     if any(_UNSAFE.search(t) or phone_like(t) for t in [text, *(h["text"] for h in history)]):
         return None
     if targeted and history:
@@ -59,7 +82,10 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
             prior = held_issue(history[-1]["text"], saved, deferred=False)
         if prior:
             if selective:
-                return Step(prior, False, direct(text, prior) or None)
+                reply = direct(text, prior)
+                if stateful and not reply and (other := _independent(text, prior)):
+                    return Step(prior, False, other, interrupted=True)
+                return Step(prior, False, reply or None)
             return Step(prior, False, answer(text, prior) or _complement(text, prior) or None)
     if retried:
         return None
@@ -83,7 +109,7 @@ def satisfies(issue: Issue, facts: list[Fact]) -> bool:
 
 
 def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=False, saved=None,
-               semantic=False, selective=False):
+               semantic=False, selective=False, stateful=False):
     """Re-derive the prompt and direct answer while holding the conversation lock."""
     def hold():
         return profile | {"review": True}, []
@@ -114,6 +140,12 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
     else:
         if any(profile.get(f.field) != f.value for f in issue.peers):
             return hold()
+        if step.interrupted:
+            if not stateful or not facts or facts != _independent(text, issue):
+                return profile | {"review": True, "manual_hold": True}, []
+            if any(profile.get(f.field) not in (None, f.value) for f in facts):
+                return profile | {"review": True, "manual_hold": True}, []
+            return profile | {f.field: f.value for f in facts} | {"review": True}, facts
         if step.local is not None:
             checked = direct(text, issue) if selective else (answer(text, issue) or _complement(text, issue))
             if facts != checked:

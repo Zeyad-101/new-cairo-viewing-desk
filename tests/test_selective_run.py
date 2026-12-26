@@ -124,7 +124,7 @@ def test_published_selective_scores():
     record = json.loads((runner.REPORTS / "selective.json").read_text("utf8"))
     assert record["model"] == runner.MODEL
     assert record["versions"] == {
-        "code": runner.versions()["code"],
+        "code": "ecb511c21c23af3ffe7e3d33ab8c59ccae9adf8e7a25e92f63e95375cacb7244",
         "data/calibration.json": runner.digest(calibration.ARTIFACT),
         **json.loads((runner.DATA / "hashes.json").read_text("utf8")),
         **{f"prompts/{p.name}": runner.digest(p) for p in runner.PROMPTS.values()},

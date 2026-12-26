@@ -18,6 +18,24 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 21 conversation state and review recovery
+
+The [frozen dataset](stateful/cases.jsonl) contains 60 conversations and 122 turns, including 51 multi-turn scripts. The [labels](stateful/gold.jsonl) were reviewed before scoring. The overlap test covers 1,080 earlier scripts.
+
+**The [published comparison](../reports/stateful.md) covers 32 complete conversations.** Gemini reached its daily quota after 63 of 116 eligible histories. The 66 turns in the scored sample come from 12 English, 10 Egyptian Arabic and 10 mixed scripts. Eligibility depends on checkpoint presence and opt-out handling, independently of the model's predictions. We exclude an entire script if any eligible history lacks a checkpoint. All five policies see the same fixed messages. The remaining 28 conversations contribute no scores.
+
+The first table tracks review at any earlier turn and counts each conversation once, excluding opt-outs. The later recovery measure starts with the narrower group that entered review on the first turn and should leave it. The comparison against Phase 20 uses final actions across the whole sample. A policy can avoid a review without recovering from one.
+
+Run `uv run --frozen pytest tests/test_stateful_run.py` to verify the published scores offline. The [public predictions](../reports/stateful.json) omit raw provider responses. To collect a new sample or resume private checkpoints, use PowerShell with credentials in `.env.live`. Capture uses provider quota. Reporting runs offline.
+
+```powershell
+$env:MODEL_ID='gemini-3.5-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.stateful_run capture --workers 3
+uv run --frozen python -m evals.stateful_run report
+```
+
+By default, reporting requires the entire dataset. For an interrupted run, `uv run --frozen python -m evals.stateful_run report --complete-only` writes a labeled subset using all fully captured conversations available at that point. A different checkpoint set may produce a different sample.
+
 ## Phase 20 selective clarification
 
 The [frozen scripts](selective/cases.jsonl) include 20 Egyptian Arabic, 20 English and 20 mixed conversations. Of 60 buyers, 42 speak more than once. The [labels](selective/gold.jsonl) cover 105 turns. We checked overlap with 1,020 earlier scripts and used earlier cases for development. Each policy receives the same scripted buyer messages even when its previous question differed. This measures how well the workflow interprets those replies. It cannot establish how often real buyers would answer.

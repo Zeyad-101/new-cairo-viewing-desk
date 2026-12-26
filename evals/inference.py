@@ -18,7 +18,8 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False,
             phase13: bool = False, ai_first: bool = False, clarify: bool = False,
             reasoning: bool = False, semantic: bool = False, adaptive: bool = False,
-            selective: bool = False) -> dict:
+            selective: bool = False, stateful: bool = False) -> dict:
+    selective = selective or stateful
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
     if (adaptive or selective) and (semantic or mode != "hybrid" or previous_hybrid or (adaptive and selective)):
@@ -30,6 +31,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
     history = []
     results = []
     holds = []
+    evidence = []
     saved = []
     question = None
     retried = False
@@ -42,6 +44,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
         step = None
         usage = {}
         accepted = []
+        reviewing = stateful and profile.get("review", False)
         if profile.get("stopped") or is_stop_request(text, legacy=legacy_stop):
             profile["stopped"] = True
             if mode != "baseline":
@@ -56,8 +59,9 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                         from desk.recovery import apply_step, plan
 
                         step = plan(text, history, question, retried, targeted,
-                                    saved=saved if reasoning else None, selective=selective)
-                    if not phase11 and not step and not targeted:
+                                    saved=saved if reasoning else None, selective=selective,
+                                    stateful=stateful, reviewing=reviewing)
+                    if not phase11 and not step and not targeted and not reviewing:
                         reply = interpret(text, history, question, retried, enhanced=not phase12,
                                           clarify=clarify)
                     if targeted and not step:
@@ -76,7 +80,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                         profile, accepted = apply_step(profile, text, facts, incomplete, step,
                                                       history[-1]["text"] if history else "",
                                                       reasoning=reasoning, saved=saved, semantic=semantic,
-                                                      selective=selective)
+                                                      selective=selective, stateful=stateful)
                     elif reply:
                         usage["total_tokens"] = 0
                         profile, _ = apply_reply(profile, text, reply)
@@ -86,7 +90,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             from desk.risk import propose
 
                             facts, incomplete = propose(text, history, usage, reasoning=reasoning,
-                                                        allow_question=not retried, semantic=semantic,
+                                                        allow_question=not retried and not reviewing, semantic=semantic,
                                                         adaptive=adaptive, selective=selective)
                             step = usage.get("step")
                         elif enhanced:
@@ -103,7 +107,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             profile, accepted = merge_partial(
                                 profile, text, facts, incomplete, first=first, reasoning=reasoning,
                                 semantic=semantic or usage.get("fallback_used", False),
-                                selective=selective,
+                                selective=selective, stateful=stateful, evidence=tuple(evidence),
                                 links=usage.get("links", ()),
                                 saved=saved, enhanced=enhanced, holds=tuple(holds), phase13=phase13,
                                 model_led=model_led, assessed=usage.get("assessed", False),
@@ -122,8 +126,16 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
         if step and step.asking and not profile.get("review"):
             action = "ask"
         failed = error or (incomplete and not usage.get("provider_requested"))
-        if action == "review" and (targeted or (reasoning and failed)):
+        interrupted = stateful and step and step.interrupted
+        if action == "review" and ((targeted and not interrupted) or (reasoning and failed)
+                                   or (stateful and not profile.get("review"))):
             profile["manual_hold"] = True
+        if stateful and action == "review":
+            if interrupted:
+                evidence.append((history[-1]["text"], saved))
+            evidence.append((text, accepted))
+        else:
+            evidence.clear()
         saved = accepted
         question = route["missing_field"] if action == "ask" else None
         targeted = bool(step and step.asking and action == "ask")
