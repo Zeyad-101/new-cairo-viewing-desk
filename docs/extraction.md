@@ -45,6 +45,21 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## Targeted clarification
+
+For Phase 16, configure the model URL, ID and key in the private Compose `.env` and set
+
+```dotenv
+EXTRACT_MODE=hybrid
+HYBRID_POLICY=clarify
+```
+
+Run `uv run --frozen python scripts/bootstrap.py` to rebuild. Use synthetic messages only. The model can receive earlier buyer messages along with the current turn, and provider charges may apply.
+
+Try “مقدم ١٥٪” in a new conversation. Midan asks for the down payment in pounds. Reply “١.٢ مليون” to supply the limit. For “2 or 3 bedrooms”, the next reply can be as short as “3”. Only a delivered question supplies that context, and it expires after one reply.
+
+The policy checks the rest of the message before asking about one uncertain requirement. It keeps installment amount and frequency together. A buyer who deferred one decision can later volunteer an explicit answer. Midan checks that the other requirements still agree and holds unsupported conditions or conflicting replies for a consultant. Booking still requires human approval.
+
 ## AI-first qualification
 
 For a synthetic demo, set the following values in your private Compose `.env` alongside the configured model URL, model ID and key. Rebuild the API with `uv run --frozen python scripts/bootstrap.py`.

@@ -125,7 +125,10 @@ def detail(cid: str) -> dict | None:
                  AND prev.sequence = e.sequence - 1 AND prev.extractor_mode = 'hybrid'
                LEFT JOIN messages m ON m.conversation_id = e.conversation_id
                  AND e.extractor_mode = 'hybrid' AND m.kind = 'ask'
-                 AND m.dedupe_key = 'ask/' || prev.event_id AND m.question_field = f.field
+                 AND ((m.dedupe_key = 'ask/' || prev.event_id AND m.question_field = f.field)
+                   OR (m.dedupe_key = 'clarify/' || prev.event_id AND
+                      (m.question_field = f.field OR
+                       (m.question_field = 'installment_max' AND f.field = 'cadence'))))
                WHERE e.conversation_id = %s ORDER BY e.sequence""",
             (cid,),
         ):

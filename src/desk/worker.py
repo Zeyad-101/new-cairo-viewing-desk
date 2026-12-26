@@ -71,6 +71,7 @@ class _Claim:
     question: str | None
     retried: bool
     language: str | None
+    targeted: bool = False
 
 
 def _claim() -> _Claim | None:
@@ -106,21 +107,22 @@ def _claim() -> _Claim | None:
         # Never infer a prompt from the profile alone. A queued burst can
         # suppress the previous question before it reaches the buyer.
         prompt = conn.execute(
-            """SELECT m.question_field, m.clarification, e.language
+            """SELECT m.question_field, m.clarification, e.language, m.dedupe_key = 'clarify/' || e.event_id
                FROM events e JOIN conversations c ON e.conversation_id = c.id
                JOIN messages m ON m.conversation_id = c.id AND m.kind = 'ask'
-                 AND m.dedupe_key = 'ask/' || e.event_id
+                 AND m.dedupe_key IN ('ask/' || e.event_id, 'clarify/' || e.event_id)
                WHERE c.id = %s AND c.status = 'ask' AND e.sequence = %s
                  AND e.state = 'done' AND e.extractor_mode = 'hybrid'""",
             (cid, sequence - 1),
         ).fetchone()
         return _Claim(cid, event_id, sequence, text, token, [{"text": t} for t, in history],
-                      *(prompt or (None, False, None)))
+                      *(prompt or (None, False, None, False)))
 
 
 def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             *, incomplete: bool = False, reply: Reply | None = None,
-            model_led: bool = False, assessed: bool = False, ai_first: bool = False) -> str | None:
+            model_led: bool = False, assessed: bool = False, ai_first: bool = False,
+            clarify: bool = False, step=None) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -146,7 +148,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             return None
 
         language = _language(claim.text)
-        if reply and claim.language and re.fullmatch(
+        if (reply or claim.targeted) and claim.language and re.fullmatch(
             r"[\d\s,.٬٫!-]+(?:[km]\.?)?", claim.text.strip(), re.I
         ):
             language = claim.language
@@ -155,13 +157,23 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             profile = record_turn(conn, claim.event_id, facts, hybrid=mode == "hybrid",
                                   incomplete=incomplete or failure is not None, reply=reply, model_led=model_led,
                                   assessed=assessed, ai_first=ai_first,
+                                  clarify=clarify, step=step,
                                   clarified=claim.question if claim.retried else None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
             action = route["action"]
+            if step and step.asking and not profile["review"]:
+                action = "ask"
+            if step and step.asking and action == "ask":
+                from desk.prompts import ask_issue
+
+                if not current[0] or not ask_issue(conn, claim.cid, claim.event_id, step.issue, language):
+                    action = "review"
+                    profile["review"] = True
             if action == "review":
                 failure = "Profile requires review" if profile["review"] else "Check inventory terms"
-                if mode == "hybrid" and profile["review"] and not profile.get("manual_hold"):
+                if (mode == "hybrid" and profile["review"] and not profile.get("manual_hold")
+                        and not claim.targeted):
                     failure = RECOVERABLE
             elif mode == "hybrid":
                 # A validated clarification supersedes the open evidence checks. Keep
@@ -174,7 +186,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
                 )
 
         asked = False
-        if current[0] and action == "ask":
+        if current[0] and action == "ask" and not (step and step.asking):
             asked = ask_once(conn, claim.cid, claim.event_id, claim.text, route["missing_field"],
                              retry=bool(reply and reply.retry), language=language)
         conn.execute(
@@ -195,7 +207,9 @@ def drain(limit: int, execution_id: str = "local") -> dict:
     from desk.extract import ReviewRequired, extract
 
     mode = os.getenv("EXTRACT_MODE", "replay")
-    ai_first = mode == "hybrid" and os.getenv("HYBRID_POLICY") == "ai_first"
+    policy = os.getenv("HYBRID_POLICY")
+    clarify = mode == "hybrid" and policy == "clarify"
+    ai_first = clarify or (mode == "hybrid" and policy == "ai_first")
     counts = {"processed": 0, "review": 0}
     for _ in range(limit):
         claim = _claim()
@@ -205,11 +219,22 @@ def drain(limit: int, execution_id: str = "local") -> dict:
             incomplete = False
             usage = {}
             reply = None
+            step = None
             if mode == "hybrid":
                 from desk.qualification import qualify
 
-                reply = interpret(claim.text, claim.history, claim.question, claim.retried)
-                if reply:
+                if clarify:
+                    from desk.recovery import plan
+
+                    step = plan(claim.text, claim.history, claim.question, claim.retried, claim.targeted)
+                if not step and not claim.targeted:
+                    reply = interpret(claim.text, claim.history, claim.question, claim.retried,
+                                      clarify=clarify)
+                if claim.targeted and not step:
+                    facts, incomplete = [], True
+                elif step and step.local is not None:
+                    facts = step.local
+                elif reply:
                     facts = reply.facts
                 elif ai_first:
                     from desk.risk import propose
@@ -223,6 +248,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
             action = _finish(claim, [], mode, str(exc), ai_first=ai_first)
         else:
             action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply,
+                             clarify=clarify, step=step,
                              model_led=usage.get("provider_requested", False),
                              assessed=usage.get("assessed", False), ai_first=ai_first)
         logging.getLogger("uvicorn.error").info(

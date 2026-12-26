@@ -18,6 +18,26 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 16 clarification and recovery
+
+The [60 scripts](clarification/cases.jsonl) contain 115 buyer turns, including 48 multi-turn conversations. Before scoring, a label audit corrected the cumulative payment frequency on two turns of script 010. The messages, target action and model inputs stayed the same. The suite checks overlap against all 720 earlier scripts.
+
+Rules ran offline. Strict Gemini, Phase 15 and Phase 16 shared a capture of 109 histories from Gemini 3.5 Flash-Lite. There were 127 attempts including retries. Each policy selects which histories it needs. A fixed script cannot show how a real buyer would respond to different questions.
+
+The [initial report](../reports/clarification-initial.md) preserves the first predictions. We recomputed clarification success from those predictions after fixing how the scorer handles explicit nulls. A success requires a previously unknown value to match the next turn’s label without a review or stop. An installment requires both a limit and a frequency.
+
+| Correct final actions | Scripts 1–30 | Scripts 31–60 |
+|---|---:|---:|
+| Rules | 8 | 10 |
+| Strict Gemini | 6 | 8 |
+| Phase 15 | 15 | 10 |
+| Phase 16 initial | 16 | 12 |
+| Phase 16 release | 19 | 12 |
+
+Only scripts 1–30 were inspected for follow-up development. Aggregate results were already known for the full set. The [release replay](../reports/clarification.md) resolved 9/11 targeted questions and got 8/33 of Phase 15’s initial review cases right. That includes avoiding review. Among the release policy’s own eligible holds, only 1/22 recovered.
+
+Run `uv run --frozen pytest tests/test_generalization_report.py` to verify the published scores without credentials. To collect a new paid sample, configure the private provider settings and run `uv run --frozen --env-file .env.live python -m evals.generalization_run capture --clarification --workers 3` in a clean checkout. Then run `uv run --frozen python -m evals.generalization_run report --clarification` to score the local capture. Keep raw captures private. A new model run can give different results.
+
 ## Phase 15 risk-based validation
 
 An independent author prepared 60 new synthetic scripts with 107 buyer turns using the schema and inventory. A second reviewer checked the labels and the inventory calculations before scoring. The scripts passed overlap checks against 660 earlier conversations. Each language group has 20 cases with the same action quotas as Phase 14. Only two cases contain explicit revisions. These fixed scripts measure the software on this sample and cannot predict sales conversion.

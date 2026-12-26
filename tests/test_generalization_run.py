@@ -7,6 +7,21 @@ from evals import capture
 from evals.capture import request
 
 
+def test_clarification_compares_immediate_predecessor(runner, monkeypatch):
+    cases, gold = runner.load(runner.DATA)
+    monkeypatch.setattr(runner, "CLARIFICATION", runner.DATA)
+    path = runner.cache_path(runner.MODEL, clarification=True)
+    assert path.parent.name == "clarification"
+    replies = {("private buyer",): {"proposal": {"facts": [], "unresolved": True},
+                                    "tokens": 51, "attempts": 1, "error": None, "elapsed_ms": 1}}
+    runner.write_report(cases, gold, replies, runner.MODEL, clarification=True)
+    record = json.loads((runner.REPORTS / "clarification.json").read_text())
+    assert set(record["results"]) == {"phase15", "live", "baseline", "hybrid"}
+    assert record["metrics"]["phase15"]["requests"] == 1
+    assert record["metrics"]["hybrid"]["opt_out_recall"] == [1, 1]
+    assert "private buyer" not in json.dumps(record)
+
+
 def test_risk_comparison_has_independent_capture_and_previous_control(runner, monkeypatch):
     cases, gold = runner.load(runner.DATA)
     monkeypatch.setattr(runner, "RISK", runner.DATA)
@@ -182,3 +197,19 @@ def test_common_review_uses_prior_holds_even_when_current_avoids_them(runner):
     assert runner.common_review(rows, {"a": {"action": "ask"}}) == {
         "phase13": [0, 1], "hybrid": [1, 1],
     }
+
+
+def test_clarification_score_requires_immediate_verified_resolution(runner):
+    gold = {"buyer": {"turns": [
+        {"fields": {"bedrooms": None}}, {"fields": {"bedrooms": 3, "down_max": None}},
+        {"fields": {"bedrooms": 3, "down_max": 1000000}}
+    ]}}
+    turns = [
+        {"action": "ask", "clarification": True, "question": "bedrooms", "fields": {}},
+        {"action": "ask", "clarification": True, "question": "down_max", "fields": {"bedrooms": 3}},
+        {"action": "review", "clarification": False, "question": None, "fields": {"down_max": 1000000}},
+    ]
+    rows = [{"id": "buyer", "turns": turns}]
+    assert runner.clarified(rows, gold) == [1, 2]
+    turns[1]["fields"]["bedrooms"] = 2
+    assert runner.clarified(rows, gold) == [0, 2]

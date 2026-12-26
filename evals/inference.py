@@ -16,7 +16,7 @@ _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 
 def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False,
-            phase13: bool = False, ai_first: bool = False) -> dict:
+            phase13: bool = False, ai_first: bool = False, clarify: bool = False) -> dict:
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
     profile = {}
@@ -25,11 +25,13 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
     holds = []
     question = None
     retried = False
+    targeted = False
     for text in turns:
         start = perf_counter()
         error = None
         incomplete = False
         reply = None
+        step = None
         usage = {}
         if profile.get("stopped") or is_stop_request(text, legacy=legacy_stop):
             profile["stopped"] = True
@@ -41,9 +43,27 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                     from desk.partial import extract_partial
                     from desk.qualification import qualify
 
-                    if not phase11:
-                        reply = interpret(text, history, question, retried, enhanced=not phase12)
-                    if reply:
+                    if clarify:
+                        from desk.recovery import apply_step, plan
+
+                        step = plan(text, history, question, retried, targeted)
+                    if not phase11 and not step and not targeted:
+                        reply = interpret(text, history, question, retried, enhanced=not phase12,
+                                          clarify=clarify)
+                    if targeted and not step:
+                        profile["review"] = True
+                        incomplete = True
+                    elif step:
+                        from desk.risk import propose
+
+                        if step.local is not None:
+                            facts = step.local
+                            usage["total_tokens"] = 0
+                        else:
+                            facts, incomplete = propose(text, history, usage)
+                        profile, _ = apply_step(profile, text, facts, incomplete, step,
+                                                history[-1]["text"] if history else "")
+                    elif reply:
                         usage["total_tokens"] = 0
                         profile, _ = apply_reply(profile, text, reply)
                     else:
@@ -62,7 +82,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                                                    model_led=enhanced and not phase13 and
                                                    usage.get("provider_requested", False),
                                                    assessed=usage.get("assessed", False), ai_first=ai_first,
-                                                   clarified=question if retried else None)
+                                                   clarify=clarify, clarified=question if retried else None)
                 else:
                     facts = (baseline(text) if mode == "baseline"
                              else extract(text, history, mode, usage=usage))
@@ -73,8 +93,17 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
         units = [] if profile.get("stopped") or profile.get("review") else list(load_units(_UNITS).values())
         route = decide(profile, units)
         action = route["action"]
+        if step and step.asking and not profile.get("review"):
+            action = "ask"
+        if targeted and action == "review":
+            profile["manual_hold"] = True
         question = route["missing_field"] if action == "ask" else None
-        retried = bool(reply and reply.retry)
+        targeted = bool(step and step.asking and action == "ask")
+        if targeted:
+            from desk.prompts import question_field
+
+            question = question_field(step.issue)
+        retried = targeted or bool(reply and reply.retry)
         elapsed = (perf_counter() - start) * 1000
         profile["review"] = action == "review"
         if profile["review"]:
@@ -85,10 +114,11 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
         results.append({
             "action": action,
             "question": question,
-            "contextual": bool(reply and reply.facts and not reply.opening),
+            "contextual": bool((reply and reply.facts and not reply.opening) or
+                               (step and not step.asking and step.local and action != "review")),
             "clarification": retried,
             "incomplete": incomplete,
-            "fields": {k: v for k, v in profile.items() if k not in {"stopped", "review"}},
+            "fields": {k: v for k, v in profile.items() if k not in {"stopped", "review", "manual_hold"}},
             "elapsed_ms": elapsed, "tokens": usage.get("total_tokens"), "error": error,
             "provider_response": usage.get("provider_response", False),
             "grounded": usage.get("grounded", False),

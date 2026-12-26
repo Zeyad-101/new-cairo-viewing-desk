@@ -145,12 +145,14 @@ def _answer(text, field, enhanced):
 
 
 def interpret(text: str, history: list[dict], field: str | None, retried: bool,
-              *, enhanced: bool = True) -> Reply | None:
+              *, enhanced: bool = True, clarify: bool = False) -> Reply | None:
     if phone_like(text) or any(phone_like(t["text"]) for t in history):
         raise ReviewRequired("Contact-like number needs manual review")
     if not history:
         return _opening(text)
-    if enhanced:
+    # The clarification policy checks the delivered question and both source
+    # events atomically. A cadence alone in raw history may already be paired.
+    if enhanced and not clarify:
         from desk.qualification import check_frequency
 
         check_frequency(history, text)

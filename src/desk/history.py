@@ -30,7 +30,8 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
                   incomplete: bool, *, first: str | None = None,
                   clarified: str | None = None, enhanced: bool = False,
                   holds: tuple[str, ...] = (), model_led: bool = False, assessed: bool = False,
-                  phase13: bool = False, ai_first: bool = False) -> tuple[dict, list[Fact]]:
+                  phase13: bool = False, ai_first: bool = False,
+                  clarify: bool = False) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
@@ -81,6 +82,28 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
             # An unrelated restatement cannot withdraw a prior objection.
             # Require one identifiable issue and a direct answer to it.
             single = len(holds) == 1
+            if clarify and single:
+                from desk.clarification import detect
+                from desk.recovery import satisfies
+
+                # A held turn never licenses a bare contextual answer. Only
+                # independently verified facts can settle its original issue.
+                held = detect(holds[0], held=True)
+                if (held and satisfies(held, accepted)
+                        and all((profile | updates).get(f.field) == f.value for f in held.peers)):
+                    return profile | updates | {"review": review}, accepted
+                # The entire disputed turn must be understood. A correction
+                # must name the one conflicting field and confirm its new value.
+                prior = covered(holds[0])
+                disputes = [f for f in prior if profile.get(f.field) not in (None, f.value)]
+                if len(disputes) == 1:
+                    from desk.risk import verify
+
+                    change = changes.get(disputes[0].field)
+                    if (change and change.explicit_correction and change.value == disputes[0].value
+                            and verify(holds[0], prior) == (prior, False)
+                            and all((profile | updates).get(f.field) == f.value for f in prior)):
+                        return profile | updates | {"review": review}, accepted
             answered = single and (pending_issue(holds[0]) and resolved(holds[0], profile, accepted)
                                    or _clarifies_amount(first, updates))
             if not answered:
@@ -137,7 +160,7 @@ def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = Fa
 def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 hybrid: bool = False, incomplete: bool = False, reply: Reply | None = None,
                 clarified: str | None = None, model_led: bool = False, assessed: bool = False,
-                ai_first: bool = False) -> dict:
+                ai_first: bool = False, clarify: bool = False, step=None) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -163,7 +186,32 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
             profile[field] = value
         if latest >= sequence:
             return profile
-        if hybrid and reply:
+        prior_fact = None
+        if hybrid and step:
+            from desk.recovery import apply_step
+
+            previous = None
+            if not step.asking:
+                previous = conn.execute(
+                    """SELECT e.event_id, e.text FROM events e JOIN messages m
+                       ON m.conversation_id = e.conversation_id AND m.kind = 'ask'
+                       AND m.dedupe_key = 'clarify/' || e.event_id AND m.clarification
+                       WHERE e.conversation_id = %s AND e.sequence = %s
+                         AND e.state = 'done' AND e.extractor_mode = 'hybrid'""",
+                    (cid, sequence - 1),
+                ).fetchone()
+                if not previous or status != "ask":
+                    return profile | {"review": True, "manual_hold": True}
+            if profile["review"]:
+                return profile | {"manual_hold": True}
+            profile, facts = apply_step(profile, text, facts, incomplete, step,
+                                        previous[1] if previous else "")
+            if previous and step.local and step.issue.field in {"cadence", "installment_max"}:
+                # A complementary reply supplies only one half. Keep the other
+                # quote attached to the turn that actually supplied it.
+                prior_fact = next((f for f in facts if f.field == step.issue.field
+                                   and f.quote == step.issue.fragment and f.quote not in text), None)
+        elif hybrid and reply:
             valid_origin = sequence == 1 and status == "pending" if reply.opening else status == "ask"
             if not valid_origin:
                 return profile | {"review": True, "manual_hold": True}
@@ -187,15 +235,17 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 ))
             profile, facts = merge_partial(profile, text, facts, incomplete, first=first,
                                            clarified=clarified, enhanced=True, holds=holds,
-                                           model_led=model_led, assessed=assessed, ai_first=ai_first)
+                                           model_led=model_led, assessed=assessed, ai_first=ai_first,
+                                           clarify=clarify)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:
                 return profile
         for fact in facts:
+            source = previous[0] if fact == prior_fact else event_id
             conn.execute(
                 """INSERT INTO facts (event_id, field, value, evidence, revision)
                    VALUES (%s, %s, %s, %s, %s)""",
-                (event_id, fact.field, Jsonb(fact.value), fact.quote, sequence),
+                (source, fact.field, Jsonb(fact.value), fact.quote, sequence),
             )
         return profile

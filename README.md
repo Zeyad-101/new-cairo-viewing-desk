@@ -68,6 +68,22 @@ flowchart LR
 
 ## Evaluation
 
+### Can a follow-up prevent an unnecessary review?
+
+“Installment 275k” gives Midan an amount without a payment schedule. In [clarification mode](docs/extraction.md#targeted-clarification), it asks how often the buyer can pay. If the buyer replies “quarterly”, Midan saves the two facts together and keeps each quote on its original message.
+
+The [first run](reports/clarification-initial.md) used 60 new synthetic conversations, split evenly between Egyptian Arabic, English and mixed messages. Each pipeline saw the same buyer turns. Gemini used the strict whole-message validator in the standalone comparison.
+
+| First run | Rules | Gemini | Phase 15 hybrid | Phase 16 hybrid |
+|---|---:|---:|---:|---:|
+| Correct final action | 18/60 | 14/60 | 25/60 | **28/60** |
+| Viewing-ready buyers found | 0/15 | 0/15 | 2/15 | 3/15 |
+| Sent to a consultant | 42 | 53 | 44 | 41 |
+
+Phase 16 resolved 7 of 9 targeted questions on the next turn. It recovered none of the 24 eligible cases it initially held. All four pipelines caught all six opt-outs and made zero false ready decisions.
+
+After inspecting the first 30 scripts, I expanded support for payment replies and deferred decisions. The [release replay](reports/clarification.md) reached 31/60. All three gains came from those first 30 scripts. Recovery remained weak at 1/22, and 11 of 15 viewing-ready buyers were missed. This policy remains opt-in. See the [evaluation method](evals/README.md#phase-16-clarification-and-recovery).
+
 ### What happens when Gemini reads the inquiry first?
 
 **Phase 15 correctly routed 44 of 60 fresh conversations.** Phase 14 got 27 right on the same buyer messages. The new hybrid identified 10 of 15 viewing-ready buyers and sent 25 conversations to a consultant. No buyer was incorrectly marked ready in this sample.
