@@ -18,6 +18,20 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 20 selective clarification
+
+The [frozen scripts](selective/cases.jsonl) include 20 Egyptian Arabic, 20 English and 20 mixed conversations. Of 60 buyers, 42 speak more than once. The [labels](selective/gold.jsonl) cover 105 turns. We checked overlap with 1,020 earlier scripts and used earlier cases for development. Each policy receives the same scripted buyer messages even when its previous question differed. This measures how well the workflow interprets those replies. It cannot establish how often real buyers would answer.
+
+The [report](../reports/selective.md) compares rules, strict Gemini and three hybrid policies. Phase 17 supplies the reference set of reviews. Check correct and incorrect exits, new reviews, and how many required reviews remain. A correct final action can still hide a wrong field or follow-up question. Review these separately in the [turn predictions](../reports/selective.json).
+
+To verify published scores offline, run `uv run --frozen pytest tests/test_selective_run.py`. To collect a new sample in a clean checkout, configure private credentials in `.env.live` and run these PowerShell commands. Capture incurs provider usage for both prompts. A repeat resumes the private checkpoints. Reporting replays them offline.
+
+```powershell
+$env:MODEL_ID='gemini-3.5-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.selective_run capture --workers 3
+uv run --frozen python -m evals.selective_run report
+```
+
 ## Phase 19 adaptive routing
 
 The new [60 conversations](adaptive/cases.jsonl) contain 106 buyer turns. Forty-three scripts have multiple turns. English, Egyptian Arabic and mixed conversations each account for 20 scripts. A separate reviewer checked all 538 cumulative evidence labels. The overlap and inventory tests cover the new set and 900 earlier conversations.

@@ -68,6 +68,24 @@ flowchart LR
 
 ## Evaluation
 
+### Can one question save a consultant handoff?
+
+On 60 new synthetic conversations, Phase 20 sent 40 buyers to review. That saved 9 handoffs compared with rules and 11 compared with strict Gemini. **Phase 17 still made the most correct decisions.** Phase 20 matched Phase 19 with 47 fewer model calls before retries.
+
+| Policy | Correct final action | Reviews | Required reviews retained | Model calls |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 13/60 | 49 | 6/9 | 0 |
+| Gemini with strict validation | 14/60 | 51 | 7/9 | 99 |
+| Phase 17 | 31/60 | 38 | 9/9 | 93 |
+| Phase 19 | 29/60 | 40 | 9/9 | 123 |
+| Phase 20 | 29/60 | 40 | 9/9 | 76 |
+
+The tradeoff shows up in the [buyer scripts](evals/selective/cases.jsonl). In `selective-035`, the buyer needed delivery before 2028. Phase 20 correctly ruled out the inventory where Phase 17 requested review. Three other decisions went the other way. In `selective-001`, a buyer declined a viewing and asked for details. Phase 20 escalated a conversation that Phase 17 correctly kept in follow-up.
+
+Only one of five targeted questions resolved the issue on the next turn. Phase 20 identified four of 15 viewing-ready buyers, with no false positives. One provider failure left total token usage unknown. The comparison uses fixed replies, so it cannot measure whether a question persuades a buyer to respond.
+
+[See all measures](reports/selective.md) · [Verify the benchmark](evals/README.md#phase-20-selective-clarification) · [Try selective clarification](docs/extraction.md#selective-clarification)
+
 ### When is a second Gemini call worth it?
 
 **Phase 17 remains the recommended hybrid for this workload.** On 60 fresh synthetic conversations, Phase 19 requested a second interpretation on 33 of 100 eligible buyer turns. It used one of those replies to ask a useful follow-up. Two other conversations that Phase 17 handled correctly went to review. The adaptive policy used 106,237 tokens compared with 75,533 for Phase 17, counting final attempts.

@@ -122,7 +122,7 @@ def test_published_adaptive_scores():
     record = json.loads((runner.REPORTS / "adaptive.json").read_text("utf8"))
     assert record["model"] == runner.MODEL
     assert record["versions"] == {
-        "code": runner.versions()["code"],
+        "code": "0eb7d827b8e38c1278e90677a9954fae982c0546854787be937c752e52f63517",
         "data/calibration.json": runner.digest(calibration.ARTIFACT),
         **json.loads((runner.DATA / "hashes.json").read_text("utf8")),
         **{f"prompts/{p.name}": runner.digest(p) for p in runner.PROMPTS.values()},

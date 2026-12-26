@@ -138,7 +138,17 @@ def comparison_table(record, names, prior, stem):
     ):
         add(label, [metrics[m][key] for m in names])
     add(f"Correct on {prior} initial reviews", [record["common_review"][m] for m in names])
-    if stem in {"clarification", "reasoning", "semantic", "adaptive"}:
+    if stem == "selective":
+        for key, label in (
+            ("required_review", "Required reviews retained"),
+            ("avoided_correct", "Reviews avoided with correct action"),
+            ("avoided_incorrect", "Reviews avoided with incorrect action"),
+            ("added", "New reviews relative to Phase 17"),
+            ("clarifications", "Clarification prompts"),
+            ("calls", "Model calls before retries"),
+        ):
+            add(label, [metrics[m][key] for m in names])
+    if stem in {"clarification", "reasoning", "semantic", "adaptive", "selective"}:
         add("Clarifications resolved on the next turn", [metrics[m]["clarified"] for m in names])
     for lang, label in LANGUAGES.items():
         add(f"Correct action in {label}", [metrics[m]["languages"].get(lang, [0, 0]) for m in names])
@@ -154,14 +164,14 @@ def comparison_table(record, names, prior, stem):
         "missing information supplied and correctly captured on the next turn. Payment answers need "
         "both amount and cadence. Contextual answers use this test on replies interpreted in context.", "",
         ("Requested turns count each buyer turn once, even if both prompts ran. Hybrids track fully verified model-led "
-         if stem == "adaptive" else
+         if stem in {"adaptive", "selective"} else
          "Requested turns count model use per pipeline. Both hybrids track fully verified model-led "
          if stem in {"risk", "clarification", "reasoning", "semantic"} else
          "Requested turns count model use per pipeline. Only Phase 14 tracks fully verified model-led ") +
         "turns as grounded. Token counts cover final attempts. Failed calls remain in the scores. "
         "Questions can differ while buyer messages stay fixed, limiting generalization to live dialogue.", "",
     ]
-    if stem in {"clarification", "reasoning", "semantic", "adaptive"}:
+    if stem in {"clarification", "reasoning", "semantic", "adaptive", "selective"}:
         lines += ["Clarification scores include only prompts followed by a buyer turn. "
                   "The reply must supply the missing value correctly without entering review or stopping. "
                   "Unlabeled amounts require a newly confirmed financial role. "

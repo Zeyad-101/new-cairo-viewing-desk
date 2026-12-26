@@ -101,13 +101,15 @@ _ASIDE = re.compile(
 )
 
 
-def _unaccounted(text: str, facts: list[Fact], *, adaptive=False) -> bool:
+def _unaccounted(text: str, facts: list[Fact], *, adaptive=False, aside=None) -> bool:
     # A model can omit an entire requirement even when every proposed fact
     # is valid. Check independent clauses before accepting a whole-turn match.
     for part, joined in _clauses(text):
         if not part or _FILLER.fullmatch(part.casefold()):
             continue
         if adaptive and (_MEDIA.fullmatch(part.casefold()) or _ASIDE.fullmatch(part.casefold())):
+            continue
+        if aside and aside.fullmatch(part.casefold()):
             continue
         source = "و" + part if joined else part
         quotes = [f.quote.rstrip(".,،!؛;") if adaptive else f.quote for f in facts]

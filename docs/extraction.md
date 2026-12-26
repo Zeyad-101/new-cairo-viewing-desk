@@ -45,6 +45,27 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## Selective clarification
+
+To try Phase 20, configure the Gemini connection as above, then set these values in the private worker environment and rebuild with `uv run --frozen python scripts/bootstrap.py`.
+
+```dotenv
+EXTRACT_MODE=hybrid
+HYBRID_POLICY=selective
+MODEL_ID=gemini-3.5-flash-lite
+```
+
+Try a fresh conversation. Drain the queue after each message so the buyer receives the question before replying.
+
+| Buyer message | What Midan does |
+| --- | --- |
+| Fifth Settlement. Not sure about my budget. | Saves the district and asks for the total budget. |
+| 10m. 1m upfront. Two bedrooms | Applies EGP 10 million to the budget, records the deposit and bedroom count, then asks for the next missing detail. |
+
+Only a delivered question gives a short reply its meaning. A queued question cannot turn “10m” into a price cap. When the buyer asks about installments without naming an amount or frequency, the answer needs both. A second unclear reply goes to a consultant.
+
+The worker checks complete local parses first. For harder turns it can request a single Gemini extraction, check each quote and look for an independent requirement the model may have skipped. It rechecks the clarification against the saved profile before committing changes. Doubt, disputed payments and unsupported conditions can still require review. See the [comparison](../reports/selective.md) for measured limits.
+
 ## Adaptive qualification
 
 Phase 19 starts with the same Gemini prompt and field checks as Phase 17. When a reply looks incomplete, Midan can ask the semantic prompt for a second interpretation. The second pass sees the buyer’s messages without the first model’s proposed answer.

@@ -63,7 +63,8 @@ def verify(text: str, facts: list[Fact]) -> tuple[list[Fact], bool]:
 
 
 def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
-            step=None, allow_question=False, semantic=False, adaptive=False) -> tuple[list[Fact], bool]:
+            step=None, allow_question=False, semantic=False, adaptive=False,
+            selective=False) -> tuple[list[Fact], bool]:
     if adaptive:
         from desk.adaptive import assess
 
@@ -72,6 +73,12 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
     if any(_UNSAFE.search(t) or phone_like(t) for t in [*prior, text]):
         usage["total_tokens"] = 0
         return [], True
+    if selective and not step:
+        from desk.selective import local
+
+        if exact := local(text):
+            usage["total_tokens"] = 0
+            return exact, False
     usage["provider_requested"] = True
     try:
         if semantic:
@@ -93,6 +100,8 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
                 incomplete = True
         if reasoning:
             from desk.reasoning import joint, question, verify as check
+            if selective:
+                from desk.selective import find_issue, verify as check
 
             if step and len(facts) == len(response["facts"]):
                 combined = joint(text, step.issue, facts)
@@ -101,7 +110,13 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
                     usage["joint"] = True
                     return combined, False
             elif allow_question and len(facts) == len(response["facts"]):
-                prompt = question(text, facts)
+                if selective:
+                    from desk.recovery import Step
+
+                    issue = find_issue(text, facts)
+                    prompt = Step(issue, True, issue.peers) if issue else None
+                else:
+                    prompt = question(text, facts)
                 if prompt:
                     usage["step"] = prompt
                     usage["grounded"] = True

@@ -32,7 +32,8 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
                   holds: tuple[str, ...] = (), model_led: bool = False, assessed: bool = False,
                   phase13: bool = False, ai_first: bool = False,
                   clarify: bool = False, reasoning: bool = False,
-                  saved: list[Fact] | None = None, semantic=False, links=()) -> tuple[dict, list[Fact]]:
+                  saved: list[Fact] | None = None, semantic=False, links=(),
+                  selective=False) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
@@ -41,7 +42,11 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
     from desk.qualification import covered, pending_issue, resolved
 
     issue = pending_issue(text) if enhanced and incomplete and not ai_first else None
-    if semantic:
+    if selective:
+        from desk.selective import verify
+
+        candidates, rejected = verify(text, facts)
+    elif semantic:
         from desk.semantic_ground import verify
 
         candidates, rejected = verify(text, facts)
@@ -186,7 +191,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 hybrid: bool = False, incomplete: bool = False, reply: Reply | None = None,
                 clarified: str | None = None, model_led: bool = False, assessed: bool = False,
                 ai_first: bool = False, clarify: bool = False, step=None, reasoning=False,
-                semantic=False, links=()) -> dict:
+                semantic=False, links=(), selective=False) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -233,7 +238,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
             saved = saved_facts(conn, cid, sequence - 1) if reasoning and previous else []
             profile, facts = apply_step(profile, text, facts, incomplete, step,
                                         previous[1] if previous else "", reasoning=reasoning, saved=saved,
-                                        semantic=semantic)
+                                        semantic=semantic, selective=selective)
             if previous and (step.local or reasoning) and step.issue.field in {"cadence", "installment_max"}:
                 # A complementary reply supplies only one half. Keep the other
                 # quote attached to the turn that actually supplied it.
@@ -268,7 +273,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                                            clarified=clarified, enhanced=True, holds=holds,
                                            model_led=model_led, assessed=assessed, ai_first=ai_first,
                                            clarify=clarify, reasoning=reasoning, saved=saved,
-                                           semantic=semantic, links=links)
+                                           semantic=semantic, links=links, selective=selective)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:

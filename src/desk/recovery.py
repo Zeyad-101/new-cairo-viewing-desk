@@ -22,7 +22,7 @@ class Step:
 
 def _complement(text: str, issue: Issue) -> list[Fact]:
     """Pair a single short reply with its original amount or frequency."""
-    if issue.field not in _PAIR or phone_like(text) or len(text) > 64:
+    if issue.field not in _PAIR or not issue.choices or phone_like(text) or len(text) > 64:
         return []
     value = " ".join(text.casefold().translate(_DIGITS).split()).rstrip(".!")
     if issue.field == "cadence":
@@ -41,20 +41,29 @@ def _complement(text: str, issue: Issue) -> list[Fact]:
     return [Fact(field=issue.field, value=issue.choices[0], quote=issue.fragment), new]
 
 
-def plan(text, history, question, retried, targeted, *, saved=None):
+def plan(text, history, question, retried, targeted, *, saved=None, selective=False):
+    if selective:
+        from desk.extract import ReviewRequired
+        from desk.selective import direct, find_issue, unsafe
+
+        if unsafe(text):
+            raise ReviewRequired("Disputed or unsupported buyer requirement")
     if any(_UNSAFE.search(t) or phone_like(t) for t in [text, *(h["text"] for h in history)]):
         return None
     if targeted and history:
-        prior = detect(history[-1]["text"])
-        if not prior and saved:
+        previous = history[-1]["text"]
+        prior = find_issue(previous, saved) if selective else detect(previous)
+        if not prior and saved and not selective:
             from desk.reasoning import held_issue
 
             prior = held_issue(history[-1]["text"], saved, deferred=False)
         if prior:
+            if selective:
+                return Step(prior, False, direct(text, prior) or None)
             return Step(prior, False, answer(text, prior) or _complement(text, prior) or None)
     if retried:
         return None
-    issue = detect(text)
+    issue = find_issue(text) if selective else detect(text)
     if not issue:
         return None
     if issue.field == "amount_role" and question in {"price_max", "down_max", "installment_max"}:
@@ -74,15 +83,22 @@ def satisfies(issue: Issue, facts: list[Fact]) -> bool:
 
 
 def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=False, saved=None,
-               semantic=False):
+               semantic=False, selective=False):
     """Re-derive the prompt and direct answer while holding the conversation lock."""
     def hold():
         return profile | {"review": True}, []
 
     if profile.get("review") or profile.get("stopped") or incomplete:
         return hold()
-    issue = detect(text if step.asking else previous)
-    if not issue and reasoning:
+    if selective:
+        from desk.selective import direct, find_issue, unsafe
+
+        if unsafe(text):
+            return hold()
+        issue = find_issue(text, facts) if step.asking else find_issue(previous, saved)
+    else:
+        issue = detect(text if step.asking else previous)
+    if not issue and reasoning and not selective:
         from desk.reasoning import held_issue
 
         issue = held_issue(text if step.asking else previous,
@@ -99,12 +115,15 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
         if any(profile.get(f.field) != f.value for f in issue.peers):
             return hold()
         if step.local is not None:
-            if facts != (answer(text, issue) or _complement(text, issue)):
+            checked = direct(text, issue) if selective else (answer(text, issue) or _complement(text, issue))
+            if facts != checked:
                 return hold()
         elif reasoning:
             from desk.reasoning import joint, verify as check
             if semantic:
                 from desk.semantic_ground import verify as check
+            if selective:
+                from desk.selective import verify as check
 
             if not facts or (joint(text, issue, facts, recheck=True) != facts
                              and check(text, facts) != (facts, False)):
