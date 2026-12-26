@@ -95,23 +95,29 @@ _TOPICS = {
 }
 
 
-def linked_issue(previous: str, saved: list[Fact], links: tuple[Resolution, ...]) -> Issue | None:
-    if len(links) != 1:
-        return None
-    link, = links
-    topic = _TOPICS.get(link.field)
-    parts = [p for p in _parts(previous) if p]
-    source = link.prior_quote.strip()
-    if not topic or parts.count(source) != 1 or any(f.field == link.field for f in saved):
-        return None
+def defers(source: str, field: str) -> bool:
+    """Recognize the subject of a postponed decision without releasing a hold."""
+    topic = _TOPICS.get(field)
+    if not topic:
+        return False
     value = " ".join(source.casefold().replace("’", "'").split())
-    if not re.fullmatch(
+    return bool(re.fullmatch(
         rf"(?:(?:i|we)(?: will|'ll| need to| have to) (?:check|confirm|decide on|work out) "
         rf"(?:my |our |the )?(?:{topic})(?: later| tomorrow| tonight)?|"
         rf"(?:my |our |the )?(?:{topic}) (?:is )?(?:still )?(?:undecided|not confirmed|pending)|"
         rf"(?:هأكد|هاكد|هراجع|هحدد|لسه بحسب|لسه هحدد|هنحدد|هشوف) (?:{topic})(?: بكرة| بعدين| بكره)?|"
         rf"(?:{topic}) (?:لسه )?(?:مش محدد|مش مؤكد|لسه مش عارف))", value
-    ):
+    ))
+
+
+def linked_issue(previous: str, saved: list[Fact], links: tuple[Resolution, ...]) -> Issue | None:
+    if len(links) != 1:
+        return None
+    link, = links
+    parts = [p for p in _parts(previous) if p]
+    source = link.prior_quote.strip()
+    if (parts.count(source) != 1 or any(f.field == link.field for f in saved)
+            or not defers(source, link.field)):
         return None
     parts.remove(source)
     if parts and not _accounted(". ".join(parts), saved):

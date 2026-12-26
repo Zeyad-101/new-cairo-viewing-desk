@@ -21,10 +21,14 @@ NAMES = {"baseline": "Rules", "live": "Gemini", "phase17": "Phase 17 hybrid", "h
 
 
 def cache_path(cases, name):
-    parts = [MODEL, capture.ENDPOINT, name, digest(PROMPTS[name]), digest(DATA / "cases.jsonl"),
+    return paired_cache(cases, name, DATA, REPORTS, digest)
+
+
+def paired_cache(cases, name, data, reports, checksum):
+    parts = [MODEL, capture.ENDPOINT, name, checksum(PROMPTS[name]), checksum(data / "cases.jsonl"),
              list(capture.prefixes(cases, legacy_stop=False))]
     key = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
-    return REPORTS / ".captures" / "semantic" / name / (key + ".jsonl")
+    return reports / ".captures" / data.name / name / (key + ".jsonl")
 
 
 def render(record):
@@ -85,15 +89,15 @@ def write_report(cases, gold, captures):
     print(markdown)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def paired_command(argv, description, dataset, path, report):
+    parser = argparse.ArgumentParser(description=description)
     commands = parser.add_subparsers(dest="command", required=True)
     collect = commands.add_parser("capture")
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     collect.add_argument("--prompt", choices=PROMPTS, help="Collect only one prompt")
     commands.add_parser("report")
     args = parser.parse_args(argv)
-    cases, gold = load(DATA)
+    cases, gold = dataset()
     if args.command == "capture":
         if (os.getenv("MODEL_URL") != capture.ENDPOINT or os.getenv("MODEL_ID") != MODEL
                 or not os.getenv("MODEL_API_KEY", "").strip()):
@@ -102,7 +106,7 @@ def main(argv=None):
             provider = extract._live if name == "standard" else partial(extract._live, semantic=True)
             print(f"Collecting {name} histories", flush=True)
             try:
-                capture.collect(cases, cache_path(cases, name), args.workers,
+                capture.collect(cases, path(cases, name), args.workers,
                                 legacy_stop=False, provider=provider)
             except capture.CapturePaused as exc:
                 raise SystemExit(str(exc)) from None
@@ -112,13 +116,17 @@ def main(argv=None):
 
     captures = {}
     for name in PROMPTS:
-        keys, records = capture.checkpoints(cases, cache_path(cases, name), legacy_stop=False)
+        keys, records = capture.checkpoints(cases, path(cases, name), legacy_stop=False)
         if len(keys) != len(records) or any(
             "group" in r or r["error"] not in ERRORS for r in records.values()
         ):
             raise SystemExit("Incomplete capture. Resume capture before reporting.")
         captures[name] = records
-    write_report(cases, gold, captures)
+    report(cases, gold, captures)
+
+
+def main(argv=None):
+    paired_command(argv, __doc__, lambda: load(DATA), cache_path, write_report)
 
 
 if __name__ == "__main__":

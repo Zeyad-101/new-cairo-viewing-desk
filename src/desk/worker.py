@@ -212,7 +212,8 @@ def drain(limit: int, execution_id: str = "local") -> dict:
     mode = os.getenv("EXTRACT_MODE", "replay")
     policy = os.getenv("HYBRID_POLICY")
     semantic = mode == "hybrid" and policy == "semantic"
-    reasoning = semantic or (mode == "hybrid" and policy == "reasoning")
+    adaptive = mode == "hybrid" and policy == "adaptive"
+    reasoning = semantic or adaptive or (mode == "hybrid" and policy == "reasoning")
     clarify = reasoning or (mode == "hybrid" and policy == "clarify")
     ai_first = clarify or (mode == "hybrid" and policy == "ai_first")
     counts = {"processed": 0, "review": 0}
@@ -247,7 +248,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
 
                     facts, incomplete = propose(claim.text, claim.history, usage,
                                                 reasoning=reasoning, step=step,
-                                                semantic=semantic,
+                                                semantic=semantic, adaptive=adaptive,
                                                 allow_question=not claim.retried and not step)
                     step = usage.get("step", step)
                 else:
@@ -260,9 +261,16 @@ def drain(limit: int, execution_id: str = "local") -> dict:
         else:
             action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply,
                              clarify=clarify, step=step, reasoning=reasoning,
-                             semantic=semantic, links=usage.get("links", ()),
+                             semantic=semantic or usage.get("fallback_used", False),
+                             links=usage.get("links", ()),
                              model_led=usage.get("provider_requested", False),
                              assessed=usage.get("assessed", False), ai_first=ai_first)
+        if adaptive and action is not None and "primary_band" in usage:
+            logging.getLogger("uvicorn.error").info(
+                "primary_band=%s evidence_confidence=%.3f fallback=%s fallback_used=%s",
+                usage["primary_band"], usage["primary_confidence"],
+                usage.get("fallback", False), usage.get("fallback_used", False),
+            )
         logging.getLogger("uvicorn.error").info(
             "execution_id=%r event_id=%r outcome=%s", execution_id, claim.event_id, action or "stale"
         )

@@ -17,10 +17,12 @@ _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False,
             phase13: bool = False, ai_first: bool = False, clarify: bool = False,
-            reasoning: bool = False, semantic: bool = False) -> dict:
+            reasoning: bool = False, semantic: bool = False, adaptive: bool = False) -> dict:
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
-    reasoning = reasoning or semantic
+    if adaptive and (semantic or mode != "hybrid" or previous_hybrid):
+        raise ValueError("Adaptive routing requires a hybrid primary")
+    reasoning = reasoning or semantic or adaptive
     if reasoning:
         ai_first = clarify = True
     profile = {}
@@ -68,7 +70,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             usage["total_tokens"] = 0
                         else:
                             facts, incomplete = propose(text, history, usage, reasoning=reasoning,
-                                                        semantic=semantic, step=step)
+                                                        semantic=semantic, step=step, adaptive=adaptive)
                         profile, accepted = apply_step(profile, text, facts, incomplete, step,
                                                       history[-1]["text"] if history else "",
                                                       reasoning=reasoning, saved=saved, semantic=semantic)
@@ -81,7 +83,8 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             from desk.risk import propose
 
                             facts, incomplete = propose(text, history, usage, reasoning=reasoning,
-                                                        allow_question=not retried, semantic=semantic)
+                                                        allow_question=not retried, semantic=semantic,
+                                                        adaptive=adaptive)
                             step = usage.get("step")
                         elif enhanced:
                             facts, incomplete = qualify(text, history, usage, phase13=phase13)
@@ -95,7 +98,8 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                             model_led = enhanced and not phase13 and usage.get("provider_requested", False)
                             profile, accepted = merge_partial(
                                 profile, text, facts, incomplete, first=first, reasoning=reasoning,
-                                semantic=semantic, links=usage.get("links", ()),
+                                semantic=semantic or usage.get("fallback_used", False),
+                                links=usage.get("links", ()),
                                 saved=saved, enhanced=enhanced, holds=tuple(holds), phase13=phase13,
                                 model_led=model_led, assessed=usage.get("assessed", False),
                                 ai_first=ai_first, clarify=clarify, clarified=question if retried else None,
@@ -144,4 +148,11 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             "grounded": usage.get("grounded", False),
             "provider_requested": usage.get("provider_requested", mode == "live" and not profile.get("stopped", False)),
         })
+        if adaptive:
+            results[-1].update(
+                primary_band=usage.get("primary_band"), primary_confidence=usage.get("primary_confidence"),
+                primary_fields=usage.get("primary_fields", {}), fallback=usage.get("fallback", False),
+                fallback_used=usage.get("fallback_used", False),
+                fallback_tokens=usage.get("fallback_tokens", 0),
+            )
     return {"turns": results, "action": action}

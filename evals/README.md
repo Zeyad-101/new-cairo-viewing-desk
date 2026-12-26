@@ -18,6 +18,46 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 19 adaptive routing
+
+The new [60 conversations](adaptive/cases.jsonl) contain 106 buyer turns. Forty-three scripts have multiple turns. English, Egyptian Arabic and mixed conversations each account for 20 scripts. A separate reviewer checked all 538 cumulative evidence labels. The overlap and inventory tests cover the new set and 900 earlier conversations.
+
+### Calibration before evaluation
+
+The [calibration script](calibrate.py) replayed the standard Phase 17 extractor on the Phase 16–18 datasets. It measured 278 ordinary primary replies before profile merging. Local answers, targeted follow-ups, generated clarification prompts and calls without a response were excluded. A successful proposal contains at least one verified decision field, matches the cumulative labels for every proposed decision value and captures every newly supplied or changed decision field. Visit scheduling preferences are outside this target.
+
+| First-pass evidence | Historical successes | Smoothed forecast |
+|---|---:|---:|
+| Complete | 123/123 | 99.2% |
+| Partial | 66/125 | 52.8% |
+| Empty | 0/30 | 3.1% |
+
+The forecast for a group is (successes + 1) / (observations + 2). This keeps the estimate away from absolute certainty. The [public artifact](../data/calibration.json) stores historical counts and input hashes. With the private historical checkpoints available, `uv run --frozen python -m evals.calibrate` rebuilds it offline.
+
+The 85% threshold separates partial and empty proposals from complete ones. It is a policy choice, fixed before scoring. We also check whether an explicit answer needs a link to a deferred decision. A second interpretation must preserve the primary evidence and pass the applicable checks. This threshold never decides whether a buyer is ready.
+
+The [benchmark](../reports/adaptive.md) reports the mean squared probability error (Brier score) against a constant 67.9% historical forecast. Expected calibration error is the observation-weighted absolute gap between predicted and observed success rates in the three groups. Lower values are better for both measures. The empty group always fails by definition. These metrics measure evidence quality and should be read separately from the final action counts.
+
+### Fresh results
+
+Phase 17 and Phase 19 agreed on 57 of 60 final actions. Both were correct on 29 conversations and wrong on 28. Phase 19 correctly changed one review to a follow-up question. It also sent one viewing-ready buyer and one buyer who needed nurturing to review. It recovered none of its 11 eligible initial reviews.
+
+The first-pass evidence forecast scored 0.0848 on the Brier metric, compared with 0.1997 for the smoothed historical rate. Expected calibration error was 0.8 percentage points on this sample of 100 turns. The score measures extraction quality. Only one of 33 additional model calls supplied an accepted result. The additional calls cost 30,704 tokens on final attempts.
+
+The routing policy and calibration counts were frozen before scoring. No changes were fitted to the fresh results. The buyer replies are scripted, so this test cannot show how real buyers would react to the questions.
+
+### Reproducing the comparison
+
+Verify the public metrics offline with `uv run --frozen pytest tests/test_adaptive_run.py tests/test_calibration.py`. The [redacted predictions](../reports/adaptive.json) contain both the pre-fallback estimates and the final decisions. To collect new paid samples in a clean checkout with private credentials, use PowerShell.
+
+```powershell
+$env:MODEL_ID = "gemini-3.5-flash-lite"
+uv run --frozen --env-file .env.live python -m evals.adaptive_run capture --workers 3
+uv run --frozen python -m evals.adaptive_run report
+```
+
+Both prompts run on every eligible history for a paired comparison. Each policy consumes only the responses it requests. Gemini with strict validation and Phase 17 share the standard responses. Phase 18 uses the semantic responses. Phase 19 can use both. Token totals cover final attempts and exclude retries. The capture command resumes each prompt independently. Keep raw checkpoints private.
+
 ## Phase 18 semantic qualification
 
 An independent author created [60 synthetic conversations](semantic/cases.jsonl) with 104 buyer turns, including 42 multi-turn scripts. Each language group has 20 conversations. The overlap check covered all 900 scripts. Before scoring, a separate label audit removed one unconfirmed down payment from script 052. The buyer had asked about the required deposit. The message and expected final action stayed unchanged.

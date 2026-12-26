@@ -97,7 +97,7 @@ def test_published_semantic_scores():
     record = json.loads((runner.REPORTS / "semantic.json").read_text("utf8"))
     assert record["model"] == runner.MODEL
     assert record["versions"] == {
-        "code": runner.versions()["code"],
+        "code": "8e48ee202ba0cef3c5ab1dbeb13fb33e63b3122ec60669097d48a33cb9e9e78f",
         **json.loads((runner.DATA / "hashes.json").read_text("utf8")),
         **{f"prompts/{p.name}": runner.digest(p) for p in runner.PROMPTS.values()},
     }

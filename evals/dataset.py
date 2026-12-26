@@ -117,7 +117,7 @@ def load(root: Path = _ROOT, *, verify: bool = True) -> tuple[list[dict], dict[s
             _validate_turn(label, turns[:i], f"{key} turn {i}")
     quotas = ({"ready": 5, "ask": 4, "review": 3, "no_match": 3, "nurture": 3, "stopped": 2}
               if root.name in {"qualification", "generalization", "transfer", "risk", "clarification",
-                               "reasoning", "semantic"}
+                               "reasoning", "semantic", "adaptive"}
               else _QUOTAS)
     for language, observed in counts.items():
         if observed != quotas:

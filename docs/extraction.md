@@ -45,6 +45,35 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## Adaptive qualification
+
+Phase 19 starts with the same Gemini prompt and field checks as Phase 17. When a reply looks incomplete, Midan can ask the semantic prompt for a second interpretation. The second pass sees the buyer’s messages without the first model’s proposed answer.
+
+Configure the provider URL and key privately in the Compose `.env`, then set
+
+```dotenv
+EXTRACT_MODE=hybrid
+HYBRID_POLICY=adaptive
+MODEL_ID=gemini-3.5-flash-lite
+```
+
+Run `uv run --frozen python scripts/bootstrap.py` to rebuild. Use synthetic messages only. Requests include earlier buyer messages and may incur charges. Each model-led turn can use up to two requests. Calibration was measured with the model above. A different model or prompt needs a new calibration check.
+
+### How to read an adaptive decision
+
+The worker logs `primary_band`, `evidence_confidence`, `fallback` and `fallback_used` on scored turns. The score estimates how often the verified facts cover new buyer information. It says nothing about purchasing intent, affordability or the chance of a booking.
+
+| Example | Expected behavior |
+|---|---|
+| “Fifth Settlement. Budget 10m.” | If both facts verify, ask about bedrooms using one model call. |
+| The first pass verifies only the district | Request a second interpretation. Accept the budget only with consistent, independently verified evidence. |
+| “I will confirm my budget tomorrow.” followed by “Budget 10m.” | A second pass can link the answer to the deferral. The worker rechecks that link and the remaining requirements under the conversation lock. |
+| “Budget 10m if approved.” | Leave the condition for a consultant. Confidence cannot waive it. |
+
+The [routing policy](../src/desk/adaptive.py) requests a second interpretation below 85% on eligible turns. A verified answer to an earlier deferral can also need a link even if the current facts are clear. Local replies, targeted clarifications and blocked requirements have separate checks. A disagreement, timeout or unverified extra condition cannot authorize a viewing.
+
+See [how the scores were calibrated](../evals/README.md#phase-19-adaptive-routing) and [the independent evaluation](../reports/adaptive.md). Use `HYBRID_POLICY=reasoning` to run Phase 17 alone.
+
 ## Semantic qualification
 
 Phase 18 is an opt-in experiment. To try it, configure the private provider URL, model ID and API key in the Compose `.env` and set

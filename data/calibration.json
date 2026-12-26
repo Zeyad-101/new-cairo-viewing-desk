@@ -1,0 +1,69 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "5f8484ee0870d20fa1b2ffba7b57131de637a1be69d3cf0ee99b373016e4d804",
+  "sources": {
+    "clarification": {
+      "inputs": {
+        "cases.jsonl": "5c4635ea0de3f8a3e6d76cc2561aa9db60b16132a98e98caa9a873321dc304dd",
+        "gold.jsonl": "ac90f2507a04b8767fdb52f13076386a0f87d6ca359fbd463cd570b729f94837"
+      },
+      "histories": 109,
+      "counts": {
+        "complete": [
+          27,
+          27
+        ],
+        "partial": [
+          23,
+          41
+        ],
+        "empty": [
+          0,
+          15
+        ]
+      }
+    },
+    "reasoning": {
+      "inputs": {
+        "cases.jsonl": "d73f86eb961c7a9f528c149dba892ab417c5ff077e11917c5430c755a358a3bc",
+        "gold.jsonl": "55194344d4b02dea5a6a294f1978bef7c6b881bac708876fcff8397ec2609d4c"
+      },
+      "histories": 103,
+      "counts": {
+        "complete": [
+          45,
+          45
+        ],
+        "partial": [
+          29,
+          49
+        ],
+        "empty": [
+          0,
+          4
+        ]
+      }
+    },
+    "semantic": {
+      "inputs": {
+        "cases.jsonl": "cfa0338ba6101942d865790355b7a55bbc68a67dbb432975fb6989a765bec894",
+        "gold.jsonl": "8e3e22664ea6ee7e681ede4bf1ebb4eeed79cf30a6aa9f1860609179b7696a26"
+      },
+      "histories": 98,
+      "counts": {
+        "complete": [
+          51,
+          51
+        ],
+        "partial": [
+          14,
+          35
+        ],
+        "empty": [
+          0,
+          11
+        ]
+      }
+    }
+  }
+}

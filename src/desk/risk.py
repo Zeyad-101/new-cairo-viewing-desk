@@ -63,7 +63,11 @@ def verify(text: str, facts: list[Fact]) -> tuple[list[Fact], bool]:
 
 
 def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
-            step=None, allow_question=False, semantic=False) -> tuple[list[Fact], bool]:
+            step=None, allow_question=False, semantic=False, adaptive=False) -> tuple[list[Fact], bool]:
+    if adaptive:
+        from desk.adaptive import assess
+
+        return assess(text, history, usage, step=step, allow_question=allow_question)
     prior = [turn["text"] for turn in history]
     if any(_UNSAFE.search(t) or phone_like(t) for t in [*prior, text]):
         usage["total_tokens"] = 0

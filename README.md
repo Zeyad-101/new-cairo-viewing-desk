@@ -68,6 +68,21 @@ flowchart LR
 
 ## Evaluation
 
+### When is a second Gemini call worth it?
+
+**Phase 17 remains the recommended hybrid for this workload.** On 60 fresh synthetic conversations, Phase 19 requested a second interpretation on 33 of 100 eligible buyer turns. It used one of those replies to ask a useful follow-up. Two other conversations that Phase 17 handled correctly went to review. The adaptive policy used 106,237 tokens compared with 75,533 for Phase 17, counting final attempts.
+
+| Fresh benchmark | Rules | Gemini with strict validation | Phase 17 | Phase 18 | Phase 19 |
+|---|---:|---:|---:|---:|---:|
+| Correct final action | 16/60 | 15/60 | **31/60** | 20/60 | 30/60 |
+| Viewing-ready buyers found | 0/15 | 0/15 | 4/15 | 1/15 | 3/15 |
+| Final reviews | 39 | 52 | 38 | 49 | 39 |
+| False ready | 1 | 0 | 0 | 0 | 0 |
+
+The confidence estimates were useful for predicting whether the first pass captured the buyer’s new information. For example, the partial group had a forecast of 52.8% and an observed success rate of 18/34 (52.9%). That forecast cannot tell us whether another call will help. All five policies caught all six opt-outs.
+
+The [adaptive policy](docs/extraction.md#adaptive-qualification) remains opt-in. See the [paired benchmark](reports/adaptive.md) and [calibration method](evals/README.md#phase-19-adaptive-routing).
+
 ### Does asking Gemini to explain uncertainty improve qualification?
 
 **Phase 17 remains the better choice on this benchmark.** Phase 18 asks Gemini to identify confirmed facts, open decisions and links to earlier messages. Python checks each proposal against the buyer’s words before updating the profile. Both policies were evaluated on the same 60 new synthetic conversations.

@@ -4,7 +4,7 @@ import re
 
 from desk.fields import Fact, _DIGITS
 from desk.finance import _SPLIT
-from desk.grounding import _FILLER
+from desk.grounding import _FILLER, _MEDIA
 from desk.reason_ground import _single_limit, verify as verify_turn
 from desk.reasoning import _complete_clause
 from desk.risk import blocked
@@ -93,16 +93,31 @@ _CONDITION = re.compile(
 )
 
 
-def _unaccounted(text: str, facts: list[Fact]) -> bool:
+_ASIDE = re.compile(
+    r"(?:i|we) (?:double[- ]checked|checked again)|مساء الفل|صباح الفل|"
+    r"(?:ابعتلي|ابعتولي|عايز[ةه]?) (?:ال)?(?:صور|فيديو|بروشور)(?: الأول| الاول)?[؟?]?|"
+    r"(?:please send|(?:could|can) you send) (?:me |us )?(?:a |some |the )?"
+    r"(?:photos|pictures|video|brochures?)[?]?"
+)
+
+
+def _unaccounted(text: str, facts: list[Fact], *, adaptive=False) -> bool:
     # A model can omit an entire requirement even when every proposed fact
     # is valid. Check independent clauses before accepting a whole-turn match.
     for part, joined in _clauses(text):
         if not part or _FILLER.fullmatch(part.casefold()):
             continue
+        if adaptive and (_MEDIA.fullmatch(part.casefold()) or _ASIDE.fullmatch(part.casefold())):
+            continue
         source = "و" + part if joined else part
-        if not any(f.quote in source for f in facts):
+        quotes = [f.quote.rstrip(".,،!؛;") if adaptive else f.quote for f in facts]
+        if not any(quote and quote in source for quote in quotes):
             return True
         if _CONDITION.search(part) and not _complete_clause(part, facts):
+            if adaptive and part.endswith(" ضروري") and _DEADLINE.fullmatch(
+                part.removesuffix(" ضروري").casefold().translate(_DIGITS)
+            ) and any(f.field == "handover_by" and f.quote in source for f in facts):
+                continue
             return True
     return False
 
