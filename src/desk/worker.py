@@ -120,7 +120,7 @@ def _claim() -> _Claim | None:
 
 def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             *, incomplete: bool = False, reply: Reply | None = None,
-            model_led: bool = False, assessed: bool = False) -> str | None:
+            model_led: bool = False, assessed: bool = False, ai_first: bool = False) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -154,7 +154,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
         if failure is None or mode == "hybrid":
             profile = record_turn(conn, claim.event_id, facts, hybrid=mode == "hybrid",
                                   incomplete=incomplete or failure is not None, reply=reply, model_led=model_led,
-                                  assessed=assessed,
+                                  assessed=assessed, ai_first=ai_first,
                                   clarified=claim.question if claim.retried else None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
@@ -195,6 +195,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
     from desk.extract import ReviewRequired, extract
 
     mode = os.getenv("EXTRACT_MODE", "replay")
+    ai_first = mode == "hybrid" and os.getenv("HYBRID_POLICY") == "ai_first"
     counts = {"processed": 0, "review": 0}
     for _ in range(limit):
         claim = _claim()
@@ -210,16 +211,20 @@ def drain(limit: int, execution_id: str = "local") -> dict:
                 reply = interpret(claim.text, claim.history, claim.question, claim.retried)
                 if reply:
                     facts = reply.facts
+                elif ai_first:
+                    from desk.risk import propose
+
+                    facts, incomplete = propose(claim.text, claim.history, usage)
                 else:
                     facts, incomplete = qualify(claim.text, claim.history, usage)
             else:
                 facts = extract(claim.text, claim.history, mode)
         except ReviewRequired as exc:
-            action = _finish(claim, [], mode, str(exc))
+            action = _finish(claim, [], mode, str(exc), ai_first=ai_first)
         else:
             action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply,
                              model_led=usage.get("provider_requested", False),
-                             assessed=usage.get("assessed", False))
+                             assessed=usage.get("assessed", False), ai_first=ai_first)
         logging.getLogger("uvicorn.error").info(
             "execution_id=%r event_id=%r outcome=%s", execution_id, claim.event_id, action or "stale"
         )

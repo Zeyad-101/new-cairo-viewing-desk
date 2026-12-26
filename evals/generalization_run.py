@@ -15,6 +15,7 @@ from evals.dialogue_run import summarize
 from evals.run import LANGUAGES, ROOT, digest, ratio, versions
 
 DATA = ROOT / "evals/generalization"
+RISK = ROOT / "evals/risk"
 TRANSFER = ROOT / "evals/transfer"
 REPORTS = ROOT / "reports"
 PROMPT = ROOT / "prompts/extract.txt"
@@ -22,28 +23,30 @@ TRANSFER_PROMPT = ROOT / "prompts/qualify.txt"
 MODEL = "gemini-3.5-flash-lite"
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase13": "Phase 13 hybrid",
          "hybrid": "Phase 14 hybrid"}
+RISK_NAMES = {"baseline": "Rules", "live": "Gemini", "phase14": "Phase 14 hybrid",
+              "hybrid": "Phase 15 hybrid"}
 ERRORS = (None, "provider failure", "timeout", "invalid model response")
 
 
-def inputs(transfer=False):
-    data = TRANSFER if transfer else DATA
-    prompt = TRANSFER_PROMPT if transfer else PROMPT
+def inputs(transfer=False, risk=False):
+    data = RISK if risk else TRANSFER if transfer else DATA
+    prompt = TRANSFER_PROMPT if transfer or risk else PROMPT
     return {"cases.jsonl": digest(data / "cases.jsonl"), "gold.jsonl": digest(data / "gold.jsonl"),
             f"prompts/{prompt.name}": digest(prompt)}
 
 
-def cache_path(model, *, transfer=False):
-    parts = [model, capture.ENDPOINT, inputs(transfer)]
-    if transfer:
+def cache_path(model, *, transfer=False, risk=False):
+    parts = [model, capture.ENDPOINT, inputs(transfer, risk)]
+    if transfer or risk:
         # Keep the pre-audit capture intact when the suppression policy changes.
-        parts.append(list(capture.prefixes(load(TRANSFER)[0], legacy_stop=False)))
+        parts.append(list(capture.prefixes(load(RISK if risk else TRANSFER)[0], legacy_stop=False)))
     key = hashlib.sha256(json.dumps(parts).encode()).hexdigest()
-    stem = "transfer" if transfer else "generalization"
+    stem = "risk" if risk else "transfer" if transfer else "generalization"
     return REPORTS / ".captures" / stem / (key + ".jsonl")
 
 
 def common_review(rows, gold):
-    ids = {r["id"] for r in rows["phase13"] if len(r["turns"]) > 1
+    ids = {r["id"] for r in rows["phase14" if "phase14" in rows else "phase13"] if len(r["turns"]) > 1
            and r["turns"][0]["action"] == "review"
            and gold[r["id"]]["action"] not in ("review", "stopped")}
     return {mode: [sum(r["action"] == gold[r["id"]]["action"] for r in predictions
@@ -51,6 +54,8 @@ def common_review(rows, gold):
 
 
 def render(record, stem="generalization"):
+    names = RISK_NAMES if stem == "risk" else NAMES
+    prior = "Phase 14" if stem == "risk" else "Phase 13"
     metrics = record["metrics"]
     lines = [
         f"# {stem.title()} benchmark", "",
@@ -59,8 +64,8 @@ def render(record, stem="generalization"):
         f"individually to {record['model']}. The shared capture covers {record['prefixes']} "
         f"distinct histories and {record['attempts']} recorded attempts including "
         f"{record['retries']} retries. See the [paired predictions]({stem}.json).", "",
-        "| Measure | " + " | ".join(NAMES.values()) + " |",
-        "|---|" + "---:|" * len(NAMES),
+        "| Measure | " + " | ".join(names.values()) + " |",
+        "|---|" + "---:|" * len(names),
     ]
 
     def add(label, values):
@@ -78,33 +83,39 @@ def render(record, stem="generalization"):
         ("responses", "Parsed replies"), ("validation_rejections", "Rejected replies"),
         ("validation_incomplete", "Incomplete replies"), ("timeouts", "Timeouts"), ("tokens", "Tokens"),
     ):
-        add(label, [metrics[m][key] for m in NAMES])
-    add("Correct on Phase 13 initial reviews", [record["common_review"][m] for m in NAMES])
+        add(label, [metrics[m][key] for m in names])
+    add(f"Correct on {prior} initial reviews", [record["common_review"][m] for m in names])
     for lang, label in LANGUAGES.items():
-        add(f"Correct action in {label}", [metrics[m]["languages"].get(lang, [0, 0]) for m in NAMES])
+        add(f"Correct action in {label}", [metrics[m]["languages"].get(lang, [0, 0]) for m in names])
     for field in FIELDS:
         add(field, [f"{ratio(metrics[m]['fields'][field])}, "
-                    f"{metrics[m]['invented'].get(field, 0)} extra" for m in NAMES])
+                    f"{metrics[m]['invented'].get(field, 0)} extra" for m in names])
     lines += [
         "", "Recovery counts correct final actions on multi-turn cases initially sent to review "
         "where the target was neither review nor stopped. Each pipeline has its own denominator. "
-        "The shared comparison fixes that subset using Phase 13, so avoiding review can also count.", "",
+        f"The shared comparison fixes that subset using {prior}, so avoiding review can also count.", "",
         "Field scores count exact matches on known cumulative labels and extras on absent labels. "
         "Financial scores pool price, down payment, installment and cadence. Useful questions ask for "
         "missing information supplied and correctly captured on the next turn. Payment answers need "
         "both amount and cadence. Contextual answers use this test on replies interpreted in context.", "",
-        "Requested turns count model use per pipeline. Only Phase 14 tracks fully verified model-led "
+        ("Requested turns count model use per pipeline. Both hybrids track fully verified model-led "
+         if stem == "risk" else
+         "Requested turns count model use per pipeline. Only Phase 14 tracks fully verified model-led ") +
         "turns as grounded. Token counts cover final attempts. Failed calls remain in the scores. "
         "Questions can differ while buyer messages stay fixed, limiting generalization to live dialogue.", "",
     ]
     return "\n".join(lines)
 
 
-def write_report(cases, gold, responses, model, *, transfer=False):
+def write_report(cases, gold, responses, model, *, transfer=False, risk=False):
     rows = compare(cases, gold, responses, legacy_stop=False)
-    rows["phase13"] = [_predict_case(c, "hybrid", responses, False, phase13=True) for c in cases]
+    if risk:
+        rows["phase14"] = rows["hybrid"]
+        rows["hybrid"] = [_predict_case(c, "hybrid", responses, False, ai_first=True) for c in cases]
+    else:
+        rows["phase13"] = [_predict_case(c, "hybrid", responses, False, phase13=True) for c in cases]
     metrics = {}
-    for mode in NAMES:
+    for mode in (RISK_NAMES if risk else NAMES):
         grounded = 0
         for row in rows[mode]:
             for turn in row["turns"]:
@@ -117,7 +128,7 @@ def write_report(cases, gold, responses, model, *, transfer=False):
     attempts = sum(r["attempts"] for r in responses.values())
     record = {
         "model": model,
-        "versions": {"code": versions()["code"], **inputs(transfer)},
+        "versions": {"code": versions()["code"], **inputs(transfer, risk)},
         "prefixes": len(responses),
         "attempts": attempts,
         "retries": attempts - len(responses),
@@ -125,7 +136,7 @@ def write_report(cases, gold, responses, model, *, transfer=False):
         "common_review": common_review(rows, gold),
         "results": rows,
     }
-    stem = "transfer" if transfer else "generalization"
+    stem = "risk" if risk else "transfer" if transfer else "generalization"
     markdown = render(record, stem)
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / f"{stem}.json").write_text(json.dumps(record, indent=2) + "\n", "utf8")
@@ -140,18 +151,20 @@ def main(argv=None):
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     for command in (collect, commands.add_parser("report")):
         command.add_argument("--model", default=MODEL)
-        command.add_argument("--transfer", action="store_true", help="Use the transfer set and qualification prompt")
+        dataset = command.add_mutually_exclusive_group()
+        dataset.add_argument("--risk", action="store_true", help="Compare AI-first against Phase 14")
+        dataset.add_argument("--transfer", action="store_true", help="Use the transfer set and qualification prompt")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"gemini-[0-9]+\.[0-9]+-flash-lite", args.model):
         raise SystemExit("Select a Gemini Flash Lite model.")
-    cases, gold = load(TRANSFER if args.transfer else DATA)
-    path = cache_path(args.model, transfer=args.transfer)
+    cases, gold = load(RISK if args.risk else TRANSFER if args.transfer else DATA)
+    path = cache_path(args.model, transfer=args.transfer, risk=args.risk)
     if args.command == "capture":
         if (os.getenv("MODEL_URL") != capture.ENDPOINT or os.getenv("MODEL_ID") != args.model
                 or not os.getenv("MODEL_API_KEY", "").strip()):
             raise SystemExit("Configure the Google endpoint, matching Gemini model and key.")
         try:
-            if args.transfer:
+            if args.transfer or args.risk:
                 capture.collect(cases, path, args.workers, legacy_stop=False, provider=extract._live)
             else:
                 capture.collect(cases, path, args.workers, legacy_stop=False)
@@ -166,7 +179,7 @@ def main(argv=None):
         "group" in r or r["error"] not in ERRORS for r in responses.values()
     ):
         raise SystemExit("Incomplete capture. Resume capture before reporting.")
-    write_report(cases, gold, responses, args.model, transfer=args.transfer)
+    write_report(cases, gold, responses, args.model, transfer=args.transfer, risk=args.risk)
 
 
 if __name__ == "__main__":

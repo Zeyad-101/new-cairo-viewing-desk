@@ -85,7 +85,7 @@ _STOP = re.compile(
 
 
 _CONTACT_STOP = re.compile(
-    r"(?:actually )?(?:(?:please|من فضلكم?|لو سمحت(?:وا)?|بعد اذنك(?:وا)?|يا ?ريت) )?"
+    r"(?:actually )?(?:(?:please|من فضلكم?|لو سمحت(?:وا)?|بعد اذنك(?:وا|م)?|يا ?ريت) )?"
     r"(?:(?:delete|remove|erase) my (?:phone )?number"
     r"|stop (?:all )?calls|stop (?:calling|texting|messaging) and (?:calling|texting|messaging) me"
     r"|stop sending (?:me )?(?:any |more )?offers(?: please)?$"

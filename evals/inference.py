@@ -16,7 +16,7 @@ _UNITS = Path(__file__).resolve().parents[1] / "data" / "units.json"
 
 def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
             previous_hybrid: bool = False, phase11: bool = False, phase12: bool = False,
-            phase13: bool = False) -> dict:
+            phase13: bool = False, ai_first: bool = False) -> dict:
     if mode not in {"baseline", "live", "hybrid"} or not turns:
         raise ValueError("Expected baseline, live or hybrid and at least one buyer turn")
     profile = {}
@@ -48,7 +48,11 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                         profile, _ = apply_reply(profile, text, reply)
                     else:
                         enhanced = not (phase11 or phase12)
-                        if enhanced:
+                        if ai_first:
+                            from desk.risk import propose
+
+                            facts, incomplete = propose(text, history, usage)
+                        elif enhanced:
                             facts, incomplete = qualify(text, history, usage, phase13=phase13)
                         else:
                             facts, incomplete = extract_partial(text, history, usage)
@@ -57,7 +61,7 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                                                    enhanced=enhanced, holds=tuple(holds), phase13=phase13,
                                                    model_led=enhanced and not phase13 and
                                                    usage.get("provider_requested", False),
-                                                   assessed=usage.get("assessed", False),
+                                                   assessed=usage.get("assessed", False), ai_first=ai_first,
                                                    clarified=question if retried else None)
                 else:
                     facts = (baseline(text) if mode == "baseline"

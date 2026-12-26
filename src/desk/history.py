@@ -30,7 +30,7 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
                   incomplete: bool, *, first: str | None = None,
                   clarified: str | None = None, enhanced: bool = False,
                   holds: tuple[str, ...] = (), model_led: bool = False, assessed: bool = False,
-                  phase13: bool = False) -> tuple[dict, list[Fact]]:
+                  phase13: bool = False, ai_first: bool = False) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
@@ -38,8 +38,12 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
         return profile, []
     from desk.qualification import covered, pending_issue, resolved
 
-    issue = pending_issue(text) if enhanced and incomplete else None
-    if issue and issue[2] == facts:
+    issue = pending_issue(text) if enhanced and incomplete and not ai_first else None
+    if ai_first:
+        from desk.risk import verify
+
+        candidates, rejected = verify(text, facts)
+    elif issue and issue[2] == facts:
         candidates, rejected = facts, True
     elif enhanced and facts and not incomplete and covered(text) == facts:
         candidates, rejected = facts, False
@@ -73,6 +77,14 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
     if clarified and clarified not in updates:
         review = True
     if profile.get("review"):
+        if ai_first:
+            # An unrelated restatement cannot withdraw a prior objection.
+            # Require one identifiable issue and a direct answer to it.
+            single = len(holds) == 1
+            answered = single and (pending_issue(holds[0]) and resolved(holds[0], profile, accepted)
+                                   or _clarifies_amount(first, updates))
+            if not answered:
+                review = True
         complete = updates.keys() >= set(FIELDS)
         if enhanced and complete:
             for held in holds:
@@ -124,7 +136,8 @@ def apply_turn(profile: dict, text: str, facts: list[Fact], *, hybrid: bool = Fa
 
 def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 hybrid: bool = False, incomplete: bool = False, reply: Reply | None = None,
-                clarified: str | None = None, model_led: bool = False, assessed: bool = False) -> dict:
+                clarified: str | None = None, model_led: bool = False, assessed: bool = False,
+                ai_first: bool = False) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -174,7 +187,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 ))
             profile, facts = merge_partial(profile, text, facts, incomplete, first=first,
                                            clarified=clarified, enhanced=True, holds=holds,
-                                           model_led=model_led, assessed=assessed)
+                                           model_led=model_led, assessed=assessed, ai_first=ai_first)
         else:
             profile = apply_turn(profile, text, facts)
             if profile["review"]:

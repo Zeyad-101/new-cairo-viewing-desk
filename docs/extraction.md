@@ -45,6 +45,23 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## AI-first qualification
+
+For a synthetic demo, set the following values in your private Compose `.env` alongside the configured model URL, model ID and key. Rebuild the API with `uv run --frozen python scripts/bootstrap.py`.
+
+```dotenv
+EXTRACT_MODE=hybrid
+HYBRID_POLICY=ai_first
+```
+
+This sends the current inquiry and earlier buyer messages to the configured provider. Requests can incur charges. Use synthetic messages only. Opt-outs are processed at intake. The conversation handler can answer greetings, interpret short replies to an outstanding question and request clarification locally.
+
+For other messages, Gemini proposes quoted facts first. Python checks [money and cadence](../src/desk/risk_money.py) separately from [housing, handover and visit intent](../src/desk/risk_home.py). It repeats the checks before writing evidence. An unknown amount, unverified constraint, conflicting claim, incomplete provider response or unsupported requirement can hold the conversation. A later restatement alone cannot release an unidentified dispute.
+
+Try sending “Two bedrooms in Fifth Settlement. Price cap 10.5m, 1m upfront. 290k quarterly. Keys by end of 2029. I want to visit.” In a new conversation, replace “290k quarterly” with “290k quarterly is too much”. The second buyer needs review. Live model output can vary. The model has no booking permissions.
+
+To return to the local-first hybrid, set `HYBRID_POLICY=local_first` and rebuild. To run without a provider, use `EXTRACT_MODE=replay`.
+
 ## Hybrid qualification
 
 Hybrid mode runs the same rules extractor used for the baseline. It checks whether the proposed fields cover the message, including financial amounts and viewing intent. A supported message such as `280k quarterly` can be processed locally. Certain risky inputs, including instructions to override the system, go straight to a consultant.

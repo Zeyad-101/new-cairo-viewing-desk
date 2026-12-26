@@ -7,6 +7,21 @@ from evals import capture
 from evals.capture import request
 
 
+def test_risk_comparison_has_independent_capture_and_previous_control(runner, monkeypatch):
+    cases, gold = runner.load(runner.DATA)
+    monkeypatch.setattr(runner, "RISK", runner.DATA)
+    path = runner.cache_path(runner.MODEL, risk=True)
+    assert path.parent.name == "risk"
+    replies = {("private buyer",): {"proposal": {"facts": [], "unresolved": True},
+                                    "tokens": 51, "attempts": 1, "error": None, "elapsed_ms": 1}}
+    runner.write_report(cases, gold, replies, runner.MODEL, risk=True)
+    record = json.loads((runner.REPORTS / "risk.json").read_text())
+    assert set(record["results"]) == {"phase14", "live", "baseline", "hybrid"}
+    assert record["metrics"]["hybrid"]["requests"] == 1
+    assert record["metrics"]["hybrid"]["opt_out_recall"] == [1, 1]
+    assert "private buyer" not in json.dumps(record)
+
+
 @pytest.fixture
 def runner(tmp_path, monkeypatch):
     from evals import generalization_run as run

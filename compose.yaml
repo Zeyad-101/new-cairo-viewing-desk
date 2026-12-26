@@ -28,6 +28,7 @@ services:
       INTAKE_WEBHOOK: http://n8n:5678/webhook/inquiry
       WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:?Run scripts/bootstrap.py}
       EXTRACT_MODE: ${EXTRACT_MODE:-replay}
+      HYBRID_POLICY: ${HYBRID_POLICY:-local_first}
       MODEL_URL: ${MODEL_URL:-}
       MODEL_ID: ${MODEL_ID:-}
       MODEL_API_KEY: ${MODEL_API_KEY:-}

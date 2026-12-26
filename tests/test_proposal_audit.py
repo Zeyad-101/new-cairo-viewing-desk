@@ -7,6 +7,17 @@ from scripts.proposal_audit import audit, render
 from evals.generalization_run import FIELDS, REPORTS, TRANSFER, capture, load
 
 
+def test_risk_audit_uses_the_same_denominator_for_all_validated_profiles():
+    from scripts.proposal_audit import changes
+
+    cases = [{"id": "b", "turns": ["two bedrooms", "two bedrooms, 8m total"]}]
+    gold = {"b": {"turns": [{"fields": {"bedrooms": 2}},
+                            {"fields": {"bedrooms": 2, "price_max": 8000000}}]}}
+    rows = {"hybrid": [{"id": "b", "turns": [{"fields": {"bedrooms": 2}},
+                                             {"fields": {"bedrooms": 2}}]}]}
+    assert changes(cases, gold, rows) == {"hybrid": [1, 2]}
+
+
 def test_reported_profile_matches_on_new_or_changed_values():
     cases, gold = load(TRANSFER)
     results = json.loads((REPORTS / "transfer.json").read_text("utf8"))["results"]

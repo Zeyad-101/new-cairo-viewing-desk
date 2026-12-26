@@ -68,6 +68,26 @@ flowchart LR
 
 ## Evaluation
 
+### What happens when Gemini reads the inquiry first?
+
+**Phase 15 correctly routed 44 of 60 fresh conversations.** Phase 14 got 27 right on the same buyer messages. The new hybrid identified 10 of 15 viewing-ready buyers and sent 25 conversations to a consultant. No buyer was incorrectly marked ready in this sample.
+
+| Fresh benchmark | Rules | Gemini with strict validation | Phase 14 hybrid | Phase 15 hybrid |
+|---|---:|---:|---:|---:|
+| Correct final decisions | 17/60 | 16/60 | 27/60 | **44/60** |
+| Ready buyers identified | 1/15 | 1/15 | 4/15 | **10/15** |
+| Correct financial fields | 38/256 | 11/256 | 177/256 | **210/256** |
+| Final reviews | 46 | 53 | 42 | **25** |
+| Turns sent to Gemini | 0 | 102 | 63 | 101 |
+
+Gemini proposes facts and quotes. Python checks each payment against its role, confirms the installment frequency and checks the buyer’s intent. A rejected deposit can leave a verified bedroom count available to the consultant. Midan still handles inventory, routing and bookings in code.
+
+All four pipelines missed one Arabic opt-out. After expanding the intake rule, Phase 15 reached 45/60 on a replay and caught all six opt-outs. On that replay, Gemini proposed 361 of 366 new or changed values correctly. Phase 15 retained 328 correctly, compared with 277 for Phase 14.
+
+The extra model calls helped prevent some reviews. Once a conversation entered review, none of the six eligible cases recovered automatically. Egyptian Arabic also trailed English on the fresh set (11/20 versus 16/20). The AI-first option remains experimental and the local demo still defaults to replay.
+
+[Fresh results](reports/risk-initial.md) · [Replay after fixes](reports/risk.md) · [Field audit](reports/risk-proposals.md) · [Try AI-first qualification](docs/extraction.md#ai-first-qualification)
+
 ### Does model-led extraction generalize?
 
 **Phase 14 tied Phase 13 on two fresh sets of 60 synthetic conversations.** Gemini selected buyer quotes and flagged requirements it could not represent. Python checked the amounts, payment frequency and intent against the original clauses. Each set included Egyptian Arabic, English and mixed-language messages.

@@ -18,6 +18,25 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 15 risk-based validation
+
+An independent author prepared 60 new synthetic scripts with 107 buyer turns using the schema and inventory. A second reviewer checked the labels and the inventory calculations before scoring. The scripts passed overlap checks against 660 earlier conversations. Each language group has 20 cases with the same action quotas as Phase 14. Only two cases contain explicit revisions. These fixed scripts measure the software on this sample and cannot predict sales conversion.
+
+The [fresh run](../reports/risk-initial.md) used 102 individually captured Gemini histories. Each model-backed pipeline received the same reply for a given history. Rules ran offline. Strict Gemini used the existing whole-message validator. Phase 14 used local extraction first. Phase 15 used the model first after intake and contextual replies, then validated the proposed fields separately. The shared review comparison counts correct final decisions on Phase 14’s initial reviews, including cases Phase 15 never held.
+
+One opt-out used the plural courtesy phrase “بعد إذنكم”. The [release replay](../reports/risk.md) applied the updated intake rule and additional safeguards for objections and third-party amounts. It reused 101 eligible replies without sending new requests. The opt-out accounts for the one extra correct decision in each pipeline. Both runs include all 60 cases. The [field audit](../reports/risk-proposals.md) compares proposals and profile updates on newly introduced or changed values. The main benchmark also scores retained values on subsequent turns.
+
+To repeat with your own private credentials, configure the Google endpoint and key in `.env.live`. Capture may incur charges. Repeating the command resumes a partial capture. New model responses can differ from the published run. Report and audit commands use private checkpoints and overwrite the local release reports.
+
+```powershell
+$env:MODEL_ID = "gemini-3.5-flash-lite"
+uv run --frozen --env-file .env.live python -m evals.generalization_run capture --risk --workers 3
+uv run --frozen python -m evals.generalization_run report --risk
+uv run --frozen python -m scripts.proposal_audit --risk
+```
+
+To verify the published routes and field totals offline, run `uv run --frozen pytest -q tests/test_generalization_report.py tests/test_proposal_audit.py`. The raw suggestion counts require the private responses.
+
 ## Phase 14 generalization and transfer
 
 Two independent authors each wrote 60 synthetic inquiries, 20 per language group. Each group contains five viewing-ready buyers, four who need a question, three nurture cases, three with no match, three requiring review and two opt-outs. The tests check overlap against earlier scripts, verify inventory decisions and recompute metrics from public predictions.

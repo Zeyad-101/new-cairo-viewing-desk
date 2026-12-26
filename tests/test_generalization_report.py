@@ -1,4 +1,4 @@
-"""Recompute both public benchmarks without private captures or provider access."""
+"""Recompute public benchmarks without private captures or provider access."""
 
 import json
 
@@ -10,7 +10,7 @@ from evals.capture import prefixes
 from evals.dataset import _CHECKS, _check_overlap, load
 from evals.dialogue_run import summarize
 from evals.generalization_run import (
-    DATA, ERRORS, MODEL, NAMES, REPORTS, TRANSFER, common_review, render,
+    DATA, ERRORS, MODEL, NAMES, REPORTS, RISK, RISK_NAMES, TRANSFER, common_review, render,
 )
 from evals.run import ACTIONS, ROOT, digest, versions
 
@@ -18,16 +18,18 @@ ORIGINAL_CODE = "4e3ca31e3bbaa52c485630fd378a2588776aefb5d6f48688f490c54d8359587
 TRANSFER_INITIAL_CODE = "7f70847a45fa6ff073892a2dc9e819a70c8b9ef3c3b5c3492887403421e6f7c9"
 
 
-@pytest.mark.parametrize("data", [DATA, TRANSFER], ids=["original", "transfer"])
+@pytest.mark.parametrize("data", [DATA, TRANSFER, RISK], ids=["original", "transfer", "risk"])
 def test_frozen_corpus(data):
     cases, gold = load(data)
     earlier = [ROOT / "evals" / name for name in ("", "challenge", "recovery", "dialogue", "qualification")]
-    if data == TRANSFER:
+    if data in (TRANSFER, RISK):
         earlier.append(DATA)
+    if data == RISK:
+        earlier.append(TRANSFER)
     combined = {case["id"]: case for folder in earlier for case in load(folder)[0]}
     combined.update({case["id"]: case for case in cases})
     assert len(cases) == 60
-    assert len(combined) == (660 if data == TRANSFER else 600)
+    assert len(combined) == {DATA: 600, TRANSFER: 660, RISK: 720}[data]
     _check_overlap(combined)
     units = list(load_units(ROOT / "data/units.json").values())
     for label in gold.values():
@@ -38,12 +40,16 @@ def test_frozen_corpus(data):
 @pytest.mark.parametrize("data,stem,frozen_code", [
     pytest.param(DATA, "generalization", ORIGINAL_CODE, id="original"),
     pytest.param(TRANSFER, "transfer-initial", TRANSFER_INITIAL_CODE, id="transfer-initial"),
-    pytest.param(TRANSFER, "transfer", None, id="transfer"),
+    pytest.param(TRANSFER, "transfer",
+                 "9c8d613cae23109c8ece54b0d601dc19fe035e9597deaf1de0bd86cc3f6dc59e", id="transfer"),
+    pytest.param(RISK, "risk-initial",
+                 "20ebfb774ae8f5e0bf755a6cc4597c80a913d9495ee33ef9c380698f2ae21233", id="risk-initial"),
+    pytest.param(RISK, "risk", None, id="risk"),
 ])
 def test_published_results(data, stem, frozen_code):
     cases, gold = load(data)
     record = json.loads((REPORTS / f"{stem}.json").read_text("utf8"))
-    prompt = "prompts/qualify.txt" if data == TRANSFER else "prompts/extract.txt"
+    prompt = "prompts/qualify.txt" if data in (TRANSFER, RISK) else "prompts/extract.txt"
     assert record["versions"] == {
         "code": frozen_code or versions()["code"],
         **json.loads((data / "hashes.json").read_text("utf8")),
@@ -54,7 +60,7 @@ def test_published_results(data, stem, frozen_code):
     assert record["attempts"] == record["prefixes"] + record["retries"]
     assert record["retries"] >= 0
     results = record["results"]
-    assert results.keys() == record["metrics"].keys() == NAMES.keys()
+    assert results.keys() == record["metrics"].keys() == (RISK_NAMES if data == RISK else NAMES).keys()
     assert record["common_review"] == common_review(results, gold)
 
     # Preserve the original opt-out decisions even when the current detector changes.
@@ -62,8 +68,10 @@ def test_published_results(data, stem, frozen_code):
                  for case, row in zip(cases, results["live"], strict=True)
                  for i, turn in enumerate(row["turns"], 1) if turn["provider_requested"]}
     assert len(requested) == record["prefixes"]
-    if stem == "transfer":
+    if stem in ("transfer", "risk"):
         assert requested == set(prefixes(cases, legacy_stop=False))
+    elif stem == "risk-initial":
+        assert record["prefixes"] == 102 and record["attempts"] == 118
     elif stem == "transfer-initial":
         assert record["prefixes"] == 105 and record["attempts"] == 133
     else:
@@ -95,8 +103,8 @@ def test_published_results(data, stem, frozen_code):
                     assert turn["tokens"] == reference["tokens"]
                     assert turn["provider_response"] == reference["provider_response"]
                 if turn["grounded"]:
-                    assert mode == "hybrid" and turn["provider_response"]
+                    assert mode in {"hybrid", "phase14"} and turn["provider_response"]
     markdown = render(record, data.name)
-    if stem == "transfer-initial":
-        markdown = markdown.replace("(transfer.json)", "(transfer-initial.json)")
+    if stem.endswith("-initial"):
+        markdown = markdown.replace(f"({data.name}.json)", f"({stem}.json)")
     assert (REPORTS / f"{stem}.md").read_text("utf8") == markdown

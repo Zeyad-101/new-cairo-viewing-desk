@@ -1,12 +1,14 @@
 """Measure model suggestions before the qualification checks, offline."""
 
+import argparse
+import json
 from collections import Counter
 
 from desk.fields import Fact
 from desk.route import FIELDS
 from evals.capture import checkpoints, prefixes
 from evals.dataset import load
-from evals.generalization_run import MODEL, REPORTS, TRANSFER, cache_path
+from evals.generalization_run import MODEL, REPORTS, RISK, RISK_NAMES, TRANSFER, cache_path
 from evals.run import ratio
 
 
@@ -51,11 +53,32 @@ def audit(cases, gold, replies):
     return scores
 
 
-def render(scores, histories):
+def changes(cases, gold, rows):
+    """Score a field once at introduction and once per actual change."""
+    counts = {mode: [0, 0] for mode in rows}
+    for index, case in enumerate(cases):
+        previous = {}
+        for i, _ in enumerate(prefixes([case], legacy_stop=False)):
+            current = gold[case["id"]]["turns"][i]["fields"]
+            for field in FIELDS:
+                if field not in current or previous.get(field) == current[field]:
+                    continue
+                for mode, predictions in rows.items():
+                    row = predictions[index]
+                    if row["id"] != case["id"]:
+                        raise ValueError("Misaligned predictions")
+                    counts[mode][0] += row["turns"][i]["fields"].get(field) == current[field]
+                    counts[mode][1] += 1
+            previous = current
+    return counts
+
+
+def render(scores, histories, profiles=None):
+    stem = "risk" if profiles else "transfer"
     lines = [
         "# Gemini suggestions before validation", "",
         f"This offline audit covers {histories} eligible buyer histories from the "
-        f"[transfer replay](transfer.md) using {MODEL}. Each field must appear once in the "
+        f"[{stem} replay]({stem}.md) using {MODEL}. Each field must appear once in the "
         "reply, pass the type check and quote an exact substring of the latest buyer message.", "",
         "| Field | Matched new or changed values | Proposals | Wrong value | Extra |",
         "|---|---:|---:|---:|---:|",
@@ -72,14 +95,29 @@ def render(scores, histories):
         "that field on that turn. A matching quote can still refer to another person or payment. "
         "These suggestions remain unverified and cannot authorize a viewing.", "",
     ])
+    if profiles:
+        lines.extend(["## Correct values in the profile on the same turns", "",
+                      "| Pipeline | Matched new or changed values |", "|---|---:|"])
+        for mode, name in RISK_NAMES.items():
+            lines.append(f"| {name} | {ratio(profiles[mode])} |")
+        lines.append("")
     return "\n".join(lines)
 
 
 def main():
-    cases, gold = load(TRANSFER)
-    _, replies = checkpoints(cases, cache_path(MODEL, transfer=True), legacy_stop=False)
-    report = render(audit(cases, gold, replies), len(replies))
-    (REPORTS / "proposal-audit.md").write_text(report, encoding="utf8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--risk", action="store_true")
+    risk = parser.parse_args().risk
+    cases, gold = load(RISK if risk else TRANSFER)
+    path = cache_path(MODEL, transfer=not risk, risk=risk)
+    _, replies = checkpoints(cases, path, legacy_stop=False)
+    profiles = None
+    if risk:
+        record = json.loads((REPORTS / "risk.json").read_text("utf8"))
+        profiles = changes(cases, gold, record["results"])
+    report = render(audit(cases, gold, replies), len(replies), profiles)
+    name = "risk-proposals.md" if risk else "proposal-audit.md"
+    (REPORTS / name).write_text(report, encoding="utf8")
 
 
 if __name__ == "__main__":
