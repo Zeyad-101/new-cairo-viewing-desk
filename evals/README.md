@@ -18,13 +18,34 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Semantic validation in Egyptian Arabic
+
+The [100 synthetic conversations](meaning/cases.jsonl) include 64 single messages, 34 two-turn exchanges and two three-turn exchanges. An independent author combined phrases and conversation layouts, checked the [labels](meaning/gold.jsonl) against inventory and screened for near duplicates across 1,386 earlier scripts. The sample deliberately includes 34 qualified buyers, 24 mandatory reviews, 20 no-match cases, ten missing details, six declined viewings and six opt-outs. Eleven mandatory reviews contain all eight profile fields. This tests whether a condition outside the profile can still block a viewing.
+
+The [paired decisions](../reports/meaning_actions.csv) align the rules (`baseline`), strictly validated Gemini (`live`), Phase 21, the archived field-level hybrid (`02b9610`) and the revised hybrid (`current`). The [full report](../reports/meaning.md) includes Phase 20 as a historical control. A false positive means a final ready decision on any of the 66 other inquiries. A buyer can add a condition after a previously valid request. For that reason the tests also compare every intermediate ready profile against the evidence available at that turn.
+
+All policies use the same opt-out filter. During dataset review the original intake missed “مش عايز أي رسائل تاني”. The corrected rule suppresses that message before qualification. The initial capture had already scheduled the synthetic history. The comparison excludes that reply and retains all 100 conversations. The archive check verifies the earlier Python package before applying the shared intake filter. The [payment replay](../reports/payment_meaning_replay.md) uses earlier messages that informed development.
+
+Run `uv run --frozen pytest tests/test_meaning_results.py tests/test_fieldwise_run.py` to verify the public results offline. To repeat the live comparison in a separate checkout, configure an ignored `.env.live` and use PowerShell. Only capture sends synthetic messages to Gemini and consumes quota. Fresh replies can change the scores.
+
+```powershell
+$env:MODEL_ID='gemini-3.1-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --meaning --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --meaning --model $env:MODEL_ID
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-02b9610.zip 02b9610 src/desk
+Expand-Archive dist/previous-02b9610.zip dist/previous-02b9610 -Force
+$env:PYTHONPATH="dist/previous-02b9610/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous --meaning
+```
+
 ## Payment limits in Egyptian Arabic
 
 The [60 new scripts](payment/cases.jsonl) include 20 viewing-ready buyers, 14 mandatory reviews, 12 inquiries without an affordable match, six missing details, four buyers who decline a visit and four opt-outs. These are deliberately selected test cases. The [labels](payment/gold.jsonl) include cumulative values and supporting quotes. A false positive means marking any of the other 40 buyers ready on the final turn.
 
 The [model comparison](../reports/payment.md) and [paired final actions](../reports/payment_actions.csv) use the same messages and inventory. The previous release comes from the archived Python package at `2d797b7`. The evaluator verifies its fingerprint before replaying the same Gemini replies. The [earlier 30 conversations](../reports/egyptian_payment_replay.md) are development data because two misses guided the change. Keep those results separate.
 
-Check the public reports offline with `uv run --frozen pytest tests/test_payment_results.py tests/test_fieldwise_run.py tests/test_payment_recovery.py`. To repeat capture in PowerShell, configure your own ignored `.env.live`. Only the capture step calls Gemini. This uses quota and can produce different replies. Run in a separate checkout to preserve the published reports.
+Check the public reports offline with `uv run --frozen pytest tests/test_payment_results.py tests/test_fieldwise_run.py tests/test_payment_recovery.py`. To repeat the original experiment in PowerShell, use a separate checkout at `02b9610` and configure your own ignored `.env.live`. The current `report --payment` writes a development replay.
 
 ```powershell
 $env:MODEL_ID='gemini-3.1-flash-lite'

@@ -14,7 +14,7 @@ I built Midan to help a New Cairo property consultant qualify buyers in Egyptian
 
 | Problem | Design | Evidence |
 | --- | --- | --- |
-| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/payment.md) |
+| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/meaning.md) |
 | A webhook can arrive twice or a worker can stop mid-task. | n8n retries with the same event ID. PostgreSQL tracks the work so a later worker can pick up an expired claim. | [Recovery workflow](workflows/drain.json) · [Restart tests](tests/test_flows.py) |
 | Two buyers can choose the same slot. | The consultant approves options. A database transaction decides which reservation succeeds. | [Booking code](src/desk/visits.py) · [Concurrency tests](tests/test_reservations.py) |
 
@@ -72,28 +72,27 @@ A buyer can say “10m. 1m down. Must include parking.” after a budget questio
 
 ## How well does it work?
 
-Midan caught **4 of 20 qualified buyers** in [60 fresh Egyptian Arabic conversations](evals/payment/cases.jsonl). It sent the other 16 to a consultant. None of the 40 other inquiries triggered a viewing offer. A ready decision lets the consultant offer a slot. The buyer still has to confirm.
+On [100 synthetic Egyptian Arabic conversations](evals/meaning/cases.jsonl), Midan found **5 of 34 qualified buyers** and incorrectly marked **0 of 66** other buyers ready. It sent the other 29 qualified buyers to a consultant. A ready decision lets a consultant offer a slot. The buyer still has to confirm.
 
 | Workflow | Ready buyers found | False ready | Correct final actions | Sent to review |
 | --- | ---: | ---: | ---: | ---: |
-| Rules | 0/20 | 0 | 19/60 | 51 |
-| Gemini with strict validation | 0/20 | 0 | 18/60 | 56 |
-| Selective clarification | 10/20 | 0 | 37/60 | 37 |
-| Conversation state tracking | 10/20 | 0 | 37/60 | 37 |
-| [Previous release](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/2d797b72228f1f6c470f0b7902f35718fb004e2d) | 4/20 | 0 | 27/60 | 47 |
-| Current field-level hybrid | 4/20 | 0 | 27/60 | 47 |
+| Rules | 0/34 | 0 | 29/100 | 69 |
+| Gemini with strict validation | 0/34 | 0 | 30/100 | 94 |
+| Phase 21 conversation state tracking | 5/34 | 1 | 42/100 | 80 |
+| [Previous field-level hybrid](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/02b961088b0842a855d71ec6c2bde493d24edac8) | 4/34 | 0 | 39/100 | 85 |
+| Revised hybrid | 5/34 | 0 | 42/100 | 82 |
 
-The current validator kept all 14 required reviews and honored all four opt-outs. It also sent too many buyers to review. Two earlier experiments identified six more qualified buyers each on the same messages. [What went wrong?](docs/evaluation-history.md#where-did-the-payment-fix-help)
+### When does a viewing request count?
 
-### What changed for the two missed buyers?
+> عايز زيارة افتراضية على زوم بس.
 
-> ٢٩٠ ألف كل تلات شهور أقدر عليهم.
+The buyer asked for a virtual visit only. Phase 21 treated that as permission to offer an in-person viewing. The revised hybrid kept the inquiry with a consultant. It retained all 24 mandatory reviews and honored all six opt-outs.
 
-One buyer could pay EGP 290,000 every three months. Another capped the total price at EGP 9.8 million. Gemini had both figures right. Python rejected the wording around them. The [validator](src/desk/egyptian.py) now accepts both expressions when the quoted amount, payment role and schedule agree.
+In another conversation, “أقدر أجي أتفرج على الشقة؟” was a direct request to see the apartment. The revised hybrid accepted it after checking the price, deposit, installment schedule and handover deadline. That was the [one extra qualified buyer](reports/meaning_actions.csv) found over the previous release.
 
-On the [original 30 conversations](reports/egyptian_payment_replay.md), the fix raised recall from 8/10 to 10/10 without a false positive. Those examples guided development. On the fresh set, [every final decision matched the previous release](reports/payment_actions.csv).
+The main weakness is excessive review. All 23 non-opt-out conversations already in review before their final message stayed there. On the [earlier development set](reports/payment_meaning_replay.md), the changes raised recall from 4/20 to 16/20. The smaller gain on new wording is a better indication of how difficult generalization remains.
 
-The model-backed workflows shared Gemini 3.1 Flash-Lite responses. The strict validator rejected 85 of 88 replies, so the Gemini row measures the model and validator together. [Full comparison](reports/payment.md) · [Predictions](reports/payment.json) · [Reproduction steps](evals/README.md#payment-limits-in-egyptian-arabic)
+The model-backed workflows shared Gemini 3.1 Flash-Lite replies. The strict validator rejected 128 of 132 responses, so the Gemini row measures the model and validator together. The [evaluation notes](docs/evaluation-history.md) explain the shared opt-out correction and a post-test fix for disputed amounts. [Full report](reports/meaning.md) · [Paired decisions](reports/meaning_actions.csv) · [Reproduction steps](evals/README.md#semantic-validation-in-egyptian-arabic)
 
 All buyers, listings and appointments are synthetic. The [market notes](docs/research/new-cairo.md) explain the pricing assumptions. The calendar and messaging are local simulations. Keep the demo on localhost because anyone with access can assume either role.
 

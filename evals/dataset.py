@@ -134,6 +134,9 @@ def load(root: Path = _ROOT, *, verify: bool = True) -> tuple[list[dict], dict[s
         if root.name == "payment":
             expected = ({"ready": 20, "review": 14, "no_match": 12, "ask": 6, "nurture": 4, "stopped": 4}
                         if language == "ar" else {})
+        if root.name == "meaning":
+            expected = ({"ready": 34, "review": 24, "no_match": 20, "ask": 10, "nurture": 6, "stopped": 6}
+                        if language == "ar" else {})
         if observed != expected:
             raise ValueError(f"Wrong action counts for {language}: {observed}")
     _check_overlap(cases)

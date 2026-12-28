@@ -8,11 +8,12 @@ from evals import fieldwise_run as runner
 
 
 @pytest.mark.parametrize("flag,dataset,stem", [
-    ("--readiness", "readiness", "readiness_payment_replay"),
-    ("--confirmation", "confirmation", "confirmation_payment_replay"),
-    ("--transfer-check", "transfer_check", "transfer_check_payment_replay"),
-    ("--egyptian", "egyptian", "egyptian_payment_replay"),
-    ("--payment", "payment", "payment"),
+    ("--readiness", "readiness", "readiness_meaning_replay"),
+    ("--confirmation", "confirmation", "confirmation_meaning_replay"),
+    ("--transfer-check", "transfer_check", "transfer_check_meaning_replay"),
+    ("--egyptian", "egyptian", "egyptian_meaning_replay"),
+    ("--payment", "payment", "payment_meaning_replay"),
+    ("--meaning", "meaning", "meaning"),
 ])
 def test_readiness_keeps_capture_and_report_separate(tmp_path, monkeypatch, flag, dataset, stem):
     cases = [{"id": "example", "language": "ar", "turns": ["أهلا"]}]
@@ -39,7 +40,7 @@ def test_readiness_keeps_capture_and_report_separate(tmp_path, monkeypatch, flag
     assert "Revised fieldwise hybrid" in report and "Phase 22 hybrid" not in report
     assert stem + ".json" in report
     assert ("development replay" in report) == (stem != dataset)
-    if dataset in {"egyptian", "payment"}:
+    if dataset in {"egyptian", "payment", "meaning"}:
         assert "Egyptian Arabic" in report.splitlines()[0]
         assert "Correct action in Egyptian Arabic" in report
         assert "Correct action in English" not in report
@@ -52,22 +53,26 @@ def test_readiness_keeps_capture_and_report_separate(tmp_path, monkeypatch, flag
     assert error.value.code == 2
 
 
-def test_payment_baseline_rejects_an_unverified_package(monkeypatch, tmp_path):
+@pytest.mark.parametrize("dataset,revision", [("payment", "2d797b7"), ("meaning", "02b9610")])
+def test_baseline_rejects_an_unverified_package(monkeypatch, tmp_path, dataset, revision):
     import desk
     from scripts.compare_previous import compare
 
     monkeypatch.setattr(desk, "__file__", str(tmp_path / "__init__.py"))
-    with pytest.raises(SystemExit, match="2d797b7"):
-        compare(payment=True)
+    with pytest.raises(SystemExit, match=revision):
+        compare(**{dataset: True})
 
 
-def test_payment_quotas_are_arabic_only(tmp_path):
+@pytest.mark.parametrize("dataset,quotas", [
+    ("payment", {"ready": 20, "review": 14, "no_match": 12, "ask": 6, "nurture": 4, "stopped": 4}),
+    ("meaning", {"ready": 34, "review": 24, "no_match": 20, "ask": 10, "nurture": 6, "stopped": 6}),
+])
+def test_quotas_are_arabic_only(tmp_path, dataset, quotas):
     from desk.route import FIELDS
     from evals.dataset import load
 
-    root = tmp_path / "payment"
+    root = tmp_path / dataset
     root.mkdir()
-    quotas = {"ready": 20, "review": 14, "no_match": 12, "ask": 6, "nurture": 4, "stopped": 4}
     cases, gold = [], []
     for action, count in quotas.items():
         for index in range(count):
@@ -77,7 +82,7 @@ def test_payment_quotas_are_arabic_only(tmp_path):
                          "turns": [{"fields": dict.fromkeys(FIELDS), "evidence": {}}]})
     (root / "gold.jsonl").write_text("\n".join(map(json.dumps, gold)), "utf8")
     (root / "cases.jsonl").write_text("\n".join(map(json.dumps, cases)), "utf8")
-    assert len(load(root, verify=False)[0]) == 60
+    assert len(load(root, verify=False)[0]) == sum(quotas.values())
     cases[0]["language"] = "mixed"
     (root / "cases.jsonl").write_text("\n".join(map(json.dumps, cases)), "utf8")
     with pytest.raises(ValueError, match="Wrong action counts"):

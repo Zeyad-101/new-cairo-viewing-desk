@@ -2,7 +2,19 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest holdout](../reports/payment.md)
+[Back to Midan](../README.md) · [Latest holdout](../reports/meaning.md)
+
+## Can the validator recognize the same request in different words?
+
+The [development replay](../reports/payment_meaning_replay.md) improved from 4/20 to 16/20 qualified buyers. The validator checks a proposed fact against its role in the surrounding clause. It can recognize a viewing request with a companion, check a location and bedroom count in either order, and accept a later installment answer when that was the only open question.
+
+The [fresh test](../reports/meaning.md) contained 100 independently authored synthetic conversations. The [paired decisions](../reports/meaning_actions.csv) show three changes from the previous release. The revised hybrid ruled out a listing in `meaning-025`, asked for more information in `meaning-057` and recognized a qualified buyer in `meaning-092`. Those three cases avoided unnecessary review. No conversation already held for review returned to automated qualification in this sample. All 23 non-opt-out cases that entered review before the final message remained there.
+
+Phase 21 and the revised hybrid each identified five of the 34 qualified buyers. They agreed on three of those five. Phase 21 also marked a Zoom-only request ready for an in-person viewing in `meaning-098`. The revised hybrid kept all 24 mandatory reviews, with no false approvals among the 66 other buyers. The small number of approvals limits what this says about future error rates.
+
+Two corrections affected evaluation. During label review, the intake filter missed “مش عايز أي رسائل تاني”. The first capture included 133 synthetic histories. All policies used the same corrected intake, which excluded that one response and left 132 eligible histories. All six opt-outs count in the final results.
+
+After the first scoring pass, a field audit found that the validator had stored EGP 320,000 quarterly for `meaning-030`. The buyer was still deciding between two amounts. Keeping the range together removed both unsupported fields. The conversation stayed in review, all 100 final decisions remained identical and the count of correct field observations stayed at 682/927. The published report uses the corrected replay. These examples are now development data.
 
 ## Where did the payment fix help?
 

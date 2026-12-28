@@ -25,6 +25,8 @@ CONFIRMATION = ROOT / "evals/confirmation"
 TRANSFER_CHECK = ROOT / "evals/transfer_check"
 EGYPTIAN = ROOT / "evals/egyptian"
 PAYMENT = ROOT / "evals/payment"
+MEANING = ROOT / "evals/meaning"
+ARABIC_ONLY = {EGYPTIAN.name, PAYMENT.name, MEANING.name}
 MODELS = (MODEL, "gemini-3.1-flash-lite")
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase20": "Phase 20 hybrid",
          "phase21": "Phase 21 hybrid", "hybrid": "Phase 22 hybrid"}
@@ -72,6 +74,7 @@ def report_stem(record):
         3: (TRANSFER_CHECK, "_development"),
         4: (EGYPTIAN, "_arabic_replay"),
         5: (PAYMENT, "_payment_replay"),
+        6: (MEANING, "_meaning_replay"),
     }[iteration]
     return dataset if dataset == held_out.name else dataset + suffix
 
@@ -85,7 +88,7 @@ def render(record):
     names = NAMES
     if record.get("revised"):
         title = "Recognizing buyers who qualify for a viewing"
-        if record["dataset"] in {EGYPTIAN.name, PAYMENT.name}:
+        if record["dataset"] in ARABIC_ONLY:
             title += " in Egyptian Arabic"
         if stem != record["dataset"]:
             title += " (development replay)"
@@ -124,7 +127,7 @@ def render(record):
     lines += ["", "## Decisions, safety and usage", "",
               "Avoided and new review counts use Phase 21 as the reference.", ""]
     table = comparison_table(record, names, "Phase 21", "selective")
-    if record.get("dataset") in {EGYPTIAN.name, PAYMENT.name}:
+    if record.get("dataset") in ARABIC_ONLY:
         # Keep the archived multilingual comparison format intact.
         table = [line for line in table if not line.startswith(
             ("| Correct action in English |", "| Correct action in Mixed |"))]
@@ -165,7 +168,7 @@ def write_report(cases, gold, responses, *, population, model, data=DATA):
                             if r["id"] in initial), len(initial)]
     metrics["baseline"]["tokens"] = 0
     record = {
-        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 5,
+        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 6,
         "versions": {"code": versions()["code"], "prompts/qualify.txt": digest(PROMPTS["standard"]),
                      **{key: digest(data / key) for key in ("cases.jsonl", "gold.jsonl")}},
         "prefixes": len(responses), "attempts": sum(r["attempts"] for r in responses.values()),
@@ -197,7 +200,9 @@ def main(argv=None):
         dataset.add_argument("--egyptian", dest="data", action="store_const", const=EGYPTIAN,
                              help="Replay the earlier Egyptian Arabic benchmark")
         dataset.add_argument("--payment", dest="data", action="store_const", const=PAYMENT,
-                             help="Use the fresh Egyptian Arabic payment benchmark")
+                             help="Replay the earlier Egyptian Arabic payment benchmark")
+        dataset.add_argument("--meaning", dest="data", action="store_const", const=MEANING,
+                             help="Use the fresh Egyptian Arabic semantic validation benchmark")
         command.set_defaults(data=DATA)
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     report.add_argument("--complete-only", action="store_true",

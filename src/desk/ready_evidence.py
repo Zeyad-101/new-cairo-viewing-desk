@@ -4,7 +4,7 @@ import re
 
 from desk.answers import _bedrooms
 from desk.clarification import Issue, _parts
-from desk.egyptian import confirms_arabic
+from desk.egyptian import confirms_arabic, joined_phrase
 from desk.explicit import _BED, _DISTRICT
 from desk.fields import Fact, _DIGITS
 from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _evidence, _value
@@ -15,11 +15,20 @@ _DEFERRED = {
     "installment_max": r"(?:the )?(?:instal{1,2}ments?|payment plan)|لسه مش عارف[ةه]? هقدر [أا]قسط كام",
     "wants_visit": r"(?:the )?(?:viewing|visit)|لسه بشوف (?:موضوع )?المعاينة",
 }
+_UNDECIDED = {
+    "السعر": "price_max", "الميزانية": "price_max", "المقدم": "down_max",
+    "القسط": "installment_max", "الأقساط": "installment_max", "الاقساط": "installment_max",
+    "الاستلام": "handover_by", "التسليم": "handover_by", "عدد الغرف": "bedrooms",
+    "المنطقة": "district", "المعاينة": "wants_visit",
+}
 
 
 def deferred(part: str) -> Issue | None:
     """Only explicit open topics can be answered by a later verified fact."""
     text = part.casefold().replace("’", "'").removesuffix(" yet")
+    if pending := re.fullmatch(r"لسه (?:ما?حددتش|ما?حددناش|ما?قررتش|ما?قررناش) (.+)", text):
+        if field := _UNDECIDED.get(pending[1]):
+            return Issue(field, (), [], part)
     for field, pattern in _DEFERRED.items():
         if field != "district" and text.isascii():
             pattern = rf"(?:(?:i'm |we're )?still (?:checking|figuring out|deciding on)) (?:{pattern})"
@@ -144,7 +153,8 @@ def _payment_clauses(text: str):
         for match in re.finditer(r"\s+(?:و|then\s+)", normalized):
             tail = normalized[match.end():]
             amount = _AMOUNT.match(tail)
-            if amount and any(p.match(tail[amount.end():].lstrip()) for p in _CADENCE.values()):
+            if (amount and any(p.match(tail[amount.end():].lstrip()) for p in _CADENCE.values())
+                    and _value(amount[0]) is not None):
                 yield text[start:match.start()]
                 start = match.end()
     yield text[start:]
@@ -152,17 +162,32 @@ def _payment_clauses(text: str):
 
 def clauses(text: str):
     """Keep visit idioms intact and separate the balance from the deposit."""
-    for sentence in re.split(r"[؛;!\n]|(?<=[?؟])|\.(?!\d)", text):
-        for part in re.split(
-            r"\s+والباقي\s+|\s+و(?=(?:نقدر ندفع|[أا]قدر أدفع|المتاح|معانا|مقدمي|مقدمنا|"
-            r"هنحط|هندفع|هدفع|حدي|سقفي|آخرنا|نستلم|نسكن|ينفع|احجزلي) )", sentence
-        ):
-            normalized = part.strip().translate(_DIGITS).casefold()
-            if _HOME.fullmatch(normalized) or _JOINT.fullmatch(normalized):
-                yield part.strip()
-            else:
-                for payment in _payment_clauses(part):
-                    yield from _parts(payment)
+    # Keep an affirmation attached to the visit it confirms, just as we
+    # keep a correction marker attached to the replacement value.
+    boundary = r"[؛;!\n]|(?<=[?؟])|\.(?!\d)|(?<!تصحيح)(?<!تعديل)(?<!أيوه)(?<!تمام)،"
+    start = 0
+    for match in re.finditer(boundary, text):
+        # A comma can precede the second endpoint of an undecided range.
+        if (match[0] == "،" and re.search(r"\bو?بين\b", text[start:match.start()])
+                and re.match(r"\s*و\s*\d", text[match.end():])):
+            continue
+        yield from _sentence_clauses(text[start:match.start()])
+        start = match.end()
+    yield from _sentence_clauses(text[start:])
+
+
+def _sentence_clauses(sentence: str):
+    for part in re.split(
+        r"\s+والباقي\s+|\s+و(?=(?:نقدر ندفع|[أا]قدر أدفع|المتاح|معانا|مقدمي|مقدمنا|"
+        r"هنحط|هندفع|هدفع|حدي|سقفي|آخرنا|نستلم|نسكن|ينفع|احجزلي|عاوز[ةه]?|"
+        r"لازم [أا]ستلم|الحد|[أا]قص[ىي] قسط|مرتاح[ةه]? مع) )", sentence
+    ):
+        normalized = part.strip().translate(_DIGITS).casefold()
+        if _HOME.fullmatch(normalized) or _JOINT.fullmatch(normalized) or joined_phrase(part):
+            yield part.strip()
+        else:
+            for payment in _payment_clauses(part):
+                yield from _parts(payment)
 
 
 def confirms(part: str, facts: list[Fact]) -> bool:

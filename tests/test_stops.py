@@ -8,6 +8,19 @@ def test_short_contact_commands(text):
     assert store.is_stop_request(text)
 
 
+@pytest.mark.parametrize("text", [
+    "مش عايز أي رسائل تاني", "مش عايزة اي رسايل", "لو سمحت مش عايزه أى رسائل تاني",
+])
+def test_any_messages_is_an_opt_out(text):
+    assert store.is_stop_request(text)
+    assert not store.is_stop_request(f"هو قال «{text}»")
+    assert not store.is_stop_request(text, legacy=True)
+
+
+def test_message_preference_is_not_a_blanket_stop():
+    assert not store.is_stop_request("مش عايز أي رسائل صوتية، اكتب لي هنا")
+
+
 def send(event_id, text, cid="c1"):
     return store.accept(store.Event(event_id=event_id, conversation_id=cid, text=text))
 
@@ -20,7 +33,7 @@ def send(event_id, text, cid="c1"):
     "Please stop contacting me about apartments",
     "Stop sending messages", "Please stop all messages",
     "I want to unsubscribe", "No thanks please stop contacting me",
-    "لو سمحت وقف الرسايل", "من فضلك ما تبعتليش رسائل تاني",
+    "لو سمحت وقف الرسايل", "من فضلك ما تبعتليش رسائل تاني", "مش عايز أي رسائل تاني",
 ])
 def test_stop_is_immediate_and_sticky(db, text):
     receipt = send("s", text)

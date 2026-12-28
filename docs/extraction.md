@@ -72,6 +72,10 @@ In “1.2m deposit و٢٩٥ ألف every three months”, the second amount has 
 
 ### Egyptian Arabic
 
+The field-level policy checks the meaning of each proposed value in its surrounding clause. It can bind a location and bedroom count in either order, keep a companion attached to a viewing request and distinguish a payment frequency from the amount. It checks compound numbers against the original quote before normalizing the surrounding words. A question about a price cannot supply a budget.
+
+For example, “لسه محددتش القسط” leaves the installment open. “كل ٣ شهور أقدر أسدد ٣٢٠ ألف” supplies both the amount and frequency. The worker can now close that review if the remaining evidence agrees. If the earlier message also required a garage, a consultant still has to check that condition. The [worker tests](../tests/test_semantic_recovery.py) exercise both paths and check the saved quotes in PostgreSQL.
+
 “الحد ٩ مليون و٨٠٠ ألف للشقة كلها” sets a total ceiling of EGP 9.8 million. Quoting just “٩ مليون” loses part of that amount. “٢٩٠ ألف كل تلات شهور أقدر عليهم” confirms EGP 290,000 per quarter. The validator checks the complete clause against the proposed amount and frequency together. A conditional promise, a question or a schedule with a missing frequency still needs clarification or review. The [payment tests](../tests/test_payment_recovery.py) also check the case where the buyer falls one pound short.
 
 The [Arabic validator](../src/desk/egyptian.py) compares normalized spelling and digits while retaining the original buyer quote. A deposit and budget may share one sentence. The validator can split “ميزانيتي ١٠ مليون والمتاح مقدم مليون وربع” into a total ceiling of EGP 10 million and a deposit of EGP 1.25 million.

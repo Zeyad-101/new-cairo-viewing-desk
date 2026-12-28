@@ -5,7 +5,7 @@ import re
 from desk.answers import _bedrooms
 from desk.explicit import _BED
 from desk.fields import Fact, _DIGITS
-from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _value
+from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _evidence
 
 
 def _plain(text: str) -> str:
@@ -35,15 +35,20 @@ _DEADLINE = re.compile(
     r"(?: يكون)? (?P<when>قبل|لحد|بحد اقصي|اخر|نهايه|بنهايه|في موعد اقصاه)"
     r" (?:سنه )?(?P<year>20\d\d)(?: بالكتير| لو سمحت)?"
 )
+_FAMILY = r"(?:اهلي|اخويا|اختي|جوزي|مراتي|والدي|والدتي|ابويا|امي)"
 _REQUEST = re.compile(
     r"(?:(?:لو سمحت|من فضلك|تمام) )?"
     r"(?:(?:احجز|احجزو|رتب|رتبو|حدد|حددو)لي (?:ميعاد )?(?:لل)?(?:معاينه|زياره)|"
-    r"(?:ممكن|ينفع|عايز(?:ه|ين)?|عاوز(?:ه|ين)?|حاب(?:ه|ب|ين)?|محتاج(?:ه|ين)?|نفسي)"
+    r"(?:ممكن|ينفع|اقدر|نقدر|عايز(?:ه|ين)?|عاوز(?:ه|ين)?|حاب(?:ه|ب|ين)?|محتاج(?:ه|ين)?|نفسي)"
     r" (?:(?:اجي|نيجي|اعدي|نعدي) )?"
     r"(?:[ان]عاين(?:ها| الشقه| الوحده)?|[ان]زور (?:الشقه|الوحده|النموذج)|"
     r"[ان]شوف(?:ها| الشقه| الوحده| النموذج)|[ان]تفرج علي (?:الشقه|الوحده)|"
     r"(?:(?:تيجوا )?(?:ترتبولي|تحجزولي|[ان]حجز|[ان]حدد) )?(?:ميعاد )?(?:لل)?معاينه))"
-    r"(?: علي الطبيعه| بنفسي| بنفسنا| (?:مع |انا و)(?:اهلي|اخويا|اختي|جوزي|مراتي))?[؟?]?"
+    rf"(?: علي الطبيعه| بنفسي| بنفسنا| (?:مع |انا و){_FAMILY})?"
+)
+_WHEN = re.compile(
+    r" (?:بكره|بكرا|النهارده|بعد الشغل|بعد اذنك|لو سمحت|"
+    r"(?:يوم )?(?:السبت|الاحد|الحد|الاتنين|الثلاثاء|التلات|الاربعاء|الخميس|الجمعه))$"
 )
 _DECLINE = re.compile(
     r"(?:مش (?:مهتم(?:ه|ين)? بالمعاينه|(?:عايز|عاوز)(?:ه|ين)? (?:معاينه|[ان]عاين))|"
@@ -51,12 +56,16 @@ _DECLINE = re.compile(
 )
 _VISIT = re.compile(r"\b(?:[ان]عاين(?:ها)?|[ان]شوف(?:ها)?|[ان]تفرج|[ان]زور|(?:بال|لل)?(?:معاينه|زياره))\b")
 _SEARCH = re.compile(
-    r"(?:(?:انا|احنا) )?(?:(?:عايز|عاوز|محتاج)(?:ه|ين)?|بن?دور(?: علي)?) "
-    rf"(?:شقه )?(?P<rooms>{_BED}) (?:في|ف) (?P<area>التجمع(?: الخامس)?)"
+    r"(?:(?:انا|احنا) )?(?:(?:عايز|عاوز|محتاج)(?:ه|ين)?|بن?دور(?: علي)?|"
+    r"(?:كنت )?بسال (?:علي|عن)|هشتري|هختار|(?:لو سمحت )?(?:في حاجه|موجود))"
 )
+_AREA = re.compile(r"\bالتجمع(?: الخامس)?\b")
+_ROOMS = re.compile(rf"\b{_BED}\b")
+_HOME = re.compile(r"(?:^| )(?:(?:شقه|وحده) )?(?:#(?: (?:في |ف )?@)?|(?:في |ف )?@(?: (?:شقه )?#)?)$")
 _PRICE = re.compile(
-    r"(?:(?:ميزانيتي|ميزانيتنا|سقفي|حدي|الحد|اخري|اخرنا)"
-    r"(?: لحد| في السعر)? #(?: (?:للشقه|للوحده)(?: كلها)?)?|"
+    r"(?:(?:ميزانيتي|ميزانيتنا|الميزانيه|سقفي|حدي|الحد(?: الاقصي)?|اخري|اخرنا)"
+    r"(?: لحد| في السعر| في الشقه)? #(?: (?:للشقه|للوحده)(?: كلها)?)?|"
+    r"(?:اجمالي )?(?:تمن|ثمن) الشقه # بالكتير|لحد # اجمالي|"
     r"(?:اجمالي السعر|السعر)(?: لحد| في السعر)? #|"
     r"# (?:للشقه|اجمالي|ميزانيتي|للوحده))(?: بالكتير| بس| حد اقصي)?"
 )
@@ -64,52 +73,93 @@ _DEPOSIT = re.compile(
     r"(?:(?:معايا|معانا|متاح|المتاح|هحط|هنحط|هدفع|هندفع) )?"
     r"(?:(?:المقدم|مقدمي|مقدمنا|للمقدم|مقدم|دفعه اولي) #|# (?:للمقدم|مقدم|دفعه اولي))(?: بس| بالكتير)?"
 )
-_PAY = r"(?:(?:اقدر|هقدر|هنقدر|نقدر) (?:ادفع|اقسط|ندفع|نقسط)|هدفع|هندفع|هقسط|هنقسط)"
+_PAY = r"(?:(?:اقدر|هقدر|هنقدر|نقدر) (?:ادفع|اقسط|اسدد|ندفع|نقسط|نسدد)|هدفع|هندفع|هقسط|هنقسط)"
 _SCHEDULE = re.compile(
-    rf"(?:(?:القسط|قسطي|القسط بتاعي|اخري في القسط|{_PAY}) )?"
-    rf"(?:# @|@ (?:{_PAY} )?#)(?: بالكتير| بس| مناسب| تمام| (?:ا|ه|هن|ن)قدر عليهم)?"
+    r"(?:(?:بالنسبه للاقساط|بالنسبه للقسط|مرتاح مع|مرتاحه مع) )?"
+    rf"(?:(?:القسط|قسط|اقصي قسط|قسطي|القسط بتاعي|اخري في القسط|{_PAY}) )?"
+    rf"(?:# @|@ (?:{_PAY} )?#)(?: بالكتير| بس| مناسب| تمام| ماشي|"
+    r" (?:ا|ه|هن|ن)قدر عليهم| ده اخر قسط (?:ا|ن)قدر عليه)?"
 )
 
 
-def _money(text, values, quotes):
+def joined_phrase(part: str) -> bool:
+    """Keep companions, affordability statements and alternative amounts intact."""
+    text = _WHEN.sub("", _plain(part).rstrip("?؟"))
+    return bool(re.search(rf" مع {_FAMILY}$|^مرتاحه? مع |\bو?بين\b.+[ ،,]و", text))
+
+
+def _money(part, values, facts):
+    # Keep the spelling of compound amounts such as مليون ومية ألف until
+    # after the amount and cadence have been checked against their quotes.
+    text = part.translate(_DIGITS)
     amount = _AMOUNT.search(text)
-    if not amount or _YEAR.fullmatch(amount[0]):
+    if not amount or _YEAR.fullmatch(amount[0]) or part.endswith(("?", "؟")):
         return False
     form = text[:amount.start()] + "#" + text[amount.end():]
+    frequencies = [values["cadence"]] if "cadence" in values else []
+    if not all(_evidence(f, part, amount[0], frequencies) for f in facts):
+        return False
+    form = re.sub(r"^(?:بص |بصي )?(?:انا |احنا )?", "", _plain(form))
+    form = re.sub(r"# جنيه\b", "#", form)
     for role, pattern in (("price_max", _PRICE), ("down_max", _DEPOSIT)):
         if values.keys() == {role}:
-            return bool(pattern.fullmatch(form) and amount[0] in quotes[role]
-                        and _value(amount[0]) == values[role])
+            return bool(pattern.fullmatch(form))
     if values.keys() != {"installment_max", "cadence"}:
         return False
     frequency = _CADENCE[values["cadence"]].search(form)
-    if not frequency or frequency[0] not in quotes["cadence"]:
+    if not frequency:
         return False
     form = form[:frequency.start()] + "@" + form[frequency.end():]
-    return bool(_SCHEDULE.fullmatch(form) and amount[0] in quotes["installment_max"]
-                and _value(amount[0]) == values["installment_max"])
+    return bool(_SCHEDULE.fullmatch(form))
+
+
+def _home(text, values, quotes):
+    """Bind each housing marker to its own evidence before checking intent."""
+    text = text.rstrip("?؟")
+    if values.get("wants_visit") is True:
+        text = _WHEN.sub("", text)
+    expected = {}
+    if area := _AREA.search(text):
+        if area[0] not in quotes.get("district", ""):
+            return False
+        expected["district"] = "fifth_settlement"
+        text = _AREA.sub("@", text, count=1)
+    if rooms := _ROOMS.search(text):
+        count = rooms[0].removesuffix(" نوم")
+        if count not in quotes.get("bedrooms", ""):
+            return False
+        expected["bedrooms"] = _bedrooms(count)
+        text = _ROOMS.sub("#", text, count=1)
+    if expected:
+        # The location and room count may occur in either order.
+        home = _HOME.search(text)
+        if not home:
+            return False
+        text = text[:home.start()].strip()
+        if values.get("wants_visit") is True:
+            text = text.removesuffix(" حاجه")
+    if values.get("wants_visit") is True:
+        return bool((expected | {"wants_visit": True}) == values and _REQUEST.fullmatch(text)
+                    and _VISIT.search(quotes["wants_visit"]))
+    return bool(expected and values == expected and (not text or _SEARCH.fullmatch(text)))
 
 
 def confirms_arabic(part: str, facts: list[Fact]) -> bool:
     """The caller checks uniqueness and verbatim evidence before normalization."""
-    if not re.search("[ء-ي]", part):
+    if not re.search("[ء-ي]", part) or "#" in part or "@" in part:
         return False
     text = _plain(part)
     values = {f.field: f.value for f in facts}
     quotes = {f.field: _plain(f.quote) for f in facts}
-    if match := _SEARCH.fullmatch(text):
-        rooms = match["rooms"].removesuffix(" نوم")
-        return (values == {"district": "fifth_settlement", "bedrooms": _bedrooms(rooms)}
-                and rooms in quotes["bedrooms"] and match["area"] in quotes["district"])
     if values.keys() & {"price_max", "down_max", "installment_max"}:
-        return _money(text, values, quotes)
+        return _money(part, values, facts)
+    if values.keys() & {"district", "bedrooms"} or values.get("wants_visit") is True:
+        return _home(text, values, quotes)
     if len(facts) != 1:
         return False
     fact = facts[0]
     quote = quotes[fact.field]
     if fact.field == "wants_visit" and _VISIT.search(quote):
-        if fact.value:
-            return bool(_REQUEST.fullmatch(text))
         return bool(_DECLINE.fullmatch(text) and re.match(r"(?:مش|بلاش)\b", quote))
     if fact.field == "handover_by" and (match := _DEADLINE.fullmatch(text)):
         year = int(match["year"]) - int(match["when"] == "قبل")

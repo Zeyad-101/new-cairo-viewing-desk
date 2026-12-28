@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import desk
 from evals import fieldwise_run as runner
@@ -14,10 +15,13 @@ from evals.run import digest
 PREVIOUS = "4f894e9aedb1a1278444a62ca3e3e592137396939b164b16ee871f6a4533a781"
 TRANSFER = "a77501702e6ce80c15ed8f66571d986c2e5527fe03b54547f762753a098c3e50"
 EGYPTIAN = "8294ffa5f079f65edbe4cfd28e830aec97867e98f7ce8bc208870780d79cdcf0"
+PAYMENT = "b75610ac0bad4ae21989ac1850f5d02e1f01fea681a7bf8977ad5d2c420d4ad6"
 
 
-def compare(*, egyptian=False, payment=False):
-    if payment:
+def compare(*, egyptian=False, payment=False, meaning=False):
+    if meaning:
+        revision, expected, dataset = "02b9610", PAYMENT, runner.MEANING
+    elif payment:
         revision, expected, dataset = "2d797b7", EGYPTIAN, runner.PAYMENT
     elif egyptian:
         revision, expected, dataset = "c5631a3", TRANSFER, runner.EGYPTIAN
@@ -28,6 +32,18 @@ def compare(*, egyptian=False, payment=False):
     if hashlib.sha256(manifest.encode()).hexdigest() != expected:
         raise SystemExit(f"Expected src/desk from {revision}. See evals/README.md for the replay command.")
 
+    if meaning:
+        # Keep intake constant. "desk" points at the verified archive, while
+        # "src.desk" resolves to the evaluator checkout's suppression policy.
+        from src.desk.store import is_stop_request
+
+        with (patch("evals.capture.is_stop_request", is_stop_request),
+              patch("evals.inference.is_stop_request", is_stop_request)):
+            return _export(dataset, revision, ("baseline", "live", "phase21"))
+    return _export(dataset, revision, ())
+
+
+def _export(dataset, revision, controls):
     cases, gold = runner.load(dataset)
     report = json.loads((runner.REPORTS / f"{dataset.name}.json").read_text("utf8"))
     if any(digest(dataset / name) != report["versions"][name] for name in ("cases.jsonl", "gold.jsonl")):
@@ -37,16 +53,18 @@ def compare(*, egyptian=False, payment=False):
     if len(keys) != len(records) or len(keys) != report["prefixes"]:
         raise SystemExit("A complete matching capture is required.")
 
+    results = report["results"]
     rows = []
-    for case, current in zip(cases, report["results"]["hybrid"], strict=True):
-        if case["id"] != current["id"]:
+    for case, current, *other in zip(cases, results["hybrid"], *(results[m] for m in controls), strict=True):
+        if case["id"] != current["id"] or any(row["id"] != case["id"] for row in other):
             raise SystemExit("Unpaired predictions.")
         old = _predict_case(case, "hybrid", records, False, reasoning=True, fieldwise=True)
-        rows.append([case["id"], gold[case["id"]]["action"], old["action"], current["action"]])
+        rows.append([case["id"], gold[case["id"]]["action"], *(row["action"] for row in other),
+                     old["action"], current["action"]])
 
     with (runner.REPORTS / f"{dataset.name}_actions.csv").open("w", encoding="utf8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(["id", "expected", revision, "current"])
+        writer.writerow(["id", "expected", *controls, revision, "current"])
         writer.writerows(rows)
 
 
@@ -55,4 +73,5 @@ if __name__ == "__main__":
     dataset = parser.add_mutually_exclusive_group()
     dataset.add_argument("--egyptian", action="store_true")
     dataset.add_argument("--payment", action="store_true")
+    dataset.add_argument("--meaning", action="store_true")
     compare(**vars(parser.parse_args()))
