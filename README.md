@@ -2,11 +2,21 @@
 
 Two apartments cost EGP 9.8 million each. The buyer can afford only one of them.
 
-Midan helps a real estate consultant qualify buyer inquiries in Egyptian Arabic, English, or a mix of both. It checks the payment schedule against the buyer's limits, shows the message behind each figure, and lets the consultant offer a viewing.
+I built Midan to help a New Cairo property consultant qualify buyers in Egyptian Arabic, English, or a mix of both. The consultant can trace each number to the buyer’s own words before offering a viewing.
+
+**Python · FastAPI · n8n · PostgreSQL · Gemini · Docker · Playwright**
 
 [Watch the two-minute demo](docs/media/viewing.mp4) · [Run it locally](#run-it-locally) · [Read the test results](#how-well-does-it-work)
 
 ![Consultant inbox showing the buyer's Arabic messages and a side-by-side payment comparison](docs/media/desk.png)
+
+## Engineering decisions
+
+| Problem | Design | Evidence |
+| --- | --- | --- |
+| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [60-conversation holdout](reports/fieldwise_holdout.md) |
+| A webhook can arrive twice or a worker can stop mid-task. | n8n retries with the same event ID. PostgreSQL tracks the work so a later worker can pick up an expired claim. | [Recovery workflow](workflows/drain.json) · [Restart tests](tests/test_flows.py) |
+| Two buyers can choose the same slot. | The consultant approves options. A database transaction decides which reservation succeeds. | [Booking code](src/desk/visits.py) · [Concurrency tests](tests/test_reservations.py) |
 
 ## Why the payment schedule matters
 
