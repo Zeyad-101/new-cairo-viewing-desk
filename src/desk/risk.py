@@ -134,7 +134,7 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
             # Never overrule provider uncertainty or a malformed proposal.
             from desk.fieldwise import assess
 
-            _, review = assess(text, facts, strict=True)
+            _, review = assess(text, facts, strict=True, model_complete=True)
         usage["grounded"] = not (review or incomplete)
         if fieldwise and not step:
             # The transaction needs every proposal to detect disputed fields.

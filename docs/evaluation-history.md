@@ -2,7 +2,19 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest holdout](../reports/meaning.md)
+[Back to Midan](../README.md) · [Latest holdout](../reports/intent.md)
+
+## Can a model identify the role of a payment safely?
+
+Gemini proposes what each buyer statement means. The [verifier](../src/desk/proposal.py) checks that the proposed role explains the words around the exact quote. Python independently recalculates monetary values and compares the schedule with inventory. A buyer saying they owe a payment has described a debt. A request to read a purchase document does not authorize an in-person visit. Both cases surfaced during adversarial review and are covered by [regression tests](../tests/test_ai_verify.py).
+
+The [development replay](../reports/meaning_intent_replay.md) on the previous 100 conversations used the original Gemini 3.1 Flash-Lite replies. Qualified buyers found rose from 5/34 to 18/34, and correct decisions rose from 42 to 65. That sample guided development.
+
+The [fresh comparison](../reports/intent.md) used Gemini 3.5 Flash-Lite for all 128 eligible histories after the 3.1 quota ran out. The earlier partial capture was excluded. Different model versions and wording make cross-dataset comparisons unreliable. On the same fresh messages, the AI-led hybrid improved on [the archived release](../reports/intent_actions.csv) in seven cases without losing a correct decision. Three additional buyers qualified, three inquiries had no match and one needed a question.
+
+The three additional approvals depended on different evidence. In `intent-034`, the buyer had EGP 1.1 million available up front. In `intent-065`, the third message asked to come see the apartment. In `intent-087`, the first turn specified a quarterly ceiling. In contrast, `intent-059` explicitly asked for a WhatsApp video viewing only. Phase 21 incorrectly marked this buyer ready. The previous and AI-led hybrids both held the request.
+
+The AI-led hybrid found 14/34 qualified buyers and made no false approvals in 66 other cases. It recorded 709 of 883 known field observations correctly, with no wrong or unsupported values. Phase 21 recorded 710 correctly and one unsupported value. All 11 non-opt-out conversations already in review before the last turn stayed there. The gain came from avoiding review earlier in the conversation.
 
 ## Can the validator recognize the same request in different words?
 

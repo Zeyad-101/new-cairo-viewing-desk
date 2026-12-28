@@ -8,12 +8,13 @@ from evals import fieldwise_run as runner
 
 
 @pytest.mark.parametrize("flag,dataset,stem", [
-    ("--readiness", "readiness", "readiness_meaning_replay"),
-    ("--confirmation", "confirmation", "confirmation_meaning_replay"),
-    ("--transfer-check", "transfer_check", "transfer_check_meaning_replay"),
-    ("--egyptian", "egyptian", "egyptian_meaning_replay"),
-    ("--payment", "payment", "payment_meaning_replay"),
-    ("--meaning", "meaning", "meaning"),
+    ("--readiness", "readiness", "readiness_intent_replay"),
+    ("--confirmation", "confirmation", "confirmation_intent_replay"),
+    ("--transfer-check", "transfer_check", "transfer_check_intent_replay"),
+    ("--egyptian", "egyptian", "egyptian_intent_replay"),
+    ("--payment", "payment", "payment_intent_replay"),
+    ("--meaning", "meaning", "meaning_intent_replay"),
+    ("--intent", "intent", "intent"),
 ])
 def test_readiness_keeps_capture_and_report_separate(tmp_path, monkeypatch, flag, dataset, stem):
     cases = [{"id": "example", "language": "ar", "turns": ["أهلا"]}]
@@ -37,10 +38,11 @@ def test_readiness_keeps_capture_and_report_separate(tmp_path, monkeypatch, flag
     assert (tmp_path / ".captures" / dataset).is_dir()
     assert {p.name for p in tmp_path.glob("*.*") if p.is_file()} == {stem + ".json", stem + ".md"}
     report = (tmp_path / (stem + ".md")).read_text("utf8")
-    assert "Revised fieldwise hybrid" in report and "Phase 22 hybrid" not in report
+    assert "AI-led hybrid" in report and "Phase 22 hybrid" not in report
+    assert ("intent_actions.csv" in report) == (dataset == "intent")
     assert stem + ".json" in report
     assert ("development replay" in report) == (stem != dataset)
-    if dataset in {"egyptian", "payment", "meaning"}:
+    if dataset in {"egyptian", "payment", "meaning", "intent"}:
         assert "Egyptian Arabic" in report.splitlines()[0]
         assert "Correct action in Egyptian Arabic" in report
         assert "Correct action in English" not in report
@@ -53,7 +55,9 @@ def test_readiness_keeps_capture_and_report_separate(tmp_path, monkeypatch, flag
     assert error.value.code == 2
 
 
-@pytest.mark.parametrize("dataset,revision", [("payment", "2d797b7"), ("meaning", "02b9610")])
+@pytest.mark.parametrize("dataset,revision", [
+    ("payment", "2d797b7"), ("meaning", "02b9610"), ("intent", "9b7b7b5"),
+])
 def test_baseline_rejects_an_unverified_package(monkeypatch, tmp_path, dataset, revision):
     import desk
     from scripts.compare_previous import compare
@@ -66,6 +70,7 @@ def test_baseline_rejects_an_unverified_package(monkeypatch, tmp_path, dataset, 
 @pytest.mark.parametrize("dataset,quotas", [
     ("payment", {"ready": 20, "review": 14, "no_match": 12, "ask": 6, "nurture": 4, "stopped": 4}),
     ("meaning", {"ready": 34, "review": 24, "no_match": 20, "ask": 10, "nurture": 6, "stopped": 6}),
+    ("intent", {"ready": 34, "review": 24, "no_match": 20, "ask": 10, "nurture": 6, "stopped": 6}),
 ])
 def test_quotas_are_arabic_only(tmp_path, dataset, quotas):
     from desk.route import FIELDS

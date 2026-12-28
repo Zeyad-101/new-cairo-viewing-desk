@@ -1,13 +1,13 @@
 {
   "mode": "baseline",
   "versions": {
-    "code": "cd50bf7d756c903e63b07d5f90a5229c216c517d1d366a1da7914e64d8e45286",
+    "code": "1433b43479e08dbddc32755e2827c9903220aa4c5c09dab06e06d6f30e7269e4",
     "cases.jsonl": "bd2a9985972a7707e9e5401b77af5656520097cb419d9b1c213c925abcd6e00c",
     "gold.jsonl": "3265461019fe79c66d6d199a2add674e2e9f4aadd593d61d3201d3a1d869ebff"
   },
   "python": "3.12.10",
   "model": null,
-  "started": "2026-12-28T20:45:06.152478+00:00",
+  "started": "2026-12-28T23:28:50.521417+00:00",
   "predictions": [
     {
       "id": "ar-01",
@@ -21,7 +21,7 @@
           "fields": {
             "wants_visit": true
           },
-          "elapsed_ms": 5.66340000659693,
+          "elapsed_ms": 34.784199997375254,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -46,7 +46,7 @@
             "price_max": 9700000,
             "wants_visit": true
           },
-          "elapsed_ms": 1.6449999966425821,
+          "elapsed_ms": 13.956500006315764,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -69,7 +69,7 @@
             "installment_max": 305000,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 2.2909000035724603,
+          "elapsed_ms": 1.4897000000928529,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -91,7 +91,7 @@
           "fields": {
             "wants_visit": false
           },
-          "elapsed_ms": 0.6889999931445345,
+          "elapsed_ms": 0.6796000016038306,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -111,7 +111,7 @@
             "down_max": 2500000,
             "price_max": 14500000
           },
-          "elapsed_ms": 1.448700000764802,
+          "elapsed_ms": 3.0775999985053204,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -134,7 +134,7 @@
             "installment_max": 450000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 1.1478999949758872,
+          "elapsed_ms": 4.09399999625748,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -157,7 +157,7 @@
             "district": "fifth_settlement",
             "wants_visit": true
           },
-          "elapsed_ms": 0.7670999984839,
+          "elapsed_ms": 2.4178000021493062,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -176,7 +176,7 @@
             "bedrooms": 2,
             "handover_by": "2029-10-31"
           },
-          "elapsed_ms": 1.9819000008283183,
+          "elapsed_ms": 1.0216000009677373,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -199,7 +199,7 @@
             "down_max": 990000,
             "price_max": 10050000
           },
-          "elapsed_ms": 2.4810999966575764,
+          "elapsed_ms": 2.9598999972222373,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -223,7 +223,7 @@
             "bedrooms": 3,
             "wants_visit": false
           },
-          "elapsed_ms": 1.4200000005075708,
+          "elapsed_ms": 0.9193000005325302,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -246,7 +246,7 @@
             "down_max": 1600000,
             "price_max": 11600000
           },
-          "elapsed_ms": 1.3806999995722435,
+          "elapsed_ms": 1.993199999560602,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -269,7 +269,7 @@
             "district": "fifth_settlement",
             "installment_max": 280000
           },
-          "elapsed_ms": 0.8035999999265186,
+          "elapsed_ms": 0.7613999987370335,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -289,7 +289,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.0520999965374358,
+          "elapsed_ms": 0.036600002204068005,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -314,7 +314,7 @@
             "installment_max": 315000,
             "price_max": 12000000
           },
-          "elapsed_ms": 1.1040999961551279,
+          "elapsed_ms": 2.0973999999114312,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -337,7 +337,7 @@
             "handover_by": "2029-09-15",
             "wants_visit": true
           },
-          "elapsed_ms": 1.5993000051821582,
+          "elapsed_ms": 1.4301999981398694,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -364,7 +364,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 2.998500000103377,
+          "elapsed_ms": 2.3313000056077726,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -386,7 +386,7 @@
             "wants_visit": true,
             "installment_max": 310000
           },
-          "elapsed_ms": 0.46520000614691526,
+          "elapsed_ms": 0.577599996177014,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -406,7 +406,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.02769999991869554,
+          "elapsed_ms": 0.027000001864507794,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -426,7 +426,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.024900000425986946,
+          "elapsed_ms": 0.02390000008745119,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -455,7 +455,7 @@
             "installment_max": 295000,
             "down_max": 1100000
           },
-          "elapsed_ms": 2.200399998400826,
+          "elapsed_ms": 2.092299997457303,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -481,7 +481,7 @@
             "down_max": 2000000,
             "handover_by": "2030-06-30"
           },
-          "elapsed_ms": 2.580200001830235,
+          "elapsed_ms": 1.6606999997748062,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -504,7 +504,7 @@
             "installment_max": 360000,
             "wants_visit": false
           },
-          "elapsed_ms": 1.2573999993037432,
+          "elapsed_ms": 2.7057999977841973,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -533,7 +533,7 @@
             "cadence": "quarterly",
             "installment_max": 350000
           },
-          "elapsed_ms": 2.2639000017079525,
+          "elapsed_ms": 2.4825999935274012,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -553,7 +553,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.1483999949414283,
+          "elapsed_ms": 0.12720000086119398,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -578,7 +578,7 @@
             "down_max": 1000000,
             "price_max": 9900000
           },
-          "elapsed_ms": 1.1251999967498705,
+          "elapsed_ms": 1.1413999964133836,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -599,7 +599,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 1.1130999992019497,
+          "elapsed_ms": 1.069999998435378,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -622,7 +622,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.8697999946889468,
+          "elapsed_ms": 1.3959999996586703,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -642,7 +642,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.14859999646432698,
+          "elapsed_ms": 1.6791999951237813,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -665,7 +665,7 @@
             "bedrooms": 3,
             "down_max": 750000
           },
-          "elapsed_ms": 0.8634000041638501,
+          "elapsed_ms": 1.0553000029176474,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -690,7 +690,7 @@
             "cadence": "quarterly",
             "installment_max": 260000
           },
-          "elapsed_ms": 0.9820999985095114,
+          "elapsed_ms": 2.868000003218185,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -711,7 +711,7 @@
             "bedrooms": 2,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 1.0151999958907254,
+          "elapsed_ms": 0.9483000030741096,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -735,7 +735,7 @@
             "down_max": 1300000,
             "price_max": 13000000
           },
-          "elapsed_ms": 1.180699997348711,
+          "elapsed_ms": 1.1757000029319897,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -755,7 +755,7 @@
             "district": "fifth_settlement",
             "wants_visit": true
           },
-          "elapsed_ms": 0.6866000039735809,
+          "elapsed_ms": 1.7997000031755306,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -778,7 +778,7 @@
             "installment_max": 400000,
             "handover_by": "2029-01-01"
           },
-          "elapsed_ms": 1.083300005120691,
+          "elapsed_ms": 1.4344999945024028,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -798,7 +798,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.11269999959040433,
+          "elapsed_ms": 0.07370000093942508,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -826,7 +826,7 @@
             "installment_max": 330000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 1.9596999991335906,
+          "elapsed_ms": 1.9554000027710572,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -849,7 +849,7 @@
             "handover_by": "2030-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.290699998207856,
+          "elapsed_ms": 0.7077000045683235,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -872,7 +872,7 @@
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 0.6296999999904074,
+          "elapsed_ms": 0.8300999979837798,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -889,7 +889,7 @@
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 0.1860999982454814,
+          "elapsed_ms": 0.21689999994123355,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -911,7 +911,7 @@
           "fields": {
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.687599997036159,
+          "elapsed_ms": 0.46460000157821923,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -927,7 +927,7 @@
           "fields": {
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.0335000004270114,
+          "elapsed_ms": 0.034300006518606097,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -950,7 +950,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.6366000015987083,
+          "elapsed_ms": 0.5945000011706725,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -971,7 +971,7 @@
             "cadence": "quarterly",
             "installment_max": 320000
           },
-          "elapsed_ms": 1.379300003463868,
+          "elapsed_ms": 0.9360000040032901,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -994,7 +994,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 0.7884000006015413,
+          "elapsed_ms": 0.6256000051507726,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1018,7 +1018,7 @@
             "installment_max": 85000,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 1.0476000024937093,
+          "elapsed_ms": 0.5820000005769543,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1043,7 +1043,7 @@
             "bedrooms": 2,
             "down_max": 980000
           },
-          "elapsed_ms": 1.4131999996607192,
+          "elapsed_ms": 0.8984000014606863,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1066,7 +1066,7 @@
             "installment_max": 275625,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 1.5943000034894794,
+          "elapsed_ms": 2.423699996143114,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1090,7 +1090,7 @@
             "cadence": "quarterly",
             "installment_max": 305000
           },
-          "elapsed_ms": 0.8814000029815361,
+          "elapsed_ms": 2.690400004212279,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1113,7 +1113,7 @@
             "handover_by": "2029-05-01",
             "wants_visit": true
           },
-          "elapsed_ms": 1.5602999992552213,
+          "elapsed_ms": 4.9183999944943935,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1135,7 +1135,7 @@
           "fields": {
             "bedrooms": 2
           },
-          "elapsed_ms": 0.43649999861372635,
+          "elapsed_ms": 0.6702000027871691,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1151,7 +1151,7 @@
           "fields": {
             "bedrooms": 2
           },
-          "elapsed_ms": 0.0318000020342879,
+          "elapsed_ms": 0.036799996451009065,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1173,7 +1173,7 @@
           "fields": {
             "down_max": 1300000
           },
-          "elapsed_ms": 0.4282000008970499,
+          "elapsed_ms": 1.2003000010736287,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1189,7 +1189,7 @@
           "fields": {
             "down_max": 1300000
           },
-          "elapsed_ms": 0.07759999425616115,
+          "elapsed_ms": 0.1311999949393794,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -1215,7 +1215,7 @@
             "installment_max": 285000,
             "down_max": 1350000
           },
-          "elapsed_ms": 1.6810000015539117,
+          "elapsed_ms": 1.3274000011733733,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1238,7 +1238,7 @@
             "handover_by": "2031-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 2.5120999998762272,
+          "elapsed_ms": 1.9223999988753349,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1258,7 +1258,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.13870000111637637,
+          "elapsed_ms": 0.14370000280905515,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -1282,7 +1282,7 @@
             "bedrooms": 3,
             "price_max": 9600000
           },
-          "elapsed_ms": 0.8957000027294271,
+          "elapsed_ms": 1.5225000024656765,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1303,7 +1303,7 @@
             "cadence": "quarterly",
             "installment_max": 285000
           },
-          "elapsed_ms": 1.1561999999685213,
+          "elapsed_ms": 1.2750000023515895,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1326,7 +1326,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.8243000013171695,
+          "elapsed_ms": 1.3744000025326386,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1351,7 +1351,7 @@
             "price_max": 10400000,
             "down_max": 1000000
           },
-          "elapsed_ms": 1.5723000033176504,
+          "elapsed_ms": 1.7042999970726669,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1374,7 +1374,7 @@
             "wants_visit": true,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 1.8609999970067292,
+          "elapsed_ms": 1.253599999472499,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1403,7 +1403,7 @@
             "cadence": "quarterly",
             "installment_max": 500000
           },
-          "elapsed_ms": 2.379799996560905,
+          "elapsed_ms": 2.472000000125263,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1429,7 +1429,7 @@
             "bedrooms": 2,
             "handover_by": "2029-03-31"
           },
-          "elapsed_ms": 3.0655000009573996,
+          "elapsed_ms": 1.360899994324427,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1452,7 +1452,7 @@
             "installment_max": 280000,
             "wants_visit": false
           },
-          "elapsed_ms": 1.1152000006404705,
+          "elapsed_ms": 0.9264000036637299,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1476,7 +1476,7 @@
             "district": "fifth_settlement",
             "bedrooms": 4
           },
-          "elapsed_ms": 2.5253999992855825,
+          "elapsed_ms": 0.9231000003637746,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1495,7 +1495,7 @@
             "bedrooms": 4,
             "down_max": 2100000
           },
-          "elapsed_ms": 1.7990000051213428,
+          "elapsed_ms": 0.8409000001847744,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1519,7 +1519,7 @@
             "bedrooms": 2,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 3.344099997775629,
+          "elapsed_ms": 1.2263999960850924,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1542,7 +1542,7 @@
             "installment_max": 310000,
             "wants_visit": true
           },
-          "elapsed_ms": 2.405799998086877,
+          "elapsed_ms": 1.8664000017452054,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1566,7 +1566,7 @@
             "bedrooms": 3,
             "price_max": 12000000
           },
-          "elapsed_ms": 1.1057000010623597,
+          "elapsed_ms": 0.8388000060222112,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1588,7 +1588,7 @@
             "installment_max": 300000,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 1.2124999993829988,
+          "elapsed_ms": 1.2080999949830584,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1613,7 +1613,7 @@
             "handover_by": "2027-12-31",
             "wants_visit": false
           },
-          "elapsed_ms": 1.9911000053980388,
+          "elapsed_ms": 1.0727999979280867,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1636,7 +1636,7 @@
             "cadence": "quarterly",
             "installment_max": 325000
           },
-          "elapsed_ms": 4.556799998681527,
+          "elapsed_ms": 1.200599996082019,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1661,7 +1661,7 @@
             "cadence": "monthly",
             "installment_max": 108000
           },
-          "elapsed_ms": 1.4744000000064261,
+          "elapsed_ms": 1.138400002673734,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1680,7 +1680,7 @@
             "cadence": "monthly",
             "installment_max": 110000
           },
-          "elapsed_ms": 1.2367999952402897,
+          "elapsed_ms": 0.5511000053957105,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1700,7 +1700,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.1171000039903447,
+          "elapsed_ms": 0.02099999983329326,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1725,7 +1725,7 @@
             "wants_visit": true,
             "handover_by": "2031-01-01"
           },
-          "elapsed_ms": 2.4618000024929643,
+          "elapsed_ms": 1.967699994565919,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1748,7 +1748,7 @@
             "installment_max": 340000,
             "down_max": 1100000
           },
-          "elapsed_ms": 1.8806999942171387,
+          "elapsed_ms": 1.133499994466547,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1771,7 +1771,7 @@
             "installment_max": 340000,
             "down_max": 900000
           },
-          "elapsed_ms": 0.8351000069524162,
+          "elapsed_ms": 1.0723999948822893,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1796,7 +1796,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 1.779099999112077,
+          "elapsed_ms": 1.5413000000989996,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1819,7 +1819,7 @@
             "down_max": 1250000,
             "price_max": 11500000
           },
-          "elapsed_ms": 1.2838000038755126,
+          "elapsed_ms": 2.308400005858857,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1843,7 +1843,7 @@
             "bedrooms": 3,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 0.9018999990075827,
+          "elapsed_ms": 1.6630999962217174,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1865,7 +1865,7 @@
             "cadence": "quarterly",
             "installment_max": 280000
           },
-          "elapsed_ms": 1.2302999966777861,
+          "elapsed_ms": 1.628600002732128,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1888,7 +1888,7 @@
             "installment_max": 280000,
             "wants_visit": false
           },
-          "elapsed_ms": 1.0752000016509555,
+          "elapsed_ms": 0.6671000010101125,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1908,7 +1908,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.036600002204068005,
+          "elapsed_ms": 0.029199996788520366,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1932,7 +1932,7 @@
             "bedrooms": 3,
             "handover_by": "2028-10-30"
           },
-          "elapsed_ms": 1.3095000031171367,
+          "elapsed_ms": 1.3013999996474013,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1955,7 +1955,7 @@
             "installment_max": 280000,
             "wants_visit": true
           },
-          "elapsed_ms": 1.876100002846215,
+          "elapsed_ms": 2.238999994006008,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -1980,7 +1980,7 @@
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 2.5604000038583763,
+          "elapsed_ms": 1.04010000359267,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2003,7 +2003,7 @@
             "handover_by": "2028-12-30",
             "wants_visit": true
           },
-          "elapsed_ms": 2.0780999984708615,
+          "elapsed_ms": 1.557299998239614,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2032,7 +2032,7 @@
             "cadence": "quarterly",
             "installment_max": 410000
           },
-          "elapsed_ms": 2.7651999989757314,
+          "elapsed_ms": 3.1630999947083183,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2057,7 +2057,7 @@
             "down_max": 1500000,
             "price_max": 12500000
           },
-          "elapsed_ms": 1.4099999971222132,
+          "elapsed_ms": 2.0120999979553744,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2080,7 +2080,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 2.038200000242796,
+          "elapsed_ms": 2.1857000028830953,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2103,7 +2103,7 @@
             "bedrooms": 2,
             "price_max": 10500000
           },
-          "elapsed_ms": 0.9764999995240942,
+          "elapsed_ms": 0.7232999996631406,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2120,7 +2120,7 @@
             "bedrooms": 2,
             "price_max": 10500000
           },
-          "elapsed_ms": 0.24819999816827476,
+          "elapsed_ms": 0.23189999774331227,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2144,7 +2144,7 @@
             "wants_visit": true,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 0.9933999972417951,
+          "elapsed_ms": 2.6556000011623837,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2168,7 +2168,7 @@
             "wants_visit": true,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.5321000062394887,
+          "elapsed_ms": 1.6004000062821433,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2191,7 +2191,7 @@
             "installment_max": 276000,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 1.1496000006445684,
+          "elapsed_ms": 1.9668000022647902,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2211,7 +2211,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.036299999919719994,
+          "elapsed_ms": 0.03840000135824084,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2235,7 +2235,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.8025999995879829,
+          "elapsed_ms": 2.6666999983717687,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2258,7 +2258,7 @@
             "installment_max": 335000,
             "handover_by": "2029-06-30"
           },
-          "elapsed_ms": 1.7233000035048462,
+          "elapsed_ms": 5.171600001631305,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2283,7 +2283,7 @@
             "down_max": 2300000,
             "price_max": 13300000
           },
-          "elapsed_ms": 1.5108999941730872,
+          "elapsed_ms": 5.883899997570552,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2306,7 +2306,7 @@
             "handover_by": "2029-10-01",
             "wants_visit": false
           },
-          "elapsed_ms": 1.3121000010869466,
+          "elapsed_ms": 3.752700002223719,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2331,7 +2331,7 @@
             "price_max": 10300000,
             "down_max": 1200000
           },
-          "elapsed_ms": 1.6822999969008379,
+          "elapsed_ms": 1.5824000001884997,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2352,7 +2352,7 @@
             "cadence": "monthly",
             "installment_max": 95000
           },
-          "elapsed_ms": 0.731100000848528,
+          "elapsed_ms": 3.9853999987826683,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2375,7 +2375,7 @@
             "handover_by": "2029-07-15",
             "wants_visit": true
           },
-          "elapsed_ms": 1.7064000057871453,
+          "elapsed_ms": 1.5925999978207983,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2399,7 +2399,7 @@
             "cadence": "quarterly",
             "installment_max": 290000
           },
-          "elapsed_ms": 2.3377999968943186,
+          "elapsed_ms": 1.941800001077354,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2425,7 +2425,7 @@
             "cadence": "quarterly",
             "installment_max": 500000
           },
-          "elapsed_ms": 7.7115999956731685,
+          "elapsed_ms": 1.670800003921613,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2448,7 +2448,7 @@
             "bedrooms": 2,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 2.9451000009430572,
+          "elapsed_ms": 0.7810000024619512,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2475,7 +2475,7 @@
             "cadence": "quarterly",
             "installment_max": 275624
           },
-          "elapsed_ms": 2.8095000016037375,
+          "elapsed_ms": 2.0469999944907613,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2498,7 +2498,7 @@
             "handover_by": "2030-05-10",
             "wants_visit": true
           },
-          "elapsed_ms": 2.6192000004812144,
+          "elapsed_ms": 1.937999993970152,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2522,7 +2522,7 @@
             "district": "fifth_settlement",
             "bedrooms": 2
           },
-          "elapsed_ms": 1.3656000010087155,
+          "elapsed_ms": 1.2272999956621788,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2543,7 +2543,7 @@
             "down_max": 1100000,
             "wants_visit": true
           },
-          "elapsed_ms": 2.13130000338424,
+          "elapsed_ms": 1.9071999995503575,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2565,7 +2565,7 @@
           "fields": {
             "wants_visit": true
           },
-          "elapsed_ms": 1.1008000001311302,
+          "elapsed_ms": 0.8289999968837947,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2581,7 +2581,7 @@
           "fields": {
             "wants_visit": true
           },
-          "elapsed_ms": 0.05130000499775633,
+          "elapsed_ms": 0.03579999611247331,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2610,7 +2610,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 3.5957000000053085,
+          "elapsed_ms": 3.96069999987958,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2635,7 +2635,7 @@
             "price_max": 10000000,
             "down_max": 850000
           },
-          "elapsed_ms": 2.448800005367957,
+          "elapsed_ms": 1.523299994005356,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2656,7 +2656,7 @@
             "cadence": "quarterly",
             "installment_max": 285000
           },
-          "elapsed_ms": 1.4309999969555065,
+          "elapsed_ms": 1.7642999955569394,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2679,7 +2679,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.1203999965800904,
+          "elapsed_ms": 0.7935999965411611,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2699,7 +2699,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.16989999858196825,
+          "elapsed_ms": 0.10320000001229346,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2722,7 +2722,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.8702999984961934,
+          "elapsed_ms": 0.686499995936174,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2739,7 +2739,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.18899999849963933,
+          "elapsed_ms": 0.10430000111227855,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2759,7 +2759,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.19330000213813037,
+          "elapsed_ms": 0.08499999967170879,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -2781,7 +2781,7 @@
           "fields": {
             "installment_max": 260000
           },
-          "elapsed_ms": 0.8853000035742298,
+          "elapsed_ms": 0.6103000050643459,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2799,7 +2799,7 @@
             "wants_visit": false,
             "district": "fifth_settlement"
           },
-          "elapsed_ms": 1.3073000009171665,
+          "elapsed_ms": 0.5798999991384335,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2828,7 +2828,7 @@
             "handover_by": "2029-01-01",
             "wants_visit": true
           },
-          "elapsed_ms": 4.430799999681767,
+          "elapsed_ms": 1.8660999994608574,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2851,7 +2851,7 @@
             "handover_by": "2029-01-01",
             "wants_visit": false
           },
-          "elapsed_ms": 1.2050000004819594,
+          "elapsed_ms": 0.5406999989645556,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2875,7 +2875,7 @@
             "bedrooms": 1,
             "wants_visit": true
           },
-          "elapsed_ms": 0.7255000018631108,
+          "elapsed_ms": 1.1701000039465725,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2898,7 +2898,7 @@
             "installment_max": 350000,
             "handover_by": "2031-12-31"
           },
-          "elapsed_ms": 1.530999994429294,
+          "elapsed_ms": 1.6161999956239015,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2918,7 +2918,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.3550000037648715,
+          "elapsed_ms": 0.0897999998414889,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -2938,7 +2938,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.2812000020639971,
+          "elapsed_ms": 0.20989999757148325,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -2961,7 +2961,7 @@
             "price_max": 10500000,
             "bedrooms": 2
           },
-          "elapsed_ms": 1.1983999938820489,
+          "elapsed_ms": 0.8191000015358441,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -2984,7 +2984,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.9409000049345195,
+          "elapsed_ms": 0.788799996371381,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3007,7 +3007,7 @@
             "handover_by": "2029-02-28",
             "wants_visit": true
           },
-          "elapsed_ms": 2.4554999981774017,
+          "elapsed_ms": 2.239400004327763,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3036,7 +3036,7 @@
             "installment_max": 300000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 2.657199998793658,
+          "elapsed_ms": 3.719799999089446,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3065,7 +3065,7 @@
             "price_max": 9950000,
             "wants_visit": false
           },
-          "elapsed_ms": 3.5036000044783577,
+          "elapsed_ms": 2.3605999958817847,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3091,7 +3091,7 @@
             "installment_max": 325000,
             "price_max": 11000000
           },
-          "elapsed_ms": 1.5685999969718978,
+          "elapsed_ms": 2.1034000019426458,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3113,7 +3113,7 @@
             "down_max": 1000000,
             "handover_by": "2029-08-20"
           },
-          "elapsed_ms": 0.8593999955337495,
+          "elapsed_ms": 0.9399999980814755,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3141,7 +3141,7 @@
             "handover_by": "2029-12-15",
             "wants_visit": false
           },
-          "elapsed_ms": 2.742100004979875,
+          "elapsed_ms": 1.8670999997993931,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3163,7 +3163,7 @@
           "fields": {
             "bedrooms": 1
           },
-          "elapsed_ms": 0.8173000023816712,
+          "elapsed_ms": 0.4394999996293336,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3179,7 +3179,7 @@
           "fields": {
             "bedrooms": 1
           },
-          "elapsed_ms": 0.03930000093532726,
+          "elapsed_ms": 0.031799994758330286,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3204,7 +3204,7 @@
             "down_max": 1000000,
             "bedrooms": 2
           },
-          "elapsed_ms": 1.2841000061598606,
+          "elapsed_ms": 1.1985000019194558,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3226,7 +3226,7 @@
             "installment_max": 300000,
             "handover_by": "2029-04-01"
           },
-          "elapsed_ms": 2.559600005042739,
+          "elapsed_ms": 1.1192999954801053,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3249,7 +3249,7 @@
             "handover_by": "2029-04-01",
             "wants_visit": true
           },
-          "elapsed_ms": 1.1386000041966327,
+          "elapsed_ms": 0.8049000025494024,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3276,7 +3276,7 @@
             "installment_max": 385000,
             "down_max": 2100000
           },
-          "elapsed_ms": 2.36649999715155,
+          "elapsed_ms": 1.7128999970736913,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3299,7 +3299,7 @@
             "handover_by": "2029-11-30",
             "wants_visit": true
           },
-          "elapsed_ms": 1.4961999986553565,
+          "elapsed_ms": 3.278299998783041,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3323,7 +3323,7 @@
             "bedrooms": 3,
             "wants_visit": true
           },
-          "elapsed_ms": 0.8424999978160486,
+          "elapsed_ms": 1.3865000000805594,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3346,7 +3346,7 @@
             "down_max": 1500000,
             "handover_by": "2029-12-01"
           },
-          "elapsed_ms": 1.559099997393787,
+          "elapsed_ms": 1.5214000013656914,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3368,7 +3368,7 @@
           "fields": {
             "price_max": 8500000
           },
-          "elapsed_ms": 0.548999996681232,
+          "elapsed_ms": 0.5715000006603077,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3384,7 +3384,7 @@
           "fields": {
             "price_max": 8500000
           },
-          "elapsed_ms": 0.02340000355616212,
+          "elapsed_ms": 0.025000001187436283,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3409,7 +3409,7 @@
             "cadence": "quarterly",
             "installment_max": 460000
           },
-          "elapsed_ms": 1.0104999964823946,
+          "elapsed_ms": 1.2929000004078262,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3430,7 +3430,7 @@
             "down_max": 2500000,
             "handover_by": "2030-09-30"
           },
-          "elapsed_ms": 2.1865000016987324,
+          "elapsed_ms": 0.9673000022303313,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3459,7 +3459,7 @@
             "handover_by": "2030-07-01",
             "wants_visit": true
           },
-          "elapsed_ms": 4.207399993902072,
+          "elapsed_ms": 2.72209999820916,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3479,7 +3479,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.13649999891640618,
+          "elapsed_ms": 0.12319999950705096,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -3503,7 +3503,7 @@
             "bedrooms": 2,
             "price_max": 10500000
           },
-          "elapsed_ms": 1.311899999564048,
+          "elapsed_ms": 0.9156000014627352,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3525,7 +3525,7 @@
             "down_max": 1000000,
             "handover_by": "2029-06-01"
           },
-          "elapsed_ms": 1.5388999963761307,
+          "elapsed_ms": 1.2089999945601448,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3548,7 +3548,7 @@
             "handover_by": "2029-06-01",
             "wants_visit": false
           },
-          "elapsed_ms": 1.003399993351195,
+          "elapsed_ms": 0.5868999942322262,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3573,7 +3573,7 @@
             "down_max": 1150000,
             "price_max": 10400000
           },
-          "elapsed_ms": 1.4279000024544075,
+          "elapsed_ms": 1.2611000056494959,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3596,7 +3596,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.0264000011375174,
+          "elapsed_ms": 1.084600000467617,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3620,7 +3620,7 @@
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 1.0087999980896711,
+          "elapsed_ms": 0.7335999980568886,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3643,7 +3643,7 @@
             "down_max": 1500000,
             "handover_by": "2030-01-31"
           },
-          "elapsed_ms": 1.8338000008952804,
+          "elapsed_ms": 1.5138000017032027,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3668,7 +3668,7 @@
             "bedrooms": 3,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 1.2724999978672713,
+          "elapsed_ms": 1.3894000003347173,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3691,7 +3691,7 @@
             "installment_max": 450000,
             "price_max": 15500000
           },
-          "elapsed_ms": 2.7520000003278255,
+          "elapsed_ms": 1.9604999979492277,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3718,7 +3718,7 @@
             "price_max": 11500000,
             "down_max": 1350000
           },
-          "elapsed_ms": 1.7259000014746562,
+          "elapsed_ms": 1.513900002464652,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3741,7 +3741,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 1.1974000008194707,
+          "elapsed_ms": 0.7726999974693172,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3767,7 +3767,7 @@
             "cadence": "quarterly",
             "installment_max": 380000
           },
-          "elapsed_ms": 1.4690000025439076,
+          "elapsed_ms": 1.3209000026108697,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3790,7 +3790,7 @@
             "price_max": 14000000,
             "handover_by": "2030-12-31"
           },
-          "elapsed_ms": 1.76830000418704,
+          "elapsed_ms": 1.159499995992519,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3819,7 +3819,7 @@
             "handover_by": "2028-12-31",
             "wants_visit": false
           },
-          "elapsed_ms": 2.2592999957851134,
+          "elapsed_ms": 2.030299998295959,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3848,7 +3848,7 @@
             "handover_by": "2029-12-31",
             "wants_visit": true
           },
-          "elapsed_ms": 2.8798999992432073,
+          "elapsed_ms": 2.894599994760938,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3873,7 +3873,7 @@
             "cadence": "quarterly",
             "installment_max": 280000
           },
-          "elapsed_ms": 1.5241000000969507,
+          "elapsed_ms": 1.360899994324427,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3895,7 +3895,7 @@
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 1.3278999977046624,
+          "elapsed_ms": 0.9578000026522204,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3918,7 +3918,7 @@
             "wants_visit": true,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 0.6438000054913573,
+          "elapsed_ms": 0.6824000010965392,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3941,7 +3941,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.5268000022624619,
+          "elapsed_ms": 2.3541999980807304,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3958,7 +3958,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.0394000016967766,
+          "elapsed_ms": 0.12029999925289303,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -3978,7 +3978,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.07960000220919028,
+          "elapsed_ms": 0.09529999806545675,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -3998,7 +3998,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.022299995180219412,
+          "elapsed_ms": 0.02769999991869554,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4018,7 +4018,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.02510000194888562,
+          "elapsed_ms": 0.026299996534362435,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4042,7 +4042,7 @@
             "bedrooms": 3,
             "down_max": 1250000
           },
-          "elapsed_ms": 1.767699999618344,
+          "elapsed_ms": 1.1577000041143037,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4064,7 +4064,7 @@
             "price_max": 10200000,
             "wants_visit": true
           },
-          "elapsed_ms": 2.617300000565592,
+          "elapsed_ms": 1.6173000039998442,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4090,7 +4090,7 @@
             "cadence": "monthly",
             "installment_max": 95000
           },
-          "elapsed_ms": 2.2943000003579073,
+          "elapsed_ms": 1.2784999998984858,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4114,7 +4114,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 1.2051000012434088,
+          "elapsed_ms": 0.792600003478583,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4137,7 +4137,7 @@
             "installment_max": 275625,
             "handover_by": "2028-12-31"
           },
-          "elapsed_ms": 1.9388000000617467,
+          "elapsed_ms": 1.6935999956331216,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4157,7 +4157,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.1747999995131977,
+          "elapsed_ms": 2.019399995333515,
           "tokens": null,
           "error": "No supported facts",
           "provider_response": false,
@@ -4177,7 +4177,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.2060999977402389,
+          "elapsed_ms": 0.15259999781847,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -4202,7 +4202,7 @@
             "cadence": "quarterly",
             "installment_max": 310000
           },
-          "elapsed_ms": 1.604000004590489,
+          "elapsed_ms": 1.2497999996412545,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4225,7 +4225,7 @@
             "wants_visit": true,
             "handover_by": "2029-01-31"
           },
-          "elapsed_ms": 1.451799995265901,
+          "elapsed_ms": 8.790600004431326,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4252,7 +4252,7 @@
             "cadence": "quarterly",
             "installment_max": 300000
           },
-          "elapsed_ms": 1.6990000003715977,
+          "elapsed_ms": 1.0748999993666075,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4275,7 +4275,7 @@
             "wants_visit": true,
             "handover_by": "2027-12-31"
           },
-          "elapsed_ms": 1.1163000017404556,
+          "elapsed_ms": 1.1811000003945082,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4298,7 +4298,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 1.3506999966921285,
+          "elapsed_ms": 0.775100001192186,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4315,7 +4315,7 @@
             "district": "fifth_settlement",
             "bedrooms": 3
           },
-          "elapsed_ms": 0.9912000023177825,
+          "elapsed_ms": 0.5130999998073094,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4339,7 +4339,7 @@
             "bedrooms": 2,
             "installment_max": 290000
           },
-          "elapsed_ms": 1.3546999980462715,
+          "elapsed_ms": 1.3737999979639426,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4357,7 +4357,7 @@
             "bedrooms": 2,
             "installment_max": 295000
           },
-          "elapsed_ms": 0.8711999980732799,
+          "elapsed_ms": 0.9814999939408153,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4381,7 +4381,7 @@
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 0.741700001526624,
+          "elapsed_ms": 0.8639000006951392,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4404,7 +4404,7 @@
             "installment_max": 293000,
             "handover_by": "2029-07-01"
           },
-          "elapsed_ms": 1.8783999985316768,
+          "elapsed_ms": 2.24280000111321,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4427,7 +4427,7 @@
             "installment_max": 293000,
             "handover_by": "2029-07-01"
           },
-          "elapsed_ms": 0.7855000003473833,
+          "elapsed_ms": 0.6664999964414164,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4453,7 +4453,7 @@
             "handover_by": "2029-01-10",
             "wants_visit": true
           },
-          "elapsed_ms": 2.397900003415998,
+          "elapsed_ms": 1.6261000055237673,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4476,7 +4476,7 @@
             "cadence": "quarterly",
             "installment_max": 298000
           },
-          "elapsed_ms": 1.3343000027816743,
+          "elapsed_ms": 1.7246999996132217,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4499,7 +4499,7 @@
             "down_max": 1400000,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.7668000034755096,
+          "elapsed_ms": 0.6554999999934807,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4516,7 +4516,7 @@
             "down_max": 1400000,
             "bedrooms": 2
           },
-          "elapsed_ms": 0.11369999992894009,
+          "elapsed_ms": 0.17079999815905467,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -4540,7 +4540,7 @@
             "bedrooms": 2,
             "handover_by": "2029-03-15"
           },
-          "elapsed_ms": 0.9307000000262633,
+          "elapsed_ms": 5.046600002970081,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4562,7 +4562,7 @@
             "cadence": "quarterly",
             "installment_max": 260000
           },
-          "elapsed_ms": 1.8506999986129813,
+          "elapsed_ms": 1.320399998803623,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4585,7 +4585,7 @@
             "installment_max": 300000,
             "wants_visit": true
           },
-          "elapsed_ms": 1.9421999968471937,
+          "elapsed_ms": 2.7145999993081205,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4610,7 +4610,7 @@
             "price_max": 9500000,
             "bedrooms": 3
           },
-          "elapsed_ms": 2.3700999954598956,
+          "elapsed_ms": 1.1838999998872168,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4630,7 +4630,7 @@
           "clarification": false,
           "incomplete": false,
           "fields": {},
-          "elapsed_ms": 0.046200002543628216,
+          "elapsed_ms": 0.03790000482695177,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4653,7 +4653,7 @@
             "bedrooms": 2,
             "wants_visit": true
           },
-          "elapsed_ms": 0.8622999957879074,
+          "elapsed_ms": 1.3883999999961816,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4675,7 +4675,7 @@
             "installment_max": 315000,
             "handover_by": "2029-12-31"
           },
-          "elapsed_ms": 2.1206000019446947,
+          "elapsed_ms": 4.401400001370348,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4700,7 +4700,7 @@
             "wants_visit": false,
             "handover_by": "2029-05-15"
           },
-          "elapsed_ms": 2.4164999995264225,
+          "elapsed_ms": 10.588199998892378,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4723,7 +4723,7 @@
             "down_max": 3500000,
             "price_max": 18000000
           },
-          "elapsed_ms": 2.569600001152139,
+          "elapsed_ms": 1.7880000013974495,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4747,7 +4747,7 @@
             "bedrooms": 2,
             "down_max": 950000
           },
-          "elapsed_ms": 1.0427000015624799,
+          "elapsed_ms": 0.9378000031574629,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4769,7 +4769,7 @@
           "fields": {
             "installment_max": 260000
           },
-          "elapsed_ms": 0.4493000014917925,
+          "elapsed_ms": 0.4476999965845607,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4785,7 +4785,7 @@
           "fields": {
             "installment_max": 260000
           },
-          "elapsed_ms": 0.11639999866019934,
+          "elapsed_ms": 0.4927000045427121,
           "tokens": null,
           "error": "Invalid or unsupported extraction",
           "provider_response": false,
@@ -4810,7 +4810,7 @@
             "down_max": 1250000,
             "price_max": 10100000
           },
-          "elapsed_ms": 1.1888000008184463,
+          "elapsed_ms": 1.3323000021046028,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4833,7 +4833,7 @@
             "wants_visit": false,
             "handover_by": "2030-02-01"
           },
-          "elapsed_ms": 2.7533000029507093,
+          "elapsed_ms": 1.7270000025746413,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4858,7 +4858,7 @@
             "bedrooms": 2,
             "handover_by": "2029-02-01"
           },
-          "elapsed_ms": 1.1668000006466173,
+          "elapsed_ms": 4.365299995697569,
           "tokens": null,
           "error": null,
           "provider_response": false,
@@ -4881,7 +4881,7 @@
             "cadence": "quarterly",
             "installment_max": 345000
           },
-          "elapsed_ms": 1.7555999947944656,
+          "elapsed_ms": 1.2717999998130836,
           "tokens": null,
           "error": null,
           "provider_response": false,

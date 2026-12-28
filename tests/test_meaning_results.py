@@ -3,8 +3,10 @@
 import csv
 import json
 
-from evals.fieldwise_run import PAYMENT, REPORTS, load
-from evals.run import ACTIONS
+import pytest
+
+from evals.fieldwise_run import REPORTS, load
+from evals.run import ACTIONS, ROOT
 
 
 def _rows(stem):
@@ -22,9 +24,10 @@ def _check_promotion(row, label):
         assert label["action"] == "ready", row["id"]
 
 
-def test_payment_replay_recovers_buyers_with_unchanged_controls():
-    _, gold = load(PAYMENT)
-    old, new = _rows("payment"), _rows("payment_meaning_replay")
+@pytest.mark.parametrize("source,revision", [("payment", "meaning"), ("meaning", "intent")])
+def test_replay_recovers_buyers_with_unchanged_controls(source, revision):
+    _, gold = load(ROOT / "evals" / source)
+    old, new = _rows(source), _rows(f"{source}_{revision}_replay")
     for mode in ("baseline", "live", "phase21"):
         for original, replay in zip(old[mode], new[mode], strict=True):
             assert original["id"] == replay["id"]
@@ -42,18 +45,17 @@ def test_payment_replay_recovers_buyers_with_unchanged_controls():
     assert newly_ready
 
 
-def test_every_fresh_decision_is_paired_and_ready_profiles_are_supported():
-    from evals.fieldwise_run import MEANING
-
-    cases, gold = load(MEANING)
-    results = _rows("meaning")
-    with (REPORTS / "meaning_actions.csv").open(encoding="utf8") as file:
+@pytest.mark.parametrize("dataset,previous", [("meaning", "02b9610"), ("intent", "9b7b7b5")])
+def test_every_fresh_decision_is_paired_and_ready_profiles_are_supported(dataset, previous):
+    cases, gold = load(ROOT / "evals" / dataset)
+    results = _rows(dataset)
+    with (REPORTS / f"{dataset}_actions.csv").open(encoding="utf8") as file:
         comparisons = list(csv.DictReader(file))
     assert len(comparisons) == 100
     for i, (case, pair) in enumerate(zip(cases, comparisons, strict=True)):
         key = case["id"]
         assert pair["id"] == key and pair["expected"] == gold[key]["action"]
-        assert pair["02b9610"] in ACTIONS
+        assert pair[previous] in ACTIONS
         for column, mode in (("baseline", "baseline"), ("live", "live"),
                              ("phase21", "phase21"), ("current", "hybrid")):
             row = results[mode][i]
@@ -62,3 +64,24 @@ def test_every_fresh_decision_is_paired_and_ready_profiles_are_supported():
         for turn, label in zip(results["hybrid"][i]["turns"], gold[key]["turns"], strict=True):
             for field, value in turn["fields"].items():
                 assert label["fields"][field] == value, (key, field)
+
+
+def test_ai_led_ready_decisions_have_an_affordable_listing():
+    """Independently check whole-pound limits on every ready turn."""
+    units = json.loads((ROOT / "data/units.json").read_text("utf8"))
+    for stem in ("meaning_intent_replay", "intent"):
+        for row in _rows(stem)["hybrid"]:
+            for turn in row["turns"]:
+                if turn["action"] != "ready":
+                    continue
+                buyer = turn["fields"]
+                assert any(
+                    unit["available"] and unit["fees"] == unit["balloon"] == 0
+                    and unit["schedule"] == "equal" and unit["periods"] > 0
+                    and all(unit[k] == buyer[k] for k in ("district", "bedrooms", "cadence"))
+                    and unit["handover"] <= buyer["handover_by"]
+                    and unit["price"] <= buyer["price_max"] and unit["down"] <= buyer["down_max"]
+                    and (unit["price"] - unit["down"]) % unit["periods"] == 0
+                    and unit["price"] - unit["down"] <= buyer["installment_max"] * unit["periods"]
+                    for unit in units
+                ), row["id"]

@@ -9,6 +9,7 @@ _PREVIOUS_CODE = "bc91dc6fed20dcf3827bb74b54a5e0be8168c747820be5343e300a9e0e9e8d
 _TRANSFER_CODE = "d692dd6b3982fcce7776ce2a174b3a927a87792d273a0604fc4442e11d27517c"
 _EGYPTIAN_CODE = "e4f113b6d7576cb8f0676d59b510e898b2a848586e9ca9e0477092229cc19e0f"
 _PAYMENT_CODE = "16abcd7ac7730dc6dc39b5886d94cb553e379df3fc0a03c9f8fb5bf75ca736bb"
+_MEANING_CODE = "cd50bf7d756c903e63b07d5f90a5229c216c517d1d366a1da7914e64d8e45286"
 
 
 def test_fieldwise_uses_small_cohort_quotas(tmp_path):
@@ -57,20 +58,27 @@ def test_models_resume_separately_and_suppress_opt_out(sample, monkeypatch):
         sample.main(["capture", "--model", sample.MODELS[0]])
 
 
-def test_meaning_export_requires_matching_ids_from_all_controls(sample, monkeypatch):
+@pytest.mark.parametrize("dataset,archive,revision", [
+    ("meaning", "PAYMENT", "02b9610"),
+    ("intent", "MEANING", "9b7b7b5"),
+])
+def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dataset, archive, revision):
     import csv
     import hashlib
     from scripts import compare_previous
 
     monkeypatch.setenv("MODEL_ID", sample.MODEL)
     monkeypatch.setattr(sample.extract, "_live", lambda *a: {"facts": [], "unresolved": True})
-    sample.main(["capture", "--meaning"])
-    sample.main(["report", "--meaning"])
+    sample.main(["capture", f"--{dataset}"])
+    sample.main(["report", f"--{dataset}"])
     # Use a disposable module directory so this test never needs a Git checkout.
     monkeypatch.setattr(compare_previous.desk, "__file__", str(sample.REPORTS / "__init__.py"))
-    monkeypatch.setattr(compare_previous, "PAYMENT", hashlib.sha256(b"").hexdigest())
+    monkeypatch.setattr(compare_previous, archive, hashlib.sha256(b"").hexdigest())
     monkeypatch.setattr(compare_previous, "digest", sample.digest)
-    report = sample.REPORTS / "meaning.json"
+    report = sample.REPORTS / f"{dataset}.json"
+    if dataset == "meaning":
+        # The archive replay consumes the original release report.
+        (sample.REPORTS / "meaning_intent_replay.json").rename(report)
     data = json.loads(report.read_text("utf8"))
     for mode, action in [("baseline", "ask"), ("live", "review"), ("phase21", "nurture")]:
         data["results"][mode][0]["action"] = action
@@ -79,16 +87,16 @@ def test_meaning_export_requires_matching_ids_from_all_controls(sample, monkeypa
     # should still receive exactly the same eligible prefixes as the others.
     monkeypatch.setattr(sample.capture, "is_stop_request", lambda *a, **k: False)
     monkeypatch.setattr("evals.inference.is_stop_request", lambda *a, **k: False)
-    compare_previous.compare(meaning=True)
-    with (sample.REPORTS / "meaning_actions.csv").open(encoding="utf8") as source:
+    compare_previous.compare(**{dataset: True})
+    with (sample.REPORTS / f"{dataset}_actions.csv").open(encoding="utf8") as source:
         assert list(csv.reader(source)) == [
-            ["id", "expected", "baseline", "live", "phase21", "02b9610", "current"],
+            ["id", "expected", "baseline", "live", "phase21", revision, "current"],
             ["one", "stopped", "ask", "review", "nurture", "stopped", "stopped"],
         ]
     data["results"]["phase21"][0]["id"] = "other"
     report.write_text(json.dumps(data), "utf8")
     with pytest.raises(SystemExit, match="Unpaired"):
-        compare_previous.compare(meaning=True)
+        compare_previous.compare(**{dataset: True})
 
 
 def test_paired_field_metrics_distinguish_loss_error_and_invention(sample):
@@ -137,7 +145,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise_meaning_replay.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_intent_replay.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -158,15 +166,16 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise_meaning_replay.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout_meaning_replay.md").read_text("utf8")
-    assert "fieldwise_holdout_meaning_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_intent_replay.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_intent_replay.md").read_text("utf8")
+    assert "fieldwise_holdout_intent_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_holdout_meaning_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_payment_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_arabic_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_development.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
-    assert "Revised fieldwise hybrid" in report
+    assert "AI-led hybrid" in report
     assert "New reviews relative to Phase 21" in report
 
 
@@ -257,10 +266,17 @@ def test_payment_scores():
 
 
 def test_meaning_scores():
-    from evals.fieldwise_run import MEANING, PAYMENT, versions
+    from evals.fieldwise_run import MEANING, PAYMENT
 
-    _verify_scores(MEANING, 100, versions()["code"])
-    _verify_scores(PAYMENT, 60, versions()["code"], "_meaning_replay")
+    _verify_scores(MEANING, 100, _MEANING_CODE)
+    _verify_scores(PAYMENT, 60, _MEANING_CODE, "_meaning_replay")
+
+
+def test_intent_scores():
+    from evals.fieldwise_run import INTENT, MEANING, versions
+
+    _verify_scores(INTENT, 100, versions()["code"])
+    _verify_scores(MEANING, 100, versions()["code"], "_intent_replay")
 
 
 def _verify_scores(data, population, code, suffix=""):

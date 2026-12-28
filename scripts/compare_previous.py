@@ -16,10 +16,13 @@ PREVIOUS = "4f894e9aedb1a1278444a62ca3e3e592137396939b164b16ee871f6a4533a781"
 TRANSFER = "a77501702e6ce80c15ed8f66571d986c2e5527fe03b54547f762753a098c3e50"
 EGYPTIAN = "8294ffa5f079f65edbe4cfd28e830aec97867e98f7ce8bc208870780d79cdcf0"
 PAYMENT = "b75610ac0bad4ae21989ac1850f5d02e1f01fea681a7bf8977ad5d2c420d4ad6"
+MEANING = "897ed80cda1f33d5ab46003a320c8fd405d3f2759bdaabf5b34763b109122990"
 
 
-def compare(*, egyptian=False, payment=False, meaning=False):
-    if meaning:
+def compare(*, egyptian=False, payment=False, meaning=False, intent=False):
+    if intent:
+        revision, expected, dataset = "9b7b7b5", MEANING, runner.INTENT
+    elif meaning:
         revision, expected, dataset = "02b9610", PAYMENT, runner.MEANING
     elif payment:
         revision, expected, dataset = "2d797b7", EGYPTIAN, runner.PAYMENT
@@ -32,7 +35,7 @@ def compare(*, egyptian=False, payment=False, meaning=False):
     if hashlib.sha256(manifest.encode()).hexdigest() != expected:
         raise SystemExit(f"Expected src/desk from {revision}. See evals/README.md for the replay command.")
 
-    if meaning:
+    if meaning or intent:
         # Keep intake constant. "desk" points at the verified archive, while
         # "src.desk" resolves to the evaluator checkout's suppression policy.
         from src.desk.store import is_stop_request
@@ -74,4 +77,5 @@ if __name__ == "__main__":
     dataset.add_argument("--egyptian", action="store_true")
     dataset.add_argument("--payment", action="store_true")
     dataset.add_argument("--meaning", action="store_true")
+    dataset.add_argument("--intent", action="store_true")
     compare(**vars(parser.parse_args()))

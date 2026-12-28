@@ -48,7 +48,7 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
 
         candidates, rejected = verify(text, facts)
         if model_led or profile.get("review") or rejected or incomplete:
-            candidates, rejected = assess(text, facts)
+            candidates, rejected = assess(text, facts, model_complete=model_led and not incomplete)
     elif selective:
         from desk.selective import verify
 

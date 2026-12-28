@@ -9,6 +9,7 @@ from desk.grounding import _FILLER, _MEDIA
 from desk.hybrid import _UNSAFE
 from desk.ledger import changed_subject
 from desk.pending import pending
+from desk.proposal import listing_price, supports
 from desk.qualification import covered
 from desk.ready_evidence import clauses, confirms
 from desk.risk_home import _AREA, _NEGATIVE
@@ -108,7 +109,7 @@ def aside(text: str) -> bool:
     )
 
 
-def assess(text: str, proposed: list[Fact], *, strict=False) -> tuple[list[Fact], bool]:
+def assess(text: str, proposed: list[Fact], *, strict=False, model_complete=False) -> tuple[list[Fact], bool]:
     """Rebuild the accepted set from whole clauses, rejecting competing values."""
     if phone_like(text) or _UNSAFE.search(text) or unsafe(text) or changed_subject(text):
         return [], True
@@ -135,7 +136,13 @@ def assess(text: str, proposed: list[Fact], *, strict=False) -> tuple[list[Fact]
         ):
             continue
         matching = [f for f in proposed if f.quote in part]
+        if model_complete and listing_price(part):
+            disputed.add("price_max")
+            review = True
+            continue
         exact = confirms(part, matching)
+        if model_complete and not exact:
+            exact = supports(part, matching)
         candidates = matching if exact else covered(part) or matching
         if ((exact or _supported(part, candidates))
                 and (not strict or exact or _composed(part, candidates))

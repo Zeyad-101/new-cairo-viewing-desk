@@ -72,6 +72,12 @@ In “1.2m deposit و٢٩٥ ألف every three months”, the second amount has 
 
 ### Egyptian Arabic
 
+The [proposal verifier](../src/desk/proposal.py) lets Gemini identify what a phrase means when the existing parser cannot match the full clause. Gemini supplies the field, value, exact quote and an uncertainty flag. Python checks the quote against the original message and accounts for the surrounding words using vocabulary specific to that field. It does not call Gemini a second time. The worker checks the evidence again before saving it.
+
+For example, “شايل مليون وربع للمقدم” assigns EGP 1.25 million to the down payment. The same number described as an existing debt cannot establish affordability. Python recomputes the amount from the quote and requires installment amounts to agree with their quoted frequency. The [inventory matcher](../src/desk/match.py) calculates the actual payment. The [database tests](../tests/test_ai_financial_limits.py) challenge the worker with an inflated total, deposit or installment, swapped roles and a changed frequency.
+
+The additional verification path requires a complete model proposal. A missing quote, a conflicting amount or a condition the verifier cannot account for prevents automatic approval. This can send valid inquiries to review, especially when a buyer combines several payment roles in one phrase.
+
 The field-level policy checks the meaning of each proposed value in its surrounding clause. It can bind a location and bedroom count in either order, keep a companion attached to a viewing request and distinguish a payment frequency from the amount. It checks compound numbers against the original quote before normalizing the surrounding words. A question about a price cannot supply a budget.
 
 For example, “لسه محددتش القسط” leaves the installment open. “كل ٣ شهور أقدر أسدد ٣٢٠ ألف” supplies both the amount and frequency. The worker can now close that review if the remaining evidence agrees. If the earlier message also required a garage, a consultant still has to check that condition. The [worker tests](../tests/test_semantic_recovery.py) exercise both paths and check the saved quotes in PostgreSQL.

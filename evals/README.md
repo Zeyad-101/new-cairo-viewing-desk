@@ -18,6 +18,29 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## AI-led verification and financial limits
+
+An independent author created [100 new Egyptian Arabic conversations](intent/cases.jsonl) by combining and shuffling synthetic phrases. There are 68 single messages, 30 two-turn exchanges and two three-turn exchanges. The author checked the [labels](intent/gold.jsonl) against inventory and screened for near duplicates across 1,486 earlier conversations. The [previous 100](../reports/meaning_intent_replay.md) informed development and are reported separately.
+
+Of the 100 new buyers, 34 qualify, 24 need review, 20 have no matching unit, ten need a question, six decline a visit and six opt out. The no-match cases isolate price, deposit, installment, payment frequency, handover date and bedroom count. Some limits are exactly one pound below the requirement. The thresholds and phrasing are deliberately controlled, so these scores cannot estimate conversion rates.
+
+The [paired final actions](../reports/intent_actions.csv) cover rules (`baseline`), strictly validated Gemini (`live`), Phase 21, the archived hybrid (`9b7b7b5`) and the AI-led hybrid (`current`). The [detailed report](../reports/intent.md) also shows Phase 20. The archived policy runs from a verified copy of its Python package. All policies use the same buyer histories, opt-out filter and inventory. The model-backed policies share replies when they request the same history.
+
+The initial Gemini 3.1 Flash-Lite capture stopped at 28 of 128 eligible histories when its daily quota ran out. The fresh comparison uses a separate Gemini 3.5 Flash-Lite capture throughout. The older development replay still uses its original Gemini 3.1 Flash-Lite responses. Compare policies within each dataset.
+
+To verify scores and affordability offline, run `uv run --frozen pytest tests/test_meaning_results.py tests/test_fieldwise_run.py`. To repeat the live benchmark in PowerShell, use a separate checkout with an ignored `.env.live`. Only capture sends synthetic messages to Gemini and consumes quota. Provider replies can change.
+
+```powershell
+$env:MODEL_ID='gemini-3.5-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --intent --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --intent --model $env:MODEL_ID
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-9b7b7b5.zip 9b7b7b5 src/desk
+Expand-Archive dist/previous-9b7b7b5.zip dist/previous-9b7b7b5 -Force
+$env:PYTHONPATH="dist/previous-9b7b7b5/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous --intent
+```
+
 ## Semantic validation in Egyptian Arabic
 
 The [100 synthetic conversations](meaning/cases.jsonl) include 64 single messages, 34 two-turn exchanges and two three-turn exchanges. An independent author combined phrases and conversation layouts, checked the [labels](meaning/gold.jsonl) against inventory and screened for near duplicates across 1,386 earlier scripts. The sample deliberately includes 34 qualified buyers, 24 mandatory reviews, 20 no-match cases, ten missing details, six declined viewings and six opt-outs. Eleven mandatory reviews contain all eight profile fields. This tests whether a condition outside the profile can still block a viewing.
@@ -26,7 +49,7 @@ The [paired decisions](../reports/meaning_actions.csv) align the rules (`baselin
 
 All policies use the same opt-out filter. During dataset review the original intake missed “مش عايز أي رسائل تاني”. The corrected rule suppresses that message before qualification. The initial capture had already scheduled the synthetic history. The comparison excludes that reply and retains all 100 conversations. The archive check verifies the earlier Python package before applying the shared intake filter. The [payment replay](../reports/payment_meaning_replay.md) uses earlier messages that informed development.
 
-Run `uv run --frozen pytest tests/test_meaning_results.py tests/test_fieldwise_run.py` to verify the public results offline. To repeat the live comparison in a separate checkout, configure an ignored `.env.live` and use PowerShell. Only capture sends synthetic messages to Gemini and consumes quota. Fresh replies can change the scores.
+Run `uv run --frozen pytest tests/test_meaning_results.py tests/test_fieldwise_run.py` to verify the public results offline. To repeat the original live comparison, use a separate checkout at `9b7b7b5`, configure an ignored `.env.live` and use PowerShell. The current `report --meaning` command writes a development replay.
 
 ```powershell
 $env:MODEL_ID='gemini-3.1-flash-lite'
