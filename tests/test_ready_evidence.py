@@ -102,3 +102,45 @@ def test_joint_search_and_explicit_area_preference(clause, values):
     checked, review = assess(clause, facts, strict=True)
     assert not review and {f.field: f.value for f in checked} == {k: v for k, v, _ in values}
     assert assess(clause + " only with a balcony", facts, strict=True)[1]
+
+
+@pytest.mark.parametrize("text,amount,frequency", [
+    ("EGP 315,000 each quarter works", "315,000", "each quarter"),
+    ("315k every 3 months is fine", "315k", "every 3 months"),
+    ("بالنسبة للقسط آخري ٣١٥ ألف ربع سنوي", "٣١٥ ألف", "ربع سنوي"),
+    ("نقدر ندفع ٣١٥ ألف كل تلات شهور", "٣١٥ ألف", "كل تلات شهور"),
+])
+def test_normalize_installment_context_without_changing_quotes(text, amount, frequency):
+    facts = [Fact(field="installment_max", value=315000, quote=amount),
+             Fact(field="cadence", value="quarterly", quote=frequency)]
+    assert assess(text, facts, strict=True) == (facts, False)
+    for tail in (" if approved", " for school fees", " or monthly", "؟"):
+        assert assess(text + tail, facts, strict=True)[1]
+    assert assess(text, [facts[0], facts[1].model_copy(update={"value": "monthly"})], strict=True)[1]
+
+
+def test_joint_request_keeps_the_buyer_and_their_companion_together():
+    text = "My partner and I want to book a viewing for a three-bedroom in Fifth Settlement."
+    facts = [Fact(field="district", value="fifth_settlement", quote="Fifth Settlement"),
+             Fact(field="bedrooms", value=3, quote="three-bedroom"),
+             Fact(field="wants_visit", value=True, quote="book a viewing")]
+    assert assess(text, facts, strict=True) == (facts, False)
+    assert assess(text.replace("and I", "and another buyer"), facts, strict=True)[1]
+
+
+def test_payment_intro_requires_immediate_schedule():
+    facts = [Fact(field="installment_max", value=285000, quote="285,000"),
+             Fact(field="cadence", value="quarterly", quote="per quarter")]
+    assert assess("About the installments, 285,000 EGP per quarter works.", facts, strict=True) == (facts, False)
+    assert assess("About the installments, 285,000 EGP deposit.", facts, strict=True)[1]
+
+
+def test_emphasis_requires_preceding_verified_limit():
+    price = Fact(field="price_max", value=9800000, quote="9.8m")
+    assert assess("9.8m total. That's my limit.", [price], strict=True) == ([price], False)
+    assert assess("That's my limit. 9.8m total.", [price], strict=True)[1]
+
+
+@pytest.mark.parametrize("statement", ["290k quarterly.", "Budget 10m."])
+def test_courtesy_does_not_hide_a_retraction(statement):
+    assert assess(statement + " Thanks. Scratch that.", []) == ([], True)

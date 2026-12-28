@@ -18,11 +18,27 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Viewing readiness
+
+The [60 original conversations](fieldwise_holdout/cases.jsonl) became development examples after the first failure analysis. The [first revision](../reports/readiness.md) then ran on 36 new conversations. Its 2/12 ready recall prompted further work on installment limits and joint viewing requests. The latest [60-case replay](../reports/fieldwise_holdout_replay.md) and [36-case replay](../reports/readiness_replay.md) reuse the original Gemini responses.
+
+Only the [24 confirmation conversations](confirmation/cases.jsonl) were held back from both rounds of development. Each language group has three ready buyers and one example of each other action. A separate agent checked the labels against inventory and screened the scripts for overlap with all 1,236 earlier conversations. The model saw buyer messages only. All model-backed policies used the same response for each shared history. The [comparison](../reports/confirmation.md) measures the complete workflows, including their different validators.
+
+Verify the public scores offline with `uv run --frozen pytest tests/test_fieldwise_run.py tests/test_readiness_report.py`. To collect new responses, use the private model configuration below. Capture consumes quota and resumes from private checkpoints. Reporting writes the public predictions and Markdown summary.
+
+```powershell
+$env:MODEL_ID='gemini-3.1-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --confirmation --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --confirmation --model $env:MODEL_ID
+```
+
+For development replays use `--readiness` or `--holdout` instead of `--confirmation` in both commands. Those files end in `_replay` to keep the original results intact.
+
 ## Phase 22 field-level evidence recovery
 
 We used two independent sets of 60 buyers. Each includes 20 buyers per language group and 45 multi-turn conversations. We checked overlap across all 1,200 scripts, including 1,080 from earlier phases, and reviewed each set of labels before scoring.
 
-The [first set](fieldwise/cases.jsonl) exposed field losses in the first implementation. Its [historical scores](../reports/fieldwise.json) preserve that version's predictions. The revised implementation used a separate [holdout](fieldwise_holdout/cases.jsonl) with 108 buyer messages. The [holdout report](../reports/fieldwise_holdout.md) is the comparison for the current code. The two runs use different scripts, so compare policies within each run.
+The [first set](fieldwise/cases.jsonl) exposed field losses in the first implementation. Its [historical scores](../reports/fieldwise.json) preserve that version's predictions. The revised implementation used a separate [holdout](fieldwise_holdout/cases.jsonl) with 108 buyer messages. The [holdout report](../reports/fieldwise_holdout.md) records the original Phase 22 comparison. The two runs use different scripts, so compare policies within each run.
 
 After the first holdout score, a separate safety review found that a rejected district could qualify a buyer. We added eight regression cases, tightened the housing checks and replayed the identical saved responses. The broader safeguard reduced correct field observations from 442 to 440 out of 548. One more conversation entered review before its last turn. Final action accuracy stayed at 20 out of 60. The published holdout results include this safety revision.
 
@@ -30,7 +46,7 @@ The [comparison](../reports/fieldwise.md) counts a known field once per turn, in
 
 The benchmark replays the same Gemini responses across all model-backed policies. Phase 21 is rerun on these scripts with the same model. Its earlier published score came from a different sample and model. Scripts follow a fixed sequence even if a policy asks a different question.
 
-Verify both sets of public scores offline with `uv run --frozen pytest tests/test_fieldwise_run.py`. To collect another sample on the holdout with private credentials in `.env.live`, use PowerShell. Capture uses provider quota and resumes private checkpoints by dataset and model. Reporting runs offline. Omitting `--holdout` runs the current policy on the first set and replaces its historical report.
+Verify both sets of public scores offline with `uv run --frozen pytest tests/test_fieldwise_run.py`. To collect another sample on the holdout with private credentials in `.env.live`, use PowerShell. Capture uses provider quota and resumes private checkpoints by dataset and model. Reporting runs offline. Omitting `--holdout` runs the current policy on the first set and writes a separate replay report.
 
 ```powershell
 $env:MODEL_ID='gemini-3.1-flash-lite'

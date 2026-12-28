@@ -4,13 +4,13 @@ import re
 from collections import Counter
 
 from desk.answers import phone_like
-from desk.ready_evidence import clauses, confirms
 from desk.fields import Fact, _DIGITS
 from desk.grounding import _FILLER, _MEDIA
 from desk.hybrid import _UNSAFE
 from desk.ledger import changed_subject
 from desk.pending import pending
 from desk.qualification import covered
+from desk.ready_evidence import clauses, confirms
 from desk.risk_home import _AREA, _NEGATIVE
 from desk.risk_money import _AMOUNT
 from desk.selective import _ASIDE, _BACKGROUND, find_issue, unsafe, verify
@@ -60,8 +60,6 @@ def dependent(text: str) -> bool:
 
 
 def _supported(part, facts):
-    if confirms(part, facts):
-        return True
     if not facts or verify(part, facts) != (facts, False):
         return False
     # A buyer can retract a location or date after naming it. A negative
@@ -115,14 +113,28 @@ def assess(text: str, proposed: list[Fact], *, strict=False) -> tuple[list[Fact]
     review = False
     previous = set()
     conditional = False
+    schedule_due = False
     for part in clauses(text):
-        if not part or aside(part):
+        if not part:
+            continue
+        if schedule_due:
+            schedule_due = False
+            if not confirms(part, [f for f in proposed if f.quote in part and f.field in _PAIR]):
+                review = True
+        if aside(part):
+            continue
+        if re.fullmatch(r"(?:about|regarding) (?:the |my |our )?instal{1,2}ments|بالنسبة للقسط", part, re.I):
+            schedule_due = True
+            continue
+        if previous and previous <= _MONEY and re.fullmatch(
+            r"that(?:'s|’s| is) (?:my|our) (?:absolute )?(?:limit|ceiling|maximum)", part, re.I
+        ):
             continue
         matching = [f for f in proposed if f.quote in part]
-        local = covered(part)
-        candidates = matching if confirms(part, matching) else local or matching
-        if (_supported(part, candidates)
-                and (not strict or confirms(part, candidates) or _composed(part, candidates))
+        exact = confirms(part, matching)
+        candidates = matching if exact else covered(part) or matching
+        if ((exact or _supported(part, candidates))
+                and (not strict or exact or _composed(part, candidates))
                 and not (part.endswith(("?", "؟")) and any(f.field in _MONEY for f in candidates))):
             previous = {f.field for f in candidates}
             if conditional:
@@ -155,4 +167,4 @@ def assess(text: str, proposed: list[Fact], *, strict=False) -> tuple[list[Fact]
     if disputed & _PAIR or (counts.keys() & _PAIR and not _PAIR <= counts.keys()):
         disputed.update(_PAIR)
     safe = [f for f in accepted if f.field not in disputed]
-    return safe, review or bool(disputed) or not safe
+    return safe, review or schedule_due or bool(disputed) or not safe

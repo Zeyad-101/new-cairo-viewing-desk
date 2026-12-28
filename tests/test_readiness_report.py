@@ -27,10 +27,10 @@ def test_readiness_keeps_capture_and_report_separate(tmp_path, monkeypatch):
     runner.main(["report", "--readiness"])
     assert datasets == ["readiness", "readiness"]
     assert (tmp_path / ".captures/readiness").is_dir()
-    report = (tmp_path / "readiness.md").read_text("utf8")
+    report = (tmp_path / "readiness_replay.md").read_text("utf8")
     assert "Revised fieldwise hybrid" in report and "Phase 22 hybrid" not in report
-    assert "readiness.json" in report
-    assert json.loads((tmp_path / "readiness.json").read_text("utf8"))["dataset"] == "readiness"
+    assert "readiness_replay.json" in report
+    assert json.loads((tmp_path / "readiness_replay.json").read_text("utf8"))["dataset"] == "readiness"
     with pytest.raises(SystemExit, match="Incomplete capture"):
         runner.main(["report", "--holdout"])
     with pytest.raises(SystemExit) as error:

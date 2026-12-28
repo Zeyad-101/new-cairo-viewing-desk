@@ -177,7 +177,14 @@ def test_published_fieldwise_holdout_scores():
 def test_published_readiness_scores():
     from evals.fieldwise_run import READINESS, versions
 
-    _verify_scores(READINESS, 36, versions()["code"])
+    _verify_scores(READINESS, 36, "5527072d2140c01eb4758e2d3e0598fb08b152e07a19291532f042a0fa5639b6")
+    _verify_scores(READINESS, 36, versions()["code"], "_replay")
+
+
+def test_confirmation_scores():
+    from evals.fieldwise_run import CONFIRMATION, versions
+
+    _verify_scores(CONFIRMATION, 24, versions()["code"])
 
 
 def test_revised_holdout_replay():

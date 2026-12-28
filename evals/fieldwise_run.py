@@ -21,6 +21,7 @@ from evals.stateful_run import exits
 DATA = ROOT / "evals/fieldwise"
 HOLDOUT = ROOT / "evals/fieldwise_holdout"
 READINESS = ROOT / "evals/readiness"
+CONFIRMATION = ROOT / "evals/confirmation"
 MODELS = (MODEL, "gemini-3.1-flash-lite")
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase20": "Phase 20 hybrid",
          "phase21": "Phase 21 hybrid", "hybrid": "Phase 22 hybrid"}
@@ -65,7 +66,7 @@ def render(record):
     names = NAMES
     if record.get("revised"):
         title = "Recognizing buyers who qualify for a viewing"
-        if stem != READINESS.name:
+        if stem != (CONFIRMATION.name if record.get("iteration") == 2 else READINESS.name):
             title += " (development replay)"
             stem += "_replay"
         names = NAMES | {"hybrid": "Revised fieldwise hybrid"}
@@ -140,14 +141,14 @@ def write_report(cases, gold, responses, *, population, model, data=DATA):
                             if r["id"] in initial), len(initial)]
     metrics["baseline"]["tokens"] = 0
     record = {
-        "model": model, "population": population, "dataset": data.name, "revised": True,
+        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 2,
         "versions": {"code": versions()["code"], "prompts/qualify.txt": digest(PROMPTS["standard"]),
                      **{key: digest(data / key) for key in ("cases.jsonl", "gold.jsonl")}},
         "prefixes": len(responses), "attempts": sum(r["attempts"] for r in responses.values()),
         "metrics": metrics, "common_review": common, "results": rows,
     }
     markdown = render(record)
-    stem = data.name if data == READINESS else data.name + "_replay"
+    stem = data.name if data == CONFIRMATION else data.name + "_replay"
     (REPORTS / f"{stem}.json").write_text(json.dumps(record, indent=2) + "\n", "utf8")
     (REPORTS / f"{stem}.md").write_text(markdown, "utf8")
     print(markdown)
@@ -165,6 +166,8 @@ def main(argv=None):
                              help="Use the original fieldwise holdout")
         dataset.add_argument("--readiness", dest="data", action="store_const", const=READINESS,
                              help="Use the fresh viewing readiness benchmark")
+        dataset.add_argument("--confirmation", dest="data", action="store_const", const=CONFIRMATION,
+                             help="Use the independent confirmation set")
         command.set_defaults(data=DATA)
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     report.add_argument("--complete-only", action="store_true",

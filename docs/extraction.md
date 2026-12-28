@@ -66,6 +66,8 @@ The buyer's first answer can use the last delivered question for context. The de
 
 The worker still has to account for every open decision before resuming qualification. For instance, a request for photos between a deferred budget and a later labeled price cannot settle the budget itself. The [field tests](../tests/test_fieldwise.py) cover both the replay and database paths.
 
+A complete model reply can fail the whole-message check even when each clause has enough evidence. The [second check](../src/desk/ready_evidence.py) verifies quotes, amounts and frequencies against the surrounding clause. It cannot override a model response marked unresolved. A later verified payment schedule can settle “Still figuring out installments.” An unrelated requirement such as “Need a lift” keeps the review open. [Regression tests](../tests/test_ready_evidence.py) cover both outcomes through the worker and evaluator.
+
 ## Conversation state and review recovery
 
 Phase 21 is opt-in. Set `EXTRACT_MODE=hybrid` and `HYBRID_POLICY=stateful` in your private worker environment. The benchmark used `MODEL_ID=gemini-3.5-flash-lite`. Rebuild with `uv run --frozen python scripts/bootstrap.py`.

@@ -122,6 +122,8 @@ def load(root: Path = _ROOT, *, verify: bool = True) -> tuple[list[dict], dict[s
               else _QUOTAS)
     if root.name == "readiness":
         quotas = {"ready": 4, "ask": 2, "review": 2, "no_match": 2, "nurture": 1, "stopped": 1}
+    if root.name == "confirmation":
+        quotas = dict.fromkeys(_QUOTAS, 1) | {"ready": 3}
     for language, observed in counts.items():
         if observed != quotas:
             raise ValueError(f"Wrong action counts for {language}: {observed}")

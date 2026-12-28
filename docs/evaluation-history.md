@@ -2,7 +2,13 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest holdout](../reports/fieldwise_holdout.md)
+[Back to Midan](../README.md) · [Latest holdout](../reports/confirmation.md)
+
+## What happened to the 15 missed buyers?
+
+All 15 ended in review. Three already had eight correct fields. Midan could not connect a later answer to an earlier open question. The other 12 lost at least one fact during validation, often a deposit or viewing request.
+
+The revised workflow recognized [11 of 15 on replay](../reports/fieldwise_holdout_replay.md). On a separate set of 36 conversations the [first revision](../reports/readiness.md) identified 2 of 12. After work on payment wording and joint requests, the [same cases](../reports/readiness_replay.md) yielded 7 of 12. Both sets informed development. The [independent comparison](../reports/confirmation.md) uses a third set.
 
 ## Which details can a consultant keep when a buyer's reply is unclear?
 

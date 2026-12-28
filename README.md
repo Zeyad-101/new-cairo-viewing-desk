@@ -14,7 +14,7 @@ I built Midan to help a New Cairo property consultant qualify buyers in Egyptian
 
 | Problem | Design | Evidence |
 | --- | --- | --- |
-| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [60-conversation holdout](reports/fieldwise_holdout.md) |
+| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Independent comparison](reports/confirmation.md) |
 | A webhook can arrive twice or a worker can stop mid-task. | n8n retries with the same event ID. PostgreSQL tracks the work so a later worker can pick up an expired claim. | [Recovery workflow](workflows/drain.json) · [Restart tests](tests/test_flows.py) |
 | Two buyers can choose the same slot. | The consultant approves options. A database transaction decides which reservation succeeds. | [Booking code](src/desk/visits.py) · [Concurrency tests](tests/test_reservations.py) |
 
@@ -72,17 +72,27 @@ A buyer can say “10m. 1m down. Must include parking.” after a budget questio
 
 ## How well does it work?
 
-The rules baseline chose the correct final action in [119 of 120 scripted conversations](reports/evaluation.md). Those scripts used a controlled vocabulary. A separate set of 60 unfamiliar conversations exposed how often the system still needs help.
+I tested five workflows on [24 new synthetic conversations](evals/confirmation/cases.jsonl), eight each in Egyptian Arabic, English and a mix of both. Nine buyers met the financial and housing requirements and wanted a viewing. A “ready” decision lets a consultant offer a slot. It never books one automatically.
 
-| Approach | Correct actions | Correct fields across turns | Reviews | Ready buyers identified |
+| Workflow | Ready buyers found | False ready | Correct final actions | Sent to review |
 | --- | ---: | ---: | ---: | ---: |
-| Rules | 16/60 | 190/548 | 36 | 0/15 |
-| Gemini 3.1 Flash-Lite with strict validation | 16/60 | 70/548 | 51 | 0/15 |
-| Selective clarification | 23/60 | 486/548 | 46 | 1/15 |
-| Conversation state tracking | 23/60 | 428/548 | 46 | 1/15 |
-| Field-level recovery | 20/60 | 440/548 | 49 | 0/15 |
+| Rules | 1/9 | 0 | 8/24 | 16 |
+| Gemini with strict validation | 0/9 | 0 | 6/24 | 21 |
+| Selective clarification | 4/9 | 0 | 13/24 | 13 |
+| Conversation state tracking | 4/9 | 0 | 13/24 | 13 |
+| Revised field-level hybrid | 3/9 | 0 | 10/24 | 16 |
 
-Field-level recovery captured 46 of 51 installment schedules correctly. It still missed all 15 buyers who qualified for a viewing. **Keep a consultant in the loop.** The [full results](reports/fieldwise_holdout.md) include missed buyers, opt-outs, wrong values and model usage.
+The revised hybrid got **24 of 28 installment schedules** right across turns. It still missed six ready buyers. The two earlier hybrids made more correct decisions on this small sample. I’d keep consultant approval in place.
+
+All model-backed workflows shared responses from Gemini 3.1 Flash-Lite. The strict validator rejected 36 of 42 replies, so the Gemini row measures the model and that validator together. All five workflows honored all three opt-outs. [Full comparison](reports/confirmation.md) · [Predictions by conversation](reports/confirmation.json)
+
+### Why did the earlier version miss all 15 ready buyers?
+
+In the [original test](reports/fieldwise_holdout.md), 12 profiles lost at least one correct detail during validation. Three had every field right and still stayed in review. For example, one buyer couldn’t agree on an area, then wrote “Let's do Fifth Settlement.” Midan recorded the district but left the earlier question open.
+
+I changed the [evidence checks](src/desk/ready_evidence.py) to verify each clause separately and the [review logic](src/desk/ledger.py) to close a specific open question when a later message answers it. On the same Gemini responses, the revised workflow found [11 of the original 15 buyers](reports/fieldwise_holdout_replay.md) with no false-ready decisions.
+
+A second set of 36 conversations exposed more gaps in payment wording and joint viewing requests. The result went from [2/12 on first use](reports/readiness.md) to [7/12 on replay](reports/readiness_replay.md). Both sets informed development. Only the 24 conversations in the table above were held back for the final comparison.
 
 All buyers, listings and appointments are synthetic. The [market notes](docs/research/new-cairo.md) explain the pricing assumptions. The calendar and messaging are local simulations. Keep the demo on localhost because anyone with access can assume either role.
 
