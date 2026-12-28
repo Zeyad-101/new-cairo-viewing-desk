@@ -6,7 +6,7 @@ from desk.answers import _bedrooms
 from desk.clarification import Issue, _parts
 from desk.explicit import _BED, _DISTRICT
 from desk.fields import Fact, _DIGITS
-from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _value
+from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _evidence, _value
 
 _DEFERRED = {
     "district": r"(?:we |i )?can(?:not|'t) (?:agree on|decide on) (?:the )?(?:area|district)",
@@ -30,15 +30,48 @@ def deferred(part: str) -> Issue | None:
 _LIMITS = {
     "down_max": (
         r"(?:my |our |the )?(?:deposit|down payment|upfront)(?: is| confirmed at| of)? #|"
-        r"# (?:cash )?(?:for (?:the )?)?(?:deposit|down payment|down|upfront|at signing)|"
-        r"(?:المتاح |معايا |معانا |هحط |أدفع )?(?:(?:ال)?مقدم #|# (?:مقدم|دفعة أولى))"
+        r"(?:(?:i|we) can put )?# (?:cash )?(?:(?:as|for) (?:the |a )?)?"
+        r"(?:deposit|down payment|down|upfront|at signing|on signing)|"
+        r"(?:i|we) have # saved for (?:the )?(?:deposit|down payment)|"
+        r"(?:المتاح |معايا |معانا |هن?حط |[أنه]دفع )?(?:(?:ال)?مقدم #|# (?:مقدم|دفعة أولى))"
     ),
     "price_max": (
-        r"(?:my |our |the )?(?:budget|price ceiling|total budget)(?: is| of)? #|"
-        r"# (?:total|all in|max|is (?:my|our) ceiling|للشقة كلها|إجمالي)|"
-        r"(?:الحد|ميزانيتي|آخري|آخرنا|السعر (?:لحد|مايزيدش عن)) #"
+        r"(?:my |our |the )?(?:budget|price ceiling|total budget|price limit)(?: is| of)? #|"
+        r"# (?:total|overall|all in|max|is (?:my|our) (?:ceiling|limit)|للشقة كلها|إجمالي)|"
+        r"(?:الحد|حدي|سقفي|سقفنا|ميزانيتي|ميزانيتنا|آخري|آخرنا)(?: في السعر| للشقة)? #|"
+        r"(?:آخر|أقصى) سعر #|السعر (?:لحد|مايزيدش عن) #"
     ),
 }
+_PROPERTY = re.compile(
+    rf" (?:(?:for a |لشقة |في شقة |و)?(?P<rooms>{_BED}) )?"
+    rf"(?:in|في) (?P<area>{_DISTRICT})$"
+)
+
+
+def _limit(text, amount, values, quotes):
+    """Check one amount with an optional property description, in either language."""
+    roles = values.keys() & _LIMITS.keys()
+    if len(roles) != 1:
+        return False
+    role = next(iter(roles))
+    if amount[0] not in quotes[role] or _value(amount[0]) != values[role]:
+        return False
+    form = text[:amount.start()] + "#" + text[amount.end():]
+    expected = {role: values[role]}
+    if home := _PROPERTY.search(form):
+        if home["area"] not in quotes.get("district", ""):
+            return False
+        expected["district"] = "fifth_settlement"
+        if rooms := home["rooms"]:
+            if rooms not in quotes.get("bedrooms", ""):
+                return False
+            expected["bedrooms"] = _bedrooms(rooms.removesuffix(" نوم"))
+        form = form[:home.start()]
+        if role == "price_max" and form in ("my limit is #", "our limit is #"):
+            form = "price limit is #"
+    return values == expected and bool(re.fullmatch(_LIMITS[role], form))
+
+
 _PAYMENT = re.compile(
     r"(?:(?:i|we) can (?:pay|manage|afford) |(?:my |our )?instal{1,2}ments? (?:of |up to )?|"
     r"(?:بالنسبة للقسط |القسط )?(?:آخري |آخرنا |نقدر ندفع |أقدر أدفع )?)"
@@ -47,17 +80,18 @@ _PAYMENT = re.compile(
 )
 
 
-def _schedule(text, amount, values, quotes):
+def _schedule(part, amount, values, facts):
     # Preserve the original evidence while checking amount, frequency and
     # surrounding words separately. Extra amounts or conditions fail closed.
     if values.keys() != {"installment_max", "cadence"}:
         return False
-    if _value(amount[0]) != values["installment_max"] or amount[0] not in quotes["installment_max"]:
+    if not all(_evidence(f, part, amount[0], [values["cadence"]]) for f in facts):
         return False
     cadence = _CADENCE[values["cadence"]]
+    text = part.casefold().translate(_DIGITS).replace("’", "'")
     form = text[:amount.start()] + "#" + text[amount.end():]
     frequency = cadence.search(form)
-    if not frequency or frequency[0] not in quotes["cadence"]:
+    if not frequency:
         return False
     return bool(_PAYMENT.fullmatch(form[:frequency.start()] + "@" + form[frequency.end():]))
 
@@ -69,7 +103,7 @@ _REQUEST = (
     r"(?:please |(?:my (?:wife|husband|partner) and i|i|we) want to |(?:could|can) (?:i|we|you) )?"
     r"(?:book|arrange|schedule) (?:a |the )?(?:viewing|tour|visit)|"
     r"(?:i|we)(?:'d| would) like to (?:tour|visit|see) the (?:unit|flat|apartment)"
-    r"(?: with (?:my|our) (?:dad|mom|parents|wife|husband|family))?|"
+    r"(?: in person| with (?:my|our) (?:dad|mom|parents|wife|husband|family))?|"
     r"(?:i|we)(?:'d| would) (?:like|love) (?:a tour|a viewing|to visit)|"
     r"happy to come in and look around|"
     r"(?:ممكن|ينفع|عايز[ةه]?|حاب[بة]?|محتاج[ةه]?) (?:[أان]زور (?:الشقة|الوحدة)|"
@@ -77,7 +111,7 @@ _REQUEST = (
     r"(?: مع (?:أخويا|أختي|مراتي|جوزي|أهلي))?)"
 )
 _HOME = re.compile(
-    rf"(?P<visit>{_REQUEST})(?: (?:for a |a |شقة |لشقة )?(?P<rooms>{_BED}))?"
+    rf"(?:(?:yes|sure|تمام|أيوه)[,،] )?(?P<visit>{_REQUEST})(?: (?:for a |a |شقة |لشقة )?(?P<rooms>{_BED}))?"
     rf"(?: (?:in |في )?(?P<area>{_DISTRICT}))?"
     rf"(?: لشقة (?P<arabic_rooms>{_BED}))?[?؟]?"
 )
@@ -96,6 +130,24 @@ _DATE = re.compile(
 )
 
 
+def _payment_clauses(text: str):
+    """Split a second payment only if the amount has its own frequency.
+
+    The same Arabic conjunction joins the fractions in a compound amount.
+    Work on normalized text but keep offsets into the original evidence.
+    """
+    normalized = text.translate(_DIGITS).lower()
+    start = 0
+    if len(normalized) == len(text):
+        for match in re.finditer(r"\s+(?:و|then\s+)", normalized):
+            tail = normalized[match.end():]
+            amount = _AMOUNT.match(tail)
+            if amount and any(p.match(tail[amount.end():].lstrip()) for p in _CADENCE.values()):
+                yield text[start:match.start()]
+                start = match.end()
+    yield text[start:]
+
+
 def clauses(text: str):
     """Keep visit idioms intact and separate the balance from the deposit."""
     for sentence in re.split(r"[؛;!\n]|(?<=[?؟])|\.(?!\d)", text):
@@ -104,7 +156,8 @@ def clauses(text: str):
             if _HOME.fullmatch(normalized) or _JOINT.fullmatch(normalized):
                 yield part.strip()
             else:
-                yield from _parts(part)
+                for payment in _payment_clauses(part):
+                    yield from _parts(payment)
 
 
 def confirms(part: str, facts: list[Fact]) -> bool:
@@ -120,13 +173,8 @@ def confirms(part: str, facts: list[Fact]) -> bool:
         correction = _CORRECT_ROOMS.fullmatch(text)
         return bool(correction and values == {"bedrooms": _bedrooms(correction[1])}
                     and correction[1] in quotes["bedrooms"])
-    if amount := _AMOUNT.search(text):
-        if not _YEAR.fullmatch(amount[0]) and _schedule(text, amount, values, quotes):
-            return True
-        pattern = _LIMITS.get(facts[0].field)
-        if pattern and len(facts) == 1 and not _YEAR.fullmatch(amount[0]) and amount[0] in quotes[facts[0].field]:
-            form = text[:amount.start()] + "#" + text[amount.end():]
-            return bool(re.fullmatch(pattern, form) and _value(amount[0]) == facts[0].value)
+    if (amount := _AMOUNT.search(text)) and not _YEAR.fullmatch(amount[0]):
+        return _schedule(part, amount, values, facts) or _limit(text, amount, values, quotes)
     if deadline := _DATE.fullmatch(text):
         year = int(deadline[2]) - int(deadline[1] in ("before", "قبل"))
         return values == {"handover_by": f"{year}-12-31"} and deadline[2] in facts[0].quote.translate(_DIGITS)

@@ -2,7 +2,13 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest holdout](../reports/confirmation.md)
+[Back to Midan](../README.md) · [Latest holdout](../reports/transfer_check.md)
+
+## Did mixed-language payment checks help on new inquiries?
+
+The [previous release](../reports/confirmation.md) found three of nine eligible buyers on 24 conversations. Checking the payment frequency before separating connected amounts and recognizing a direct viewing request raised that to [seven on replay](../reports/confirmation_development.md). Those examples informed the changes.
+
+On the [next 36 conversations](../reports/transfer_check.md), the previous release found six of twelve eligible buyers and the current version found seven. The [paired decisions](../reports/transfer_check_actions.csv) differed on one inquiry. All five remaining misses went to review, including three of the four eligible buyers writing in Egyptian Arabic.
 
 ## What happened to the 15 missed buyers?
 

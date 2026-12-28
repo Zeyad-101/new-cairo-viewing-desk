@@ -22,6 +22,7 @@ DATA = ROOT / "evals/fieldwise"
 HOLDOUT = ROOT / "evals/fieldwise_holdout"
 READINESS = ROOT / "evals/readiness"
 CONFIRMATION = ROOT / "evals/confirmation"
+TRANSFER_CHECK = ROOT / "evals/transfer_check"
 MODELS = (MODEL, "gemini-3.1-flash-lite")
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase20": "Phase 20 hybrid",
          "phase21": "Phase 21 hybrid", "hybrid": "Phase 22 hybrid"}
@@ -57,18 +58,29 @@ def field_changes(rows, controls, gold):
     return counts
 
 
+def report_stem(record):
+    """Keep the original comparison and each subsequent development replay distinct."""
+    dataset = record.get("dataset", DATA.name)
+    if not record.get("revised"):
+        return dataset
+    iteration = record.get("iteration", 1)
+    held_out = {1: READINESS, 2: CONFIRMATION, 3: TRANSFER_CHECK}[iteration]
+    if dataset == held_out.name:
+        return dataset
+    return dataset + ("_development" if iteration == 3 else "_replay")
+
+
 def render(record):
     metrics = record["metrics"]
     size = metrics["hybrid"]
     count, attempts = record["prefixes"], record["attempts"]
-    stem = record.get("dataset", DATA.name)
+    stem = report_stem(record)
     title = "Field-level evidence recovery" + (" on the holdout" if stem == HOLDOUT.name else "")
     names = NAMES
     if record.get("revised"):
         title = "Recognizing buyers who qualify for a viewing"
-        if stem != (CONFIRMATION.name if record.get("iteration") == 2 else READINESS.name):
+        if stem != record["dataset"]:
             title += " (development replay)"
-            stem += "_replay"
         names = NAMES | {"hybrid": "Revised fieldwise hybrid"}
     lines = [f"# {title}", ""]
     if size["routes"][1] < record["population"]:
@@ -141,14 +153,14 @@ def write_report(cases, gold, responses, *, population, model, data=DATA):
                             if r["id"] in initial), len(initial)]
     metrics["baseline"]["tokens"] = 0
     record = {
-        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 2,
+        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 3,
         "versions": {"code": versions()["code"], "prompts/qualify.txt": digest(PROMPTS["standard"]),
                      **{key: digest(data / key) for key in ("cases.jsonl", "gold.jsonl")}},
         "prefixes": len(responses), "attempts": sum(r["attempts"] for r in responses.values()),
         "metrics": metrics, "common_review": common, "results": rows,
     }
     markdown = render(record)
-    stem = data.name if data == CONFIRMATION else data.name + "_replay"
+    stem = report_stem(record)
     (REPORTS / f"{stem}.json").write_text(json.dumps(record, indent=2) + "\n", "utf8")
     (REPORTS / f"{stem}.md").write_text(markdown, "utf8")
     print(markdown)
@@ -167,7 +179,9 @@ def main(argv=None):
         dataset.add_argument("--readiness", dest="data", action="store_const", const=READINESS,
                              help="Use the fresh viewing readiness benchmark")
         dataset.add_argument("--confirmation", dest="data", action="store_const", const=CONFIRMATION,
-                             help="Use the independent confirmation set")
+                             help="Replay the previous confirmation set")
+        dataset.add_argument("--transfer-check", dest="data", action="store_const", const=TRANSFER_CHECK,
+                             help="Use the independent transfer check")
         command.set_defaults(data=DATA)
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     report.add_argument("--complete-only", action="store_true",

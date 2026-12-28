@@ -18,6 +18,30 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Generalization check
+
+The [36 new conversations](transfer_check/cases.jsonl) were written independently and checked against 1,260 earlier scripts. Each language group has four viewing-ready buyers, three mandatory reviews, two buyers without a matching listing, one missing detail, one buyer without viewing intent and one opt-out. The messages were fixed before scoring. The comparison uses the same buyer turns even when a workflow would have asked a different question.
+
+The [main report](../reports/transfer_check.md) compares the rules, Gemini with strict validation, the two earlier hybrids and the current field-level policy. The [paired decisions](../reports/transfer_check_actions.csv) also compare the previous release against the current one. A false positive is a final ready decision on any script labeled with another action. A clean run on this sample cannot establish a zero error rate on real inquiries.
+
+To check the published scores offline, run `uv run --frozen pytest tests/test_fieldwise_run.py tests/test_readiness_report.py tests/test_transfer_check.py`. A new capture consumes quota and resumes private checkpoints. Only buyer messages go to Gemini.
+
+```powershell
+$env:MODEL_ID='gemini-3.1-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --transfer-check --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --transfer-check --model $env:MODEL_ID
+```
+
+To replay [the previous release](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/bc17d11a67cdcaf3f6077b5fd72712b1e5b56d98) locally, use the same checkout and completed capture. The script verifies the archived Python modules before running them against the same inventory and cached proposals. Run the following in a new PowerShell session from the project root after `uv sync --frozen`.
+
+```powershell
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-bc17d11.zip bc17d11 src/desk
+Expand-Archive dist/previous-bc17d11.zip dist/previous-bc17d11 -Force
+$env:PYTHONPATH="dist/previous-bc17d11/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous
+```
+
 ## Viewing readiness
 
 The [60 original conversations](fieldwise_holdout/cases.jsonl) became development examples after the first failure analysis. The [first revision](../reports/readiness.md) then ran on 36 new conversations. Its 2/12 ready recall prompted further work on installment limits and joint viewing requests. The latest [60-case replay](../reports/fieldwise_holdout_replay.md) and [36-case replay](../reports/readiness_replay.md) reuse the original Gemini responses.
@@ -32,7 +56,7 @@ uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --con
 uv run --frozen python -m evals.fieldwise_run report --confirmation --model $env:MODEL_ID
 ```
 
-For development replays use `--readiness` or `--holdout` instead of `--confirmation` in both commands. Those files end in `_replay` to keep the original results intact.
+The 24 conversations are now development data. The [new replay](../reports/confirmation_development.md) uses the original model responses. Reports generated with `--confirmation`, `--readiness` or `--holdout` now end in `_development` to keep earlier results intact.
 
 ## Phase 22 field-level evidence recovery
 

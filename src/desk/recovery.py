@@ -99,6 +99,17 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
     issue = find_issue(text) if selective else detect(text)
     if not issue:
         return None
+    if fieldwise and issue.field == "wants_visit" and issue.fragment.endswith(("?", "؟")):
+        from desk.fieldwise import assess
+        from desk.ready_evidence import confirms
+        from desk.selective import local
+
+        # A direct viewing request can look like uncertainty in isolation.
+        # Skip the question only when the entire message is independently clear.
+        facts = local(text)
+        visit = [f for f in facts if f.field == "wants_visit"]
+        if confirms(issue.fragment, visit) and not assess(text, facts, strict=True)[1]:
+            return None
     if issue.field == "amount_role" and question in {"price_max", "down_max", "installment_max"}:
         return None
     return Step(issue, True, issue.peers)

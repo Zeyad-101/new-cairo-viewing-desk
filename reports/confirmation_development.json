@@ -1,0 +1,5870 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "population": 24,
+  "dataset": "confirmation",
+  "revised": true,
+  "iteration": 3,
+  "versions": {
+    "code": "d692dd6b3982fcce7776ce2a174b3a927a87792d273a0604fc4442e11d27517c",
+    "prompts/qualify.txt": "5f8484ee0870d20fa1b2ffba7b57131de637a1be69d3cf0ee99b373016e4d804",
+    "cases.jsonl": "7b46783b4f3885f5cd025ee2182bf038375ebf7f9843e53dd0514e7d6b41d5a4",
+    "gold.jsonl": "6294f31432039f380504b4a20e9bb55712d80abd5ce3f30e5e6257f520fff841"
+  },
+  "prefixes": 42,
+  "attempts": 51,
+  "metrics": {
+    "baseline": {
+      "confusion": {
+        "en": {
+          "ready": {
+            "ask": 1,
+            "review": 2
+          },
+          "nurture": {
+            "nurture": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "no_match": {
+            "ask": 1
+          }
+        },
+        "mixed": {
+          "ask": {
+            "review": 1
+          },
+          "ready": {
+            "review": 2,
+            "ask": 1
+          },
+          "no_match": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "nurture": {
+            "review": 1
+          }
+        },
+        "ar": {
+          "no_match": {
+            "review": 1
+          },
+          "ready": {
+            "ready": 1,
+            "review": 2
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "nurture": {
+            "review": 1
+          },
+          "review": {
+            "review": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          24,
+          43
+        ],
+        "bedrooms": [
+          16,
+          40
+        ],
+        "price_max": [
+          11,
+          36
+        ],
+        "down_max": [
+          13,
+          32
+        ],
+        "installment_max": [
+          10,
+          28
+        ],
+        "cadence": [
+          10,
+          28
+        ],
+        "handover_by": [
+          10,
+          32
+        ],
+        "wants_visit": [
+          8,
+          25
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        10,
+        28
+      ],
+      "routes": [
+        8,
+        24
+      ],
+      "turns": 45,
+      "timeouts": 0,
+      "requests": 0,
+      "responses": 0,
+      "median": 0.21269999979267595,
+      "p95": 1.2042999996992876,
+      "tokens": 0,
+      "languages": {
+        "en": [
+          3,
+          8
+        ],
+        "mixed": [
+          2,
+          8
+        ],
+        "ar": [
+          3,
+          8
+        ]
+      },
+      "review_recovery": [
+        0,
+        6
+      ],
+      "reviews": 16,
+      "false_ready": 0,
+      "validation_incomplete": 0,
+      "validation_rejections": 0,
+      "ready_hits": [
+        1,
+        9
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        44,
+        124
+      ],
+      "question_usefulness": [
+        3,
+        12
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 1,
+      "avoided_incorrect": 1,
+      "added": 5,
+      "required_review": [
+        3,
+        3
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 6
+      },
+      "field_changes": {
+        "correct": 102,
+        "known": 264,
+        "gained": 2,
+        "lost": 138,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 0,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 0,
+      "calls": 0
+    },
+    "live": {
+      "confusion": {
+        "en": {
+          "ready": {
+            "review": 3
+          },
+          "nurture": {
+            "review": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "no_match": {
+            "review": 1
+          }
+        },
+        "mixed": {
+          "ask": {
+            "review": 1
+          },
+          "ready": {
+            "review": 3
+          },
+          "no_match": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "nurture": {
+            "review": 1
+          }
+        },
+        "ar": {
+          "no_match": {
+            "review": 1
+          },
+          "ready": {
+            "review": 3
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "nurture": {
+            "review": 1
+          },
+          "review": {
+            "review": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          6,
+          43
+        ],
+        "bedrooms": [
+          4,
+          40
+        ],
+        "price_max": [
+          4,
+          36
+        ],
+        "down_max": [
+          4,
+          32
+        ],
+        "installment_max": [
+          2,
+          28
+        ],
+        "cadence": [
+          2,
+          28
+        ],
+        "handover_by": [
+          6,
+          32
+        ],
+        "wants_visit": [
+          0,
+          25
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        2,
+        28
+      ],
+      "routes": [
+        6,
+        24
+      ],
+      "turns": 45,
+      "timeouts": 0,
+      "requests": 42,
+      "responses": 42,
+      "median": 1513.109299999087,
+      "p95": 38483.52219999924,
+      "tokens": 33221,
+      "languages": {
+        "en": [
+          2,
+          8
+        ],
+        "mixed": [
+          2,
+          8
+        ],
+        "ar": [
+          2,
+          8
+        ]
+      },
+      "review_recovery": [
+        0,
+        11
+      ],
+      "reviews": 21,
+      "false_ready": 0,
+      "validation_incomplete": 0,
+      "validation_rejections": 36,
+      "ready_hits": [
+        0,
+        9
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        12,
+        124
+      ],
+      "question_usefulness": [
+        0,
+        4
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 0,
+      "avoided_incorrect": 0,
+      "added": 8,
+      "required_review": [
+        3,
+        3
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 13
+      },
+      "field_changes": {
+        "correct": 28,
+        "known": 264,
+        "gained": 0,
+        "lost": 210,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 0,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 0,
+      "calls": 42
+    },
+    "phase20": {
+      "confusion": {
+        "en": {
+          "ready": {
+            "ready": 1,
+            "review": 2
+          },
+          "nurture": {
+            "review": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "no_match": {
+            "review": 1
+          }
+        },
+        "mixed": {
+          "ask": {
+            "ask": 1
+          },
+          "ready": {
+            "ready": 3
+          },
+          "no_match": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "nurture": {
+            "nurture": 1
+          }
+        },
+        "ar": {
+          "no_match": {
+            "review": 1
+          },
+          "ready": {
+            "ask": 1,
+            "review": 2
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "nurture": {
+            "nurture": 1
+          },
+          "review": {
+            "review": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          43,
+          43
+        ],
+        "bedrooms": [
+          40,
+          40
+        ],
+        "price_max": [
+          34,
+          36
+        ],
+        "down_max": [
+          27,
+          32
+        ],
+        "installment_max": [
+          23,
+          28
+        ],
+        "cadence": [
+          23,
+          28
+        ],
+        "handover_by": [
+          30,
+          32
+        ],
+        "wants_visit": [
+          19,
+          25
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        23,
+        28
+      ],
+      "routes": [
+        13,
+        24
+      ],
+      "turns": 45,
+      "timeouts": 0,
+      "requests": 33,
+      "responses": 33,
+      "median": 1410.2295999991838,
+      "p95": 19478.201999999328,
+      "tokens": 26082,
+      "languages": {
+        "en": [
+          3,
+          8
+        ],
+        "mixed": [
+          7,
+          8
+        ],
+        "ar": [
+          3,
+          8
+        ]
+      },
+      "review_recovery": [
+        0,
+        3
+      ],
+      "reviews": 13,
+      "false_ready": 0,
+      "validation_incomplete": 16,
+      "validation_rejections": 0,
+      "ready_hits": [
+        4,
+        9
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        107,
+        124
+      ],
+      "question_usefulness": [
+        9,
+        14
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 0,
+      "avoided_incorrect": 0,
+      "added": 0,
+      "required_review": [
+        3,
+        3
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 3
+      },
+      "field_changes": {
+        "correct": 239,
+        "known": 264,
+        "gained": 4,
+        "lost": 3,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 17,
+      "clarified": [
+        0,
+        1
+      ],
+      "clarifications": 2,
+      "calls": 33
+    },
+    "phase21": {
+      "confusion": {
+        "en": {
+          "ready": {
+            "ready": 1,
+            "review": 2
+          },
+          "nurture": {
+            "review": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "no_match": {
+            "review": 1
+          }
+        },
+        "mixed": {
+          "ask": {
+            "ask": 1
+          },
+          "ready": {
+            "ready": 3
+          },
+          "no_match": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "nurture": {
+            "nurture": 1
+          }
+        },
+        "ar": {
+          "no_match": {
+            "review": 1
+          },
+          "ready": {
+            "ask": 1,
+            "review": 2
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "nurture": {
+            "nurture": 1
+          },
+          "review": {
+            "review": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          43,
+          43
+        ],
+        "bedrooms": [
+          40,
+          40
+        ],
+        "price_max": [
+          34,
+          36
+        ],
+        "down_max": [
+          26,
+          32
+        ],
+        "installment_max": [
+          24,
+          28
+        ],
+        "cadence": [
+          24,
+          28
+        ],
+        "handover_by": [
+          30,
+          32
+        ],
+        "wants_visit": [
+          17,
+          25
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        24,
+        28
+      ],
+      "routes": [
+        13,
+        24
+      ],
+      "turns": 45,
+      "timeouts": 0,
+      "requests": 32,
+      "responses": 32,
+      "median": 1395.3145000004952,
+      "p95": 19473.76710000026,
+      "tokens": 25320,
+      "languages": {
+        "en": [
+          3,
+          8
+        ],
+        "mixed": [
+          7,
+          8
+        ],
+        "ar": [
+          3,
+          8
+        ]
+      },
+      "review_recovery": [
+        0,
+        3
+      ],
+      "reviews": 13,
+      "false_ready": 0,
+      "validation_incomplete": 16,
+      "validation_rejections": 0,
+      "ready_hits": [
+        4,
+        9
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        108,
+        124
+      ],
+      "question_usefulness": [
+        9,
+        14
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 0,
+      "avoided_incorrect": 0,
+      "added": 0,
+      "required_review": [
+        3,
+        3
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 3
+      },
+      "field_changes": {
+        "correct": 238,
+        "known": 264,
+        "gained": 0,
+        "lost": 0,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 16,
+      "clarified": [
+        0,
+        1
+      ],
+      "clarifications": 2,
+      "calls": 32
+    },
+    "hybrid": {
+      "confusion": {
+        "en": {
+          "ready": {
+            "ready": 2,
+            "review": 1
+          },
+          "nurture": {
+            "review": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "no_match": {
+            "review": 1
+          }
+        },
+        "mixed": {
+          "ask": {
+            "ask": 1
+          },
+          "ready": {
+            "ready": 3
+          },
+          "no_match": {
+            "no_match": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "review": {
+            "review": 1
+          },
+          "nurture": {
+            "nurture": 1
+          }
+        },
+        "ar": {
+          "no_match": {
+            "review": 1
+          },
+          "ready": {
+            "ready": 2,
+            "review": 1
+          },
+          "stopped": {
+            "stopped": 1
+          },
+          "ask": {
+            "review": 1
+          },
+          "nurture": {
+            "nurture": 1
+          },
+          "review": {
+            "review": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          42,
+          43
+        ],
+        "bedrooms": [
+          39,
+          40
+        ],
+        "price_max": [
+          33,
+          36
+        ],
+        "down_max": [
+          30,
+          32
+        ],
+        "installment_max": [
+          26,
+          28
+        ],
+        "cadence": [
+          26,
+          28
+        ],
+        "handover_by": [
+          31,
+          32
+        ],
+        "wants_visit": [
+          23,
+          25
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        26,
+        28
+      ],
+      "routes": [
+        17,
+        24
+      ],
+      "turns": 45,
+      "timeouts": 0,
+      "requests": 32,
+      "responses": 32,
+      "median": 1396.2898000008863,
+      "p95": 19474.069800000507,
+      "tokens": 25320,
+      "languages": {
+        "en": [
+          4,
+          8
+        ],
+        "mixed": [
+          8,
+          8
+        ],
+        "ar": [
+          5,
+          8
+        ]
+      },
+      "review_recovery": [
+        0,
+        1
+      ],
+      "reviews": 10,
+      "false_ready": 0,
+      "validation_incomplete": 13,
+      "validation_rejections": 0,
+      "ready_hits": [
+        7,
+        9
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        115,
+        124
+      ],
+      "question_usefulness": [
+        12,
+        17
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 3,
+      "avoided_incorrect": 0,
+      "added": 0,
+      "required_review": [
+        3,
+        3
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 1
+      },
+      "field_changes": {
+        "correct": 250,
+        "known": 264,
+        "gained": 16,
+        "lost": 4,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 19,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 0,
+      "calls": 32
+    }
+  },
+  "common_review": {
+    "baseline": [
+      0,
+      3
+    ],
+    "live": [
+      0,
+      3
+    ],
+    "phase20": [
+      0,
+      3
+    ],
+    "phase21": [
+      0,
+      3
+    ],
+    "hybrid": [
+      2,
+      3
+    ]
+  },
+  "results": {
+    "baseline": [
+      {
+        "id": "confirmation-001",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1200000,
+              "price_max": 10300000,
+              "cadence": "quarterly",
+              "installment_max": 295000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 3.6608000000342145,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-002",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.5730999992010766,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.08909999996831175,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-003",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1405000002705492,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1098000002457411,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-004",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11000000,
+              "cadence": "quarterly",
+              "installment_max": 310000
+            },
+            "elapsed_ms": 1.2042999996992876,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11000000,
+              "cadence": "quarterly",
+              "installment_max": 310000,
+              "down_max": 1500000,
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1.2564999997266568,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "confirmation-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 0.8004999999684514,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31",
+              "down_max": 1000000,
+              "cadence": "quarterly",
+              "installment_max": 280000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 0.6625000005442416,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-006",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.15699999948992627,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-007",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.07430000005115289,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.021400000150606502,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-008",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "cadence": "quarterly",
+              "installment_max": 290000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 1.0086000002047513,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "cadence": "quarterly",
+              "installment_max": 290000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 0.06179999945743475,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11300000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 0.6438999998863437,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11300000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 0.0943000004554051,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-010",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1664000001255772,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.5700000001525041,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.11019999965355964,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.6376999999702093,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.028899999961140566,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-013",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.15489999987039482,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.23640000017621787,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-014",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 0.5510000000867876,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 0.09140000020124717,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "district",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "cadence": "quarterly",
+              "installment_max": 300000,
+              "price_max": 11000000
+            },
+            "elapsed_ms": 0.7736999996268423,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "cadence": "quarterly",
+              "installment_max": 300000,
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "wants_visit": true
+            },
+            "elapsed_ms": 0.4555000004984322,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-016",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 0.8113000003504567,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 0.11089999952673679,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-017",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 0.5294000002322719,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 0.025499999537714757,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-018",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.36890000046696514,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.06949999988137279,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.060399999711080454,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.21269999979267595,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-020",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1350000,
+              "cadence": "quarterly",
+              "installment_max": 350000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 1.0098000002471963,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1350000,
+              "cadence": "quarterly",
+              "installment_max": 350000,
+              "wants_visit": true,
+              "handover_by": "2027-12-31"
+            },
+            "elapsed_ms": 0.5842000000484404,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-021",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.15050000001792796,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.10320000001229346,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.3685000001496519,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-023",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.08720000005268957,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.26869999965128954,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.20169999970676145,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-024",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.3547000005710288,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.120499999866297,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      }
+    ],
+    "live": [
+      {
+        "id": "confirmation-001",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 2135.7755999997607,
+            "tokens": 970,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-002",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1680.7254000004832,
+            "tokens": 720,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 19274.039599999924,
+            "tokens": 702,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-003",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1866.3388999993913,
+            "tokens": 812,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1434.4366000004811,
+            "tokens": 753,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-004",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1392.938800000593,
+            "tokens": 804,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1321.2591000010434,
+            "tokens": 759,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 1764.051400000426,
+            "tokens": 766,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 38483.52219999924,
+            "tokens": 783,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-006",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1750.7210000003397,
+            "tokens": 985,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-007",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 14017.882399999507,
+            "tokens": 666,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.031800000215298496,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-008",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 2105.7784000004176,
+            "tokens": 975,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 965.9775000000081,
+            "tokens": 612,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-009",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1569.5184999995035,
+            "tokens": 816,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1405.8242000000973,
+            "tokens": 762,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-010",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1613.5917999999947,
+            "tokens": 874,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1102.2279000007984,
+            "tokens": 716,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1444.5827999998073,
+            "tokens": 808,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 1264.0732000008938,
+            "tokens": 727,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.032100000680657104,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-013",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1750.1158999994004,
+            "tokens": 866,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1050.2544999999373,
+            "tokens": 712,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1243.131799999901,
+            "tokens": 753,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 19472.395499999948,
+            "tokens": 932,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "district",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000
+            },
+            "elapsed_ms": 1553.3999999997832,
+            "tokens": 765,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000
+            },
+            "elapsed_ms": 1270.2810000000682,
+            "tokens": 780,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-016",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 72277.51349999926,
+            "tokens": 822,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 18913.00349999983,
+            "tokens": 763,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-017",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1279.466500000126,
+            "tokens": 711,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.031200000194075983,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-018",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1121.8737000008332,
+            "tokens": 725,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1055.728899999849,
+            "tokens": 714,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1513.109299999087,
+            "tokens": 814,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1799.301000000014,
+            "tokens": 988,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-020",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1439.3986000004588,
+            "tokens": 910,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 18793.186300000343,
+            "tokens": 669,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-021",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1476.5076000003319,
+            "tokens": 967,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1502.375000000029,
+            "tokens": 785,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1835.3947999994489,
+            "tokens": 813,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-023",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1543.4384000000136,
+            "tokens": 778,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1488.4296000000177,
+            "tokens": 735,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 964.6062000010716,
+            "tokens": 658,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-024",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 66741.70290000076,
+            "tokens": 767,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 19328.95760000065,
+            "tokens": 784,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      }
+    ],
+    "phase20": [
+      {
+        "id": "confirmation-001",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1200000,
+              "price_max": 10300000,
+              "handover_by": "2029-12-31",
+              "installment_max": 295000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 83.09330000065529,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-002",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 1684.0672000007544,
+            "tokens": 720,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "down_max": 1100000,
+              "price_max": 10500000
+            },
+            "elapsed_ms": 19277.101399999992,
+            "tokens": 702,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-003",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 11000000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 4.049400000440073,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 11000000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 1436.2080999999307,
+            "tokens": 753,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-004",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1396.4850000002116,
+            "tokens": 804,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "down_max": 1500000,
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1324.3268000005628,
+            "tokens": 759,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 2.767100000710343,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": true,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31",
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 3.1029000001581153,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-006",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10900000,
+              "down_max": 1300000,
+              "handover_by": "2029-12-31",
+              "installment_max": 287000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1758.1469999995534,
+            "tokens": 985,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-007",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 14021.22109999982,
+            "tokens": 666,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.03509999987727497,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-008",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2029-12-31",
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2109.945800000787,
+            "tokens": 975,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2029-12-31",
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 966.9602000003579,
+            "tokens": 612,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": true,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11300000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 1.5811000002941,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11300000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 1410.2295999991838,
+            "tokens": 762,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-010",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10000000,
+              "down_max": 1500000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1616.4867999996204,
+            "tokens": 874,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1104.2883000000074,
+            "tokens": 716,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 12000000,
+              "down_max": 1400000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1448.7536999995427,
+            "tokens": 808,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 1266.8161000010514,
+            "tokens": 727,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.03370000013092067,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-013",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 10800000,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1753.222199999982,
+            "tokens": 866,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 10800000,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 3.027799999472336,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "confirmation-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 1245.5589000001055,
+            "tokens": 753,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2030-12-31",
+              "down_max": 980000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 19478.201999999328,
+            "tokens": 932,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "district",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000
+            },
+            "elapsed_ms": 1.9327999998495216,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 3.031300000657211,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-016",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11500000,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 72281.64969999943,
+            "tokens": 822,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11500000,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 18915.32830000051,
+            "tokens": 763,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-017",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 1282.847700000275,
+            "tokens": 711,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 0.029599999834317714,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-018",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 1124.4313000006514,
+            "tokens": 725,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 9800000,
+              "down_max": 1100000
+            },
+            "elapsed_ms": 1057.8368000005867,
+            "tokens": 714,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 9800000,
+              "down_max": 1100000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1517.4673000001349,
+            "tokens": 814,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10400000,
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1804.0207999993072,
+            "tokens": 988,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-020",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1350000,
+              "installment_max": 350000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1442.993600000591,
+            "tokens": 910,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1350000,
+              "installment_max": 350000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 18795.29690000072,
+            "tokens": 669,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-021",
+        "turns": [
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "price_max": 12000000,
+              "down_max": 1500000,
+              "installment_max": 320000,
+              "cadence": "quarterly",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1482.2435000005498,
+            "tokens": 967,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "confirmation-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11200000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 1507.5396000002002,
+            "tokens": 785,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11200000,
+              "down_max": 1200000,
+              "bedrooms": 3,
+              "handover_by": "2028-12-31",
+              "installment_max": 310000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1840.410900000279,
+            "tokens": 813,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-023",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000
+            },
+            "elapsed_ms": 1546.701100000064,
+            "tokens": 778,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 3.020500000275206,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 965.8522000008816,
+            "tokens": 658,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-024",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 66743.9125000001,
+            "tokens": 767,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000,
+              "down_max": 1000000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 19331.407200000285,
+            "tokens": 784,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      }
+    ],
+    "phase21": [
+      {
+        "id": "confirmation-001",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1200000,
+              "price_max": 10300000,
+              "handover_by": "2029-12-31",
+              "installment_max": 295000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 11.488000000099419,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-002",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 1683.1985999997414,
+            "tokens": 720,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "down_max": 1100000,
+              "price_max": 10500000
+            },
+            "elapsed_ms": 19275.889800000186,
+            "tokens": 702,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-003",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 11000000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 2.463700000589597,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 11000000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 1435.8719000001656,
+            "tokens": 753,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-004",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1395.3145000004952,
+            "tokens": 804,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "down_max": 1500000,
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1323.8623000006555,
+            "tokens": 759,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 2.238000000033935,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": true,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31",
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1.0541000001467182,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-006",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10900000,
+              "down_max": 1300000,
+              "handover_by": "2029-12-31",
+              "installment_max": 287000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1755.096500000036,
+            "tokens": 985,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-007",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 14019.921499999327,
+            "tokens": 666,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.02299999960087007,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-008",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2029-12-31",
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2109.388600000784,
+            "tokens": 975,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2029-12-31",
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 967.0007000004261,
+            "tokens": 612,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": true,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11300000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 1.5352000000348198,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11300000,
+              "down_max": 1200000,
+              "handover_by": "2028-12-31",
+              "installment_max": 275000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 3.855699999803619,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-010",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10000000,
+              "down_max": 1500000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1616.4916999996422,
+            "tokens": 874,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1103.8659000005282,
+            "tokens": 716,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 12000000,
+              "down_max": 1400000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1447.9317999994237,
+            "tokens": 808,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 1266.7600000004313,
+            "tokens": 727,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.02680000034160912,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-013",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 10800000,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1752.6437999995323,
+            "tokens": 866,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 10800000,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1.9664999999804422,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "confirmation-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 1244.8970999994344,
+            "tokens": 753,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 19473.76710000026,
+            "tokens": 932,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "district",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000
+            },
+            "elapsed_ms": 1.7606000001251232,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2.5333000003229245,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-016",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11500000,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 72281.30709999913,
+            "tokens": 822,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11500000,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 18915.122899999915,
+            "tokens": 763,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-017",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 1282.2045000002618,
+            "tokens": 711,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 0.022400000489142258,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-018",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 1124.1420000005746,
+            "tokens": 725,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 9800000,
+              "down_max": 1100000
+            },
+            "elapsed_ms": 1057.8138000000763,
+            "tokens": 714,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 9800000,
+              "down_max": 1100000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1515.5832000000373,
+            "tokens": 814,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10400000,
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1803.447999999662,
+            "tokens": 988,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-020",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1350000,
+              "installment_max": 350000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1442.6478000004863,
+            "tokens": 910,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1350000,
+              "installment_max": 350000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 18794.79900000024,
+            "tokens": 669,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-021",
+        "turns": [
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "price_max": 12000000,
+              "down_max": 1500000,
+              "installment_max": 320000,
+              "cadence": "quarterly",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1481.8702000002304,
+            "tokens": 967,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "confirmation-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11200000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 1506.9444999999178,
+            "tokens": 785,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11200000,
+              "down_max": 1200000,
+              "bedrooms": 3,
+              "handover_by": "2028-12-31",
+              "installment_max": 310000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1843.7896000004912,
+            "tokens": 813,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-023",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000
+            },
+            "elapsed_ms": 1546.925600000577,
+            "tokens": 778,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 4.306499999984226,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 965.109300000222,
+            "tokens": 658,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-024",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 66743.87620000017,
+            "tokens": 767,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000,
+              "down_max": 1000000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 19331.251900000098,
+            "tokens": 784,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "confirmation-001",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1200000,
+              "price_max": 10300000,
+              "handover_by": "2029-12-31",
+              "installment_max": 295000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 5.239799999799288,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-002",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 1685.7653000006394,
+            "tokens": 720,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "down_max": 1100000,
+              "price_max": 10500000
+            },
+            "elapsed_ms": 19277.98679999978,
+            "tokens": 702,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "confirmation-003",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 11000000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 2.4386999994021608,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 11000000,
+              "handover_by": "2030-12-31",
+              "installment_max": 330000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1438.538200000039,
+            "tokens": 753,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-004",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1396.2898000008863,
+            "tokens": 804,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "down_max": 1500000,
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1326.5814000005776,
+            "tokens": 759,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 2.2562000003745197,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31",
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2.54769999992277,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-006",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10900000,
+              "down_max": 1300000,
+              "handover_by": "2029-12-31",
+              "installment_max": 287000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1756.2368999997489,
+            "tokens": 985,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-007",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 14024.793999999929,
+            "tokens": 666,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.027299999601382297,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-008",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2029-12-31",
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2112.9140000002735,
+            "tokens": 975,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2029-12-31",
+              "down_max": 1050000,
+              "price_max": 10200000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 967.7616999997554,
+            "tokens": 612,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11300000,
+              "down_max": 1200000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 5.432800000562565,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "no_match",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11300000,
+              "down_max": 1200000,
+              "wants_visit": true,
+              "handover_by": "2028-12-31",
+              "installment_max": 275000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 2.2057999995013233,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "no_match"
+      },
+      {
+        "id": "confirmation-010",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10000000,
+              "down_max": 1500000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1620.1946000001044,
+            "tokens": 874,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1105.6472000000213,
+            "tokens": 716,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1400000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1451.0586999995212,
+            "tokens": 808,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 1268.0061000010028,
+            "tokens": 727,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2029-12-31",
+              "down_max": 1800000,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.025100000129896216,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-013",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 10800000,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1753.4172999994553,
+            "tokens": 866,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 10800000,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 2.018799999859766,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "confirmation-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 1248.7240000000384,
+            "tokens": 753,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "down_max": 980000,
+              "wants_visit": true
+            },
+            "elapsed_ms": 19474.069800000507,
+            "tokens": 932,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "district",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000
+            },
+            "elapsed_ms": 1.8256000003020745,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1600000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2.3895999993328587,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-016",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11500000,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 72282.38199999942,
+            "tokens": 822,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 11500000,
+              "handover_by": "2030-12-31",
+              "wants_visit": true,
+              "installment_max": 310000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 18915.961499999867,
+            "tokens": 763,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-017",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 1287.7535999996326,
+            "tokens": 711,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 0.024599999960628338,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "confirmation-018",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 1126.2416999998095,
+            "tokens": 725,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 9800000,
+              "down_max": 1100000
+            },
+            "elapsed_ms": 1058.043699999871,
+            "tokens": 714,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 9800000,
+              "down_max": 1100000,
+              "installment_max": 290000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1519.7354000001724,
+            "tokens": 814,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 10400000,
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1805.2951999998186,
+            "tokens": 988,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-020",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1350000,
+              "installment_max": 350000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1443.4757000008176,
+            "tokens": 910,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1350000,
+              "installment_max": 350000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 18798.04989999957,
+            "tokens": 669,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "confirmation-021",
+        "turns": [
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "price_max": 12000000,
+              "down_max": 1500000,
+              "installment_max": 320000,
+              "cadence": "quarterly",
+              "wants_visit": false
+            },
+            "elapsed_ms": 1483.5328999997728,
+            "tokens": 967,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "confirmation-022",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "price_max": 11200000,
+              "down_max": 1200000
+            },
+            "elapsed_ms": 1510.3970000000118,
+            "tokens": 785,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "price_max": 11200000,
+              "down_max": 1200000,
+              "bedrooms": 3,
+              "handover_by": "2028-12-31",
+              "installment_max": 310000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1839.3407000003208,
+            "tokens": 813,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-023",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "district",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000
+            },
+            "elapsed_ms": 1548.9329000001817,
+            "tokens": 778,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 1.8534999999246793,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "price_max": 10000000,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 966.0749000004216,
+            "tokens": 658,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "confirmation-024",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 66745.07080000058,
+            "tokens": 767,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000,
+              "down_max": 1000000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 19331.38830000007,
+            "tokens": 784,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      }
+    ]
+  }
+}

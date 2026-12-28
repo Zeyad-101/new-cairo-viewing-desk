@@ -68,6 +68,8 @@ The worker still has to account for every open decision before resuming qualific
 
 A complete model reply can fail the whole-message check even when each clause has enough evidence. The [second check](../src/desk/ready_evidence.py) verifies quotes, amounts and frequencies against the surrounding clause. It cannot override a model response marked unresolved. A later verified payment schedule can settle “Still figuring out installments.” An unrelated requirement such as “Need a lift” keeps the review open. [Regression tests](../tests/test_ready_evidence.py) cover both outcomes through the worker and evaluator.
 
+In “1.2m deposit و٢٩٥ ألف every three months”, the second amount has its own frequency, so the validator can separate the deposit from the installment. In “١٠ مليون و٥٠٠ ألف” the second number belongs to the same EGP 10.5 million limit. The [mixed-language tests](../tests/test_transfer_check.py) also check that an extra condition, conflicting frequency or unsupported property requirement keeps the buyer out of the ready queue.
+
 ## Conversation state and review recovery
 
 Phase 21 is opt-in. Set `EXTRACT_MODE=hybrid` and `HYBRID_POLICY=stateful` in your private worker environment. The benchmark used `MODEL_ID=gemini-3.5-flash-lite`. Rebuild with `uv run --frozen python scripts/bootstrap.py`.

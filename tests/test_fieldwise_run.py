@@ -5,6 +5,9 @@ import json
 import pytest
 
 
+_PREVIOUS_CODE = "bc91dc6fed20dcf3827bb74b54a5e0be8168c747820be5343e300a9e0e9e8dae"
+
+
 def test_fieldwise_uses_small_cohort_quotas(tmp_path):
     from evals.dataset import load
     from evals.run import ROOT
@@ -97,7 +100,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise_replay.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_development.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -118,9 +121,10 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise_replay.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout_replay.md").read_text("utf8")
-    assert "fieldwise_holdout_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_development.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_development.md").read_text("utf8")
+    assert "fieldwise_holdout_development.json" in report
+    assert not (sample.REPORTS / "fieldwise_holdout_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
     assert "Revised fieldwise hybrid" in report
     assert "New reviews relative to Phase 21" in report
@@ -175,22 +179,28 @@ def test_published_fieldwise_holdout_scores():
 
 
 def test_published_readiness_scores():
-    from evals.fieldwise_run import READINESS, versions
+    from evals.fieldwise_run import READINESS
 
     _verify_scores(READINESS, 36, "5527072d2140c01eb4758e2d3e0598fb08b152e07a19291532f042a0fa5639b6")
-    _verify_scores(READINESS, 36, versions()["code"], "_replay")
+    _verify_scores(READINESS, 36, _PREVIOUS_CODE, "_replay")
 
 
 def test_confirmation_scores():
-    from evals.fieldwise_run import CONFIRMATION, versions
+    from evals.fieldwise_run import CONFIRMATION
 
-    _verify_scores(CONFIRMATION, 24, versions()["code"])
+    _verify_scores(CONFIRMATION, 24, _PREVIOUS_CODE)
 
 
 def test_revised_holdout_replay():
-    from evals.fieldwise_run import HOLDOUT, versions
+    from evals.fieldwise_run import HOLDOUT
 
-    _verify_scores(HOLDOUT, 60, versions()["code"], "_replay")
+    _verify_scores(HOLDOUT, 60, _PREVIOUS_CODE, "_replay")
+
+
+def test_transfer_check_scores():
+    from evals.fieldwise_run import TRANSFER_CHECK, versions
+
+    _verify_scores(TRANSFER_CHECK, 36, versions()["code"])
 
 
 def _verify_scores(data, population, code, suffix=""):
@@ -276,3 +286,47 @@ def _verify_scores(data, population, code, suffix=""):
         if mode == "live":
             assert requested == eligible
     assert (runner.REPORTS / f"{data.name}{suffix}.md").read_text("utf8") == runner.render(record)
+
+
+def test_previous_release_refuses_to_label_current_code_as_old():
+    from scripts.compare_previous import compare
+
+    with pytest.raises(SystemExit, match="bc17d11"):
+        compare()
+
+
+def test_confirmation_development_scores():
+    from evals.fieldwise_run import CONFIRMATION, versions
+
+    _verify_scores(CONFIRMATION, 24, versions()["code"], "_development")
+
+
+def test_paired_release_actions_cover_every_conversation():
+    import csv
+
+    from evals.fieldwise_run import REPORTS, TRANSFER_CHECK, load
+    from evals.run import ACTIONS
+
+    cases, gold = load(TRANSFER_CHECK)
+    current = json.loads((REPORTS / "transfer_check.json").read_text("utf8"))["results"]["hybrid"]
+    with (REPORTS / "transfer_check_actions.csv").open(encoding="utf8") as source:
+        rows = list(csv.DictReader(source))
+    for case, row, prediction in zip(cases, rows, current, strict=True):
+        assert row["id"] == case["id"] == prediction["id"]
+        assert row["expected"] == gold[row["id"]]["action"]
+        assert row["current"] == prediction["action"]
+        assert row["bc17d11"] in ACTIONS
+
+
+def test_transfer_check_keeps_required_reviews_and_never_promotes_a_negative():
+    from evals.fieldwise_run import REPORTS, TRANSFER_CHECK, load
+
+    _, gold = load(TRANSFER_CHECK)
+    rows = json.loads((REPORTS / "transfer_check.json").read_text("utf8"))["results"]["hybrid"]
+    for row in rows:
+        expected = gold[row["id"]]["action"]
+        if expected in {"review", "stopped"}:
+            assert row["action"] == expected, row["id"]
+        if row["action"] == "ready":
+            assert expected == "ready", row["id"]
+            assert row["turns"][-1]["fields"] == gold[row["id"]]["turns"][-1]["fields"]
