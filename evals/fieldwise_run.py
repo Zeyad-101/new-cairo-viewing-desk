@@ -20,6 +20,7 @@ from evals.stateful_run import exits
 
 DATA = ROOT / "evals/fieldwise"
 HOLDOUT = ROOT / "evals/fieldwise_holdout"
+READINESS = ROOT / "evals/readiness"
 MODELS = (MODEL, "gemini-3.1-flash-lite")
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase20": "Phase 20 hybrid",
          "phase21": "Phase 21 hybrid", "hybrid": "Phase 22 hybrid"}
@@ -61,6 +62,13 @@ def render(record):
     count, attempts = record["prefixes"], record["attempts"]
     stem = record.get("dataset", DATA.name)
     title = "Field-level evidence recovery" + (" on the holdout" if stem == HOLDOUT.name else "")
+    names = NAMES
+    if record.get("revised"):
+        title = "Recognizing buyers who qualify for a viewing"
+        if stem != READINESS.name:
+            title += " (development replay)"
+            stem += "_replay"
+        names = NAMES | {"hybrid": "Revised fieldwise hybrid"}
     lines = [f"# {title}", ""]
     if size["routes"][1] < record["population"]:
         lines += [f"**Partial sample.** {size['routes'][1]} of {record['population']} scripts "
@@ -79,7 +87,7 @@ def render(record):
         "| Policy | Correct / known | Gains | Losses | Wrong | Unsupported |",
         "|---|---:|---:|---:|---:|---:|",
     ]
-    for mode, title in NAMES.items():
+    for mode, title in names.items():
         f = metrics[mode]["field_changes"]
         lines.append(f"| {title} | {f['correct']}/{f['known']} | {f['gained']} | {f['lost']} "
                      f"| {f['wrong']} | {f['unsupported']} |")
@@ -89,12 +97,12 @@ def render(record):
         "are excluded. Correct exits match the expected final action.", "",
         "| Policy | Correct exits | Incorrect exits | Still held |", "|---|---:|---:|---:|",
     ]
-    for mode, title in NAMES.items():
+    for mode, title in names.items():
         e = metrics[mode]["exits"]
         lines.append(f"| {title} | {e['correct']} | {e['incorrect']} | {e['held']} |")
     lines += ["", "## Decisions, safety and usage", "",
               "Avoided and new review counts use Phase 21 as the reference.", ""]
-    table = comparison_table(record, NAMES, "Phase 21", "selective")
+    table = comparison_table(record, names, "Phase 21", "selective")
     # The shared renderer hardcodes the Phase 17 label for older reports.
     return "\n".join(lines + table).replace("New reviews relative to Phase 17",
                                              "New reviews relative to Phase 21")
@@ -132,15 +140,16 @@ def write_report(cases, gold, responses, *, population, model, data=DATA):
                             if r["id"] in initial), len(initial)]
     metrics["baseline"]["tokens"] = 0
     record = {
-        "model": model, "population": population, "dataset": data.name,
+        "model": model, "population": population, "dataset": data.name, "revised": True,
         "versions": {"code": versions()["code"], "prompts/qualify.txt": digest(PROMPTS["standard"]),
                      **{key: digest(data / key) for key in ("cases.jsonl", "gold.jsonl")}},
         "prefixes": len(responses), "attempts": sum(r["attempts"] for r in responses.values()),
         "metrics": metrics, "common_review": common, "results": rows,
     }
     markdown = render(record)
-    (REPORTS / f"{data.name}.json").write_text(json.dumps(record, indent=2) + "\n", "utf8")
-    (REPORTS / f"{data.name}.md").write_text(markdown, "utf8")
+    stem = data.name if data == READINESS else data.name + "_replay"
+    (REPORTS / f"{stem}.json").write_text(json.dumps(record, indent=2) + "\n", "utf8")
+    (REPORTS / f"{stem}.md").write_text(markdown, "utf8")
     print(markdown)
 
 
@@ -151,12 +160,17 @@ def main(argv=None):
     report = commands.add_parser("report")
     for command in (collect, report):
         command.add_argument("--model", choices=MODELS, default=MODEL)
-        command.add_argument("--holdout", action="store_true", help="Use the independent holdout")
+        dataset = command.add_mutually_exclusive_group()
+        dataset.add_argument("--holdout", dest="data", action="store_const", const=HOLDOUT,
+                             help="Use the original fieldwise holdout")
+        dataset.add_argument("--readiness", dest="data", action="store_const", const=READINESS,
+                             help="Use the fresh viewing readiness benchmark")
+        command.set_defaults(data=DATA)
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     report.add_argument("--complete-only", action="store_true",
                         help="Include only conversations with every eligible history captured")
     args = parser.parse_args(argv)
-    data = HOLDOUT if args.holdout else DATA
+    data = args.data
     cases, gold = load(data)
     path = cache_path(cases, args.model, data)
     if args.command == "capture":

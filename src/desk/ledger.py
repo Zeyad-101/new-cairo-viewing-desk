@@ -8,6 +8,7 @@ from desk.fields import Fact
 from desk.hybrid import _UNSAFE
 from desk.pending import pending
 from desk.qualification import covered
+from desk.ready_evidence import clauses, deferred
 from desk.recovery import satisfies
 from desk.selective import find_issue, unsafe, verify
 
@@ -33,7 +34,7 @@ def _coherent(facts: list[Fact]) -> bool:
     return len(fields) == len(facts) and (not fields & _PAIR or _PAIR <= fields)
 
 
-def _explain(text: str, saved: list[Fact]) -> tuple[list[Issue], list[Fact]]:
+def _explain(text: str, saved: list[Fact], *, fieldwise=False) -> tuple[list[Issue], list[Fact]]:
     """Account for the entire turn before considering a later answer."""
     if unsafe(text) or changed_subject(text) or _UNSAFE.search(text) or phone_like(text):
         return [], []
@@ -45,10 +46,10 @@ def _explain(text: str, saved: list[Fact]) -> tuple[list[Issue], list[Fact]]:
     issues = []
     peers = []
     remainder = []
-    for part in _parts(text):
+    for part in (clauses(text) if fieldwise else _parts(text)):
         if not part:
             continue
-        if issue := find_issue(part) or pending(part):
+        if issue := find_issue(part) or pending(part) or (deferred(part) if fieldwise else None):
             if issue.field == "amount_role":
                 return [], []
             issues.append(issue)
@@ -56,6 +57,12 @@ def _explain(text: str, saved: list[Fact]) -> tuple[list[Issue], list[Fact]]:
         else:
             remainder.append(part)
     if remainder and saved and not peers:
+        if fieldwise:
+            from desk.fieldwise import assess
+
+            checked, rejected = assess(". ".join(remainder), saved, strict=True)
+            if not rejected and set(checked) == set(saved):
+                return issues, saved
         # A quote may be narrower than the clause that establishes its role.
         # Recheck all remaining clauses together before using stored evidence.
         context = ". ".join(remainder)
@@ -93,7 +100,7 @@ def resolve(profile: dict, holds: tuple[tuple[str, list[Fact]], ...], current: l
             parts = [p for p in _parts(text) if p]
             if parts and all(aside(p) for p in parts):
                 continue
-        issues, peers = _explain(text, saved)
+        issues, peers = _explain(text, saved, fieldwise=fieldwise)
         if not (issues or peers) or not _coherent(saved) or not _coherent(peers):
             return False
         expected = {f.field: f.value for f in peers}

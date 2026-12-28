@@ -4,7 +4,7 @@ import re
 from collections import Counter
 
 from desk.answers import phone_like
-from desk.clarification import _parts
+from desk.ready_evidence import clauses, confirms
 from desk.fields import Fact, _DIGITS
 from desk.grounding import _FILLER, _MEDIA
 from desk.hybrid import _UNSAFE
@@ -60,6 +60,8 @@ def dependent(text: str) -> bool:
 
 
 def _supported(part, facts):
+    if confirms(part, facts):
+        return True
     if not facts or verify(part, facts) != (facts, False):
         return False
     # A buyer can retract a location or date after naming it. A negative
@@ -99,10 +101,12 @@ def _supported(part, facts):
 
 
 def aside(text: str) -> bool:
-    return any(p.fullmatch(text.casefold()) for p in (_FILLER, _MEDIA, _ASIDE, _BACKGROUND))
+    return bool(re.fullmatch(r"what (?:payment )?plans do you have\?", text, re.I)) or any(
+        p.fullmatch(text.casefold()) for p in (_FILLER, _MEDIA, _ASIDE, _BACKGROUND)
+    )
 
 
-def assess(text: str, proposed: list[Fact]) -> tuple[list[Fact], bool]:
+def assess(text: str, proposed: list[Fact], *, strict=False) -> tuple[list[Fact], bool]:
     """Rebuild the accepted set from whole clauses, rejecting competing values."""
     if phone_like(text) or _UNSAFE.search(text) or unsafe(text) or changed_subject(text):
         return [], True
@@ -111,13 +115,14 @@ def assess(text: str, proposed: list[Fact]) -> tuple[list[Fact], bool]:
     review = False
     previous = set()
     conditional = False
-    for part in _parts(text):
+    for part in clauses(text):
         if not part or aside(part):
             continue
         matching = [f for f in proposed if f.quote in part]
         local = covered(part)
-        candidates = local or matching
+        candidates = matching if confirms(part, matching) else local or matching
         if (_supported(part, candidates)
+                and (not strict or confirms(part, candidates) or _composed(part, candidates))
                 and not (part.endswith(("?", "؟")) and any(f.field in _MONEY for f in candidates))):
             previous = {f.field for f in candidates}
             if conditional:

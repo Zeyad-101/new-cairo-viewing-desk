@@ -97,7 +97,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_replay.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -118,9 +118,11 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout.md").read_text("utf8")
-    assert "fieldwise_holdout.json" in report
+    assert not (sample.REPORTS / "fieldwise_replay.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_replay.md").read_text("utf8")
+    assert "fieldwise_holdout_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
+    assert "Revised fieldwise hybrid" in report
     assert "New reviews relative to Phase 21" in report
 
 
@@ -161,24 +163,39 @@ def _values(rows):
 
 
 def test_published_fieldwise_scores():
-    _verify_scores(holdout=False)
+    from evals.fieldwise_run import DATA
+
+    _verify_scores(DATA, 60, "8c0685058a913ae0777af60920cd72b50c2928bb1b5d1e44740cae02ab598e1b")
 
 
 def test_published_fieldwise_holdout_scores():
-    _verify_scores(holdout=True)
+    from evals.fieldwise_run import HOLDOUT
+
+    _verify_scores(HOLDOUT, 60, "a68ac68a0e44435f4c90ecedfdcbea8da107ac9e35720c313b17d2ea25a0674e")
 
 
-def _verify_scores(*, holdout):
+def test_published_readiness_scores():
+    from evals.fieldwise_run import READINESS, versions
+
+    _verify_scores(READINESS, 36, versions()["code"])
+
+
+def test_revised_holdout_replay():
+    from evals.fieldwise_run import HOLDOUT, versions
+
+    _verify_scores(HOLDOUT, 60, versions()["code"], "_replay")
+
+
+def _verify_scores(data, population, code, suffix=""):
     """Reconstruct paired changes from sets of correct field positions."""
     from evals import fieldwise_run as runner
     from evals.dataset import _CHECKS
     from evals.run import ACTIONS
 
-    data = runner.HOLDOUT if holdout else runner.DATA
     cases, gold = runner.load(data)
-    record = json.loads((runner.REPORTS / f"{data.name}.json").read_text("utf8"))
+    record = json.loads((runner.REPORTS / f"{data.name}{suffix}.json").read_text("utf8"))
     assert record.get("dataset", "fieldwise") == data.name
-    assert record["population"] == len(cases) == 60
+    assert record["population"] == len(cases) == population
     results = record["results"]
     included = {r["id"] for r in results["live"]}
     cases = [c for c in cases if c["id"] in included]
@@ -186,8 +203,7 @@ def _verify_scores(*, holdout):
     assert len(cases) == len(included) > 0
     assert record["model"] in runner.MODELS
     assert record["versions"] == {
-        "code": (runner.versions()["code"] if holdout else
-                 "8c0685058a913ae0777af60920cd72b50c2928bb1b5d1e44740cae02ab598e1b"),
+        "code": code,
         **json.loads((data / "hashes.json").read_text("utf8")),
         "prompts/qualify.txt": runner.digest(runner.ROOT / "prompts/qualify.txt"),
     }
@@ -252,4 +268,4 @@ def _verify_scores(*, holdout):
         assert requested <= eligible
         if mode == "live":
             assert requested == eligible
-    assert (runner.REPORTS / f"{data.name}.md").read_text("utf8") == runner.render(record)
+    assert (runner.REPORTS / f"{data.name}{suffix}.md").read_text("utf8") == runner.render(record)

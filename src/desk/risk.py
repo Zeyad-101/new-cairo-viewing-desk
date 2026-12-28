@@ -124,6 +124,12 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
         else:
             check = verify
         accepted, review = check(text, facts)
+        if fieldwise and not step and review and facts and not incomplete:
+            # Retry a whole-turn rejection only with complete clause coverage.
+            # Never overrule provider uncertainty or a malformed proposal.
+            from desk.fieldwise import assess
+
+            _, review = assess(text, facts, strict=True)
         usage["grounded"] = not (review or incomplete)
         if fieldwise and not step:
             # The transaction needs every proposal to detect disputed fields.
