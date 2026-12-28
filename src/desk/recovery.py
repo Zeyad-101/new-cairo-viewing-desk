@@ -19,6 +19,7 @@ class Step:
     asking: bool
     local: list[Fact] | None
     interrupted: bool = False
+    split: bool = False
 
 
 def _complement(text: str, issue: Issue) -> list[Fact]:
@@ -57,7 +58,7 @@ def _independent(text, issue):
 
 
 def plan(text, history, question, retried, targeted, *, saved=None, selective=False,
-         stateful=False, reviewing=False):
+         stateful=False, reviewing=False, fieldwise=False):
     if selective:
         from desk.extract import ReviewRequired
         from desk.selective import direct, find_issue, unsafe
@@ -83,6 +84,12 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
         if prior:
             if selective:
                 reply = direct(text, prior)
+                if fieldwise and not reply:
+                    from desk.field_reply import split_reply
+
+                    partial, _ = split_reply(text, prior)
+                    if partial:
+                        return Step(prior, False, partial, split=True)
                 if stateful and not reply and (other := _independent(text, prior)):
                     return Step(prior, False, other, interrupted=True)
                 return Step(prior, False, reply or None)
@@ -109,7 +116,7 @@ def satisfies(issue: Issue, facts: list[Fact]) -> bool:
 
 
 def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=False, saved=None,
-               semantic=False, selective=False, stateful=False):
+               semantic=False, selective=False, stateful=False, fieldwise=False):
     """Re-derive the prompt and direct answer while holding the conversation lock."""
     def hold():
         return profile | {"review": True}, []
@@ -134,6 +141,7 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
     targets = _PAIR if issue.field in _PAIR else {issue.field}
     if any(profile.get(k) is not None for k in targets):
         return hold()
+    partial = False
     if step.asking:
         if facts != issue.peers:
             return hold()
@@ -146,7 +154,13 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
             if any(profile.get(f.field) not in (None, f.value) for f in facts):
                 return profile | {"review": True, "manual_hold": True}, []
             return profile | {f.field: f.value for f in facts} | {"review": True}, facts
-        if step.local is not None:
+        if step.split:
+            from desk.field_reply import split_reply
+
+            checked, partial = split_reply(text, issue)
+            if not fieldwise or not checked or facts != checked:
+                return hold()
+        elif step.local is not None:
             checked = direct(text, issue) if selective else (answer(text, issue) or _complement(text, issue))
             if facts != checked:
                 return hold()
@@ -157,9 +171,17 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
             if selective:
                 from desk.selective import verify as check
 
-            if not facts or (joint(text, issue, facts, recheck=True) != facts
-                             and check(text, facts) != (facts, False)):
+            if not facts:
                 return hold()
+            if joint(text, issue, facts, recheck=True) != facts:
+                if check(text, facts) != (facts, False):
+                    return hold()
+                if fieldwise:
+                    from desk.fieldwise import assess
+
+                    confirmed, disputed = assess(text, facts)
+                    if disputed or {f.field: f.value for f in confirmed} != {f.field: f.value for f in facts}:
+                        return hold()
         elif verify(text, facts) != (facts, False):
             return hold()
         if not satisfies(issue, facts):
@@ -168,4 +190,4 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
     if (len(updates) != len(facts) or
             any(profile.get(k) not in (None, v) for k, v in updates.items())):
         return hold()
-    return profile | updates | {"review": False}, facts
+    return profile | updates | {"review": partial}, facts

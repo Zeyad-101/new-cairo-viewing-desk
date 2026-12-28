@@ -127,7 +127,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
             *, incomplete: bool = False, reply: Reply | None = None,
             model_led: bool = False, assessed: bool = False, ai_first: bool = False,
             clarify: bool = False, step=None, reasoning=False, semantic=False, links=(),
-            selective=False, stateful=False) -> str | None:
+            selective=False, stateful=False, fieldwise=False) -> str | None:
     with connect() as conn:
         active = conn.execute(
             "SELECT id FROM conversations WHERE id = %s AND stopped_at IS NULL FOR UPDATE",
@@ -164,6 +164,7 @@ def _finish(claim: _Claim, facts: list[Fact], mode: str, failure: str | None,
                                   assessed=assessed, ai_first=ai_first,
                                   clarify=clarify, step=step, reasoning=reasoning,
                                   semantic=semantic, links=links, selective=selective, stateful=stateful,
+                                  fieldwise=fieldwise,
                                   clarified=claim.question if claim.retried else None)
             units = load_units(Path(__file__).resolve().parents[2] / "data" / "units.json")
             route = decide(profile, list(units.values()))
@@ -217,7 +218,8 @@ def drain(limit: int, execution_id: str = "local") -> dict:
     policy = os.getenv("HYBRID_POLICY")
     semantic = mode == "hybrid" and policy == "semantic"
     adaptive = mode == "hybrid" and policy == "adaptive"
-    stateful = mode == "hybrid" and policy == "stateful"
+    fieldwise = mode == "hybrid" and policy == "fieldwise"
+    stateful = fieldwise or (mode == "hybrid" and policy == "stateful")
     selective = stateful or (mode == "hybrid" and policy == "selective")
     reasoning = semantic or adaptive or selective or (mode == "hybrid" and policy == "reasoning")
     clarify = reasoning or (mode == "hybrid" and policy == "clarify")
@@ -240,7 +242,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
 
                     step = plan(claim.text, claim.history, claim.question, claim.retried, claim.targeted,
                                 saved=claim.saved if reasoning else None, selective=selective,
-                                stateful=stateful, reviewing=claim.reviewing)
+                                stateful=stateful, reviewing=claim.reviewing, fieldwise=fieldwise)
                 if not step and not claim.targeted and not (stateful and claim.reviewing):
                     reply = interpret(claim.text, claim.history, claim.question, claim.retried,
                                       clarify=clarify)
@@ -256,6 +258,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
                     facts, incomplete = propose(claim.text, claim.history, usage,
                                                 reasoning=reasoning, step=step,
                                                 semantic=semantic, adaptive=adaptive, selective=selective,
+                                                fieldwise=fieldwise,
                                                 allow_question=not claim.retried and not step
                                                 and not (stateful and claim.reviewing))
                     step = usage.get("step", step)
@@ -270,7 +273,7 @@ def drain(limit: int, execution_id: str = "local") -> dict:
             action = _finish(claim, facts, mode, None, incomplete=incomplete, reply=reply,
                              clarify=clarify, step=step, reasoning=reasoning,
                              semantic=semantic or usage.get("fallback_used", False),
-                             selective=selective, stateful=stateful,
+                             selective=selective, stateful=stateful, fieldwise=fieldwise,
                              links=usage.get("links", ()),
                              model_led=usage.get("provider_requested", False),
                              assessed=usage.get("assessed", False), ai_first=ai_first)

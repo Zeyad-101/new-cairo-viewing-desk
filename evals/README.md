@@ -18,9 +18,31 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Phase 22 field-level evidence recovery
+
+We used two independent sets of 60 buyers. Each includes 20 buyers per language group and 45 multi-turn conversations. We checked overlap across all 1,200 scripts, including 1,080 from earlier phases, and reviewed each set of labels before scoring.
+
+The [first set](fieldwise/cases.jsonl) exposed field losses in the first implementation. Its [historical scores](../reports/fieldwise.json) preserve that version's predictions. The revised implementation used a separate [holdout](fieldwise_holdout/cases.jsonl) with 108 buyer messages. The [holdout report](../reports/fieldwise_holdout.md) is the comparison for the current code. The two runs use different scripts, so compare policies within each run.
+
+After the first holdout score, a separate safety review found that a rejected district could qualify a buyer. We added eight regression cases, tightened the housing checks and replayed the identical saved responses. The broader safeguard reduced correct field observations from 442 to 440 out of 548. One more conversation entered review before its last turn. Final action accuracy stayed at 20 out of 60. The published holdout results include this safety revision.
+
+The [comparison](../reports/fieldwise.md) counts a known field once per turn, including turns held for review. If a buyer gives the same deposit on three turns, that value contributes three observations. A gain means Phase 22 retained the right value where Phase 21 missed it. A loss means the reverse. A wrong value disagrees with a known label. An unsupported value fills a field that the label leaves open. Read these alongside final decisions and required reviews.
+
+The benchmark replays the same Gemini responses across all model-backed policies. Phase 21 is rerun on these scripts with the same model. Its earlier published score came from a different sample and model. Scripts follow a fixed sequence even if a policy asks a different question.
+
+Verify both sets of public scores offline with `uv run --frozen pytest tests/test_fieldwise_run.py`. To collect another sample on the holdout with private credentials in `.env.live`, use PowerShell. Capture uses provider quota and resumes private checkpoints by dataset and model. Reporting runs offline. Omitting `--holdout` runs the current policy on the first set and replaces its historical report.
+
+```powershell
+$env:MODEL_ID='gemini-3.1-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --holdout --model $env:MODEL_ID --workers 3
+uv run --frozen python -m evals.fieldwise_run report --holdout --model $env:MODEL_ID
+```
+
+The report command requires all eligible turns by default. For interrupted collection, append `--complete-only` to include only complete scripts. A partial sample depends on capture order.
+
 ## Phase 21 conversation state and review recovery
 
-The [frozen dataset](stateful/cases.jsonl) contains 60 conversations and 122 turns, including 51 multi-turn scripts. The [labels](stateful/gold.jsonl) were reviewed before scoring. The overlap test covers 1,080 earlier scripts.
+The [frozen dataset](stateful/cases.jsonl) contains 60 conversations and 122 turns, including 51 multi-turn scripts. The [labels](stateful/gold.jsonl) were reviewed before scoring. The overlap test covers 1,080 scripts including the 60 new cases.
 
 **The [published comparison](../reports/stateful.md) covers 32 complete conversations.** Gemini reached its daily quota after 63 of 116 eligible histories. The 66 turns in the scored sample come from 12 English, 10 Egyptian Arabic and 10 mixed scripts. Eligibility depends on checkpoint presence and opt-out handling, independently of the model's predictions. We exclude an entire script if any eligible history lacks a checkpoint. All five policies see the same fixed messages. The remaining 28 conversations contribute no scores.
 

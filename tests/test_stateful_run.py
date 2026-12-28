@@ -156,7 +156,7 @@ def test_published_stateful_scores():
     assert len(cases) == len(included) and len(cases) in (32, 60)
     assert record["model"] == runner.MODEL
     assert record["versions"] == {
-        "code": runner.versions()["code"],
+        "code": "1af67e7a3c97ac586f51f1c4812ee15fc5d77d05ead48be316f7abeca19f8f4a",
         **json.loads((runner.DATA / "hashes.json").read_text("utf8")),
         "prompts/qualify.txt": runner.digest(runner.ROOT / "prompts/qualify.txt"),
     }

@@ -68,6 +68,24 @@ flowchart LR
 
 ## Evaluation
 
+### Which details can a consultant keep when a buyer's reply is unclear?
+
+A buyer answers a budget question with “10m. 1m down. Must include parking.” Phase 22 records the two amounts with their source quotes and leaves parking for the consultant. The payment evidence survives even though the conversation stays in review.
+
+**Phase 22 remains opt-in.** On the [independent holdout](reports/fieldwise_holdout.md), it got 46 of 51 installment amounts and frequencies right, up from 35 for Phase 21. It also sent three more buyers to review and missed every viewing-ready buyer. Phase 20 retained the most correct fields and tied Phase 21 for the best final decisions in this comparison.
+
+| Policy | Correct fields across turns | Correct final actions | Reviews | Ready buyers identified |
+| --- | ---: | ---: | ---: | ---: |
+| Rules | 190/548 | 16/60 | 36 | 0/15 |
+| Gemini with strict validation | 70/548 | 16/60 | 51 | 0/15 |
+| Phase 20 | 486/548 | 23/60 | 46 | 1/15 |
+| Phase 21 | 428/548 | 23/60 | 46 | 1/15 |
+| Phase 22 | 440/548 | 20/60 | 49 | 0/15 |
+
+The [first run](reports/fieldwise.md) exposed a problem with checking the same information twice. A second parser discarded district and bedroom evidence that had passed the housing checks. We revised that path and evaluated it on 60 different synthetic conversations. Phase 22 gained 62 correct field observations and lost 50 against Phase 21 on those new scripts. None of the 25 conversations that went into review before the final turn came out of review, excluding opt-outs.
+
+[Try a partial reply](docs/extraction.md#field-level-evidence-recovery) · [Check the method and scores](evals/README.md#phase-22-field-level-evidence-recovery)
+
 ### Can a buyer clear a review after changing the subject?
 
 **Phase 21 remains experimental.** Gemini's daily quota allowed a paired comparison on 32 of 60 fresh scripts. Phase 21 matched Phase 20 on final actions. All 14 conversations that entered review before the last turn stayed there, excluding opt-outs. The new checks also retained fewer correct financial fields, down from 154 to 145 out of 166.

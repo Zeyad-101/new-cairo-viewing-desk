@@ -64,7 +64,7 @@ def verify(text: str, facts: list[Fact]) -> tuple[list[Fact], bool]:
 
 def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
             step=None, allow_question=False, semantic=False, adaptive=False,
-            selective=False) -> tuple[list[Fact], bool]:
+            selective=False, fieldwise=False) -> tuple[list[Fact], bool]:
     if adaptive:
         from desk.adaptive import assess
 
@@ -125,6 +125,9 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
             check = verify
         accepted, review = check(text, facts)
         usage["grounded"] = not (review or incomplete)
+        if fieldwise and not step:
+            # The transaction needs every proposal to detect disputed fields.
+            return facts, review or incomplete
         return accepted, review or incomplete
     except httpx.TimeoutException:
         raise extract.ModelTimeout("Model request timed out") from None

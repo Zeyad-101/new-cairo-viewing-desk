@@ -33,7 +33,7 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
                   phase13: bool = False, ai_first: bool = False,
                   clarify: bool = False, reasoning: bool = False,
                   saved: list[Fact] | None = None, semantic=False, links=(),
-                  selective=False, stateful=False, evidence=()) -> tuple[dict, list[Fact]]:
+                  selective=False, stateful=False, evidence=(), fieldwise=False) -> tuple[dict, list[Fact]]:
     """Keep independent changes. Release only a resolved hold."""
     from desk.partial import validate_partial
 
@@ -42,7 +42,14 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
     from desk.qualification import covered, pending_issue, resolved
 
     issue = pending_issue(text) if enhanced and incomplete and not ai_first else None
-    if selective:
+    if fieldwise:
+        from desk.fieldwise import assess
+        from desk.selective import verify
+
+        candidates, rejected = verify(text, facts)
+        if model_led or profile.get("review") or rejected or incomplete:
+            candidates, rejected = assess(text, facts)
+    elif selective:
         from desk.selective import verify
 
         candidates, rejected = verify(text, facts)
@@ -98,9 +105,9 @@ def merge_partial(profile: dict, text: str, facts: list[Fact],
 
             # A valid substring alone cannot discharge an earlier hold.
             # Require every clause of an independent update to be understood.
-            if accepted and not _composed(text, accepted):
+            if not fieldwise and accepted and not _composed(text, accepted):
                 return profile | {"review": True, "manual_hold": True}, []
-            review = review or not evidence or not resolve(profile, evidence, accepted)
+            review = review or not evidence or not resolve(profile, evidence, accepted, fieldwise=fieldwise)
             return profile | updates | {"review": bool(review)}, accepted
         if ai_first:
             # An unrelated restatement cannot withdraw a prior objection.
@@ -231,7 +238,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                 hybrid: bool = False, incomplete: bool = False, reply: Reply | None = None,
                 clarified: str | None = None, model_led: bool = False, assessed: bool = False,
                 ai_first: bool = False, clarify: bool = False, step=None, reasoning=False,
-                semantic=False, links=(), selective=False, stateful=False) -> dict:
+                semantic=False, links=(), selective=False, stateful=False, fieldwise=False) -> dict:
     """Return the confirmed profile. The caller owns lease checks and event completion."""
     with conn.transaction():
         row = conn.execute(
@@ -278,7 +285,8 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
             saved = saved_facts(conn, cid, sequence - 1) if reasoning and previous else []
             profile, facts = apply_step(profile, text, facts, incomplete, step,
                                         previous[1] if previous else "", reasoning=reasoning, saved=saved,
-                                        semantic=semantic, selective=selective, stateful=stateful)
+                                        semantic=semantic, selective=selective, stateful=stateful,
+                                        fieldwise=fieldwise)
             if previous and (step.local or reasoning) and step.issue.field in {"cadence", "installment_max"}:
                 # A complementary reply supplies only one half. Keep the other
                 # quote attached to the turn that actually supplied it.
@@ -311,7 +319,7 @@ def record_turn(conn: psycopg.Connection, event_id: str, facts: list[Fact], *,
                     saved = saved_facts(conn, cid, sequence - 1)
             evidence = _evidence(conn, cid, sequence) if stateful and profile["review"] else ()
             profile, facts = merge_partial(profile, text, facts, incomplete, first=first,
-                                           stateful=stateful, evidence=evidence,
+                                           stateful=stateful, evidence=evidence, fieldwise=fieldwise,
                                            clarified=clarified, enhanced=True, holds=holds,
                                            model_led=model_led, assessed=assessed, ai_first=ai_first,
                                            clarify=clarify, reasoning=reasoning, saved=saved,

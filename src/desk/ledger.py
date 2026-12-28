@@ -69,7 +69,8 @@ def _explain(text: str, saved: list[Fact]) -> tuple[list[Issue], list[Fact]]:
     return issues, peers
 
 
-def resolve(profile: dict, holds: tuple[tuple[str, list[Fact]], ...], current: list[Fact]) -> bool:
+def resolve(profile: dict, holds: tuple[tuple[str, list[Fact]], ...], current: list[Fact],
+            *, fieldwise=False) -> bool:
     """Check a complete, verified update against every consecutive held turn.
 
     Walk backwards so only later accepted facts can answer an open decision.
@@ -85,6 +86,13 @@ def resolve(profile: dict, holds: tuple[tuple[str, list[Fact]], ...], current: l
     later = {f.field: f for f in current}
     for index in reversed(range(len(holds))):
         text, saved = holds[index]
+        if fieldwise and index and not saved:
+            from desk.fieldwise import aside
+
+            # A request for photos cannot answer or erase an earlier question.
+            parts = [p for p in _parts(text) if p]
+            if parts and all(aside(p) for p in parts):
+                continue
         issues, peers = _explain(text, saved)
         if not (issues or peers) or not _coherent(saved) or not _coherent(peers):
             return False

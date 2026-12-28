@@ -1,0 +1,255 @@
+"""Verify paired field-level scoring independently of provider access."""
+
+import json
+
+import pytest
+
+
+def test_fieldwise_uses_small_cohort_quotas(tmp_path):
+    from evals.dataset import load
+    from evals.run import ROOT
+
+    target = tmp_path / "fieldwise"
+    target.mkdir()
+    for name in ("cases.jsonl", "gold.jsonl", "hashes.json"):
+        (target / name).write_bytes((ROOT / "evals/stateful" / name).read_bytes())
+    assert len(load(target)[0]) == 60
+
+
+@pytest.fixture
+def sample(monkeypatch, tmp_path):
+    from evals import fieldwise_run as runner
+
+    cases = [{"id": "one", "language": "en", "turns": ["private text", "delete my number"]}]
+    labels = {"one": {"action": "stopped", "turns": [{"fields": {}}, {"fields": {}}]}}
+    monkeypatch.setattr(runner, "REPORTS", tmp_path)
+    monkeypatch.setattr(runner, "load", lambda _: (cases, labels))
+    monkeypatch.setattr(runner, "digest", lambda path: path.name)
+    monkeypatch.setenv("MODEL_URL", runner.capture.ENDPOINT)
+    monkeypatch.setenv("MODEL_API_KEY", "dummy")
+    return runner
+
+
+def test_models_resume_separately_and_suppress_opt_out(sample, monkeypatch):
+    import os
+    calls = []
+
+    def fake(text, prior, usage):
+        calls.append((os.environ["MODEL_ID"], text))
+        usage["total_tokens"] = 10
+        return {"facts": [], "unresolved": True}
+
+    monkeypatch.setattr(sample.extract, "_live", fake)
+    for model in sample.MODELS:
+        monkeypatch.setenv("MODEL_ID", model)
+        with pytest.raises(SystemExit, match="Incomplete capture"):
+            sample.main(["report", "--model", model])
+        for _ in range(2):
+            sample.main(["capture", "--model", model])
+    assert calls == [(model, "private text") for model in sample.MODELS]
+    with pytest.raises(SystemExit, match="Configure"):
+        sample.main(["capture", "--model", sample.MODELS[0]])
+
+
+def test_paired_field_metrics_distinguish_loss_error_and_invention(sample):
+    def rows(fields):
+        return [{"id": "one", "turns": [{"fields": fields}]}]
+
+    gold = {"one": {"turns": [{"fields": {"price_max": 10000000, "wants_visit": False,
+                                           "bedrooms": 3, "down_max": 1100000}}]}}
+    control = rows({"wants_visit": False, "bedrooms": 3})
+    predictions = rows({"price_max": 10000000, "wants_visit": True, "cadence": "monthly"})
+    assert sample.field_changes(predictions, control, gold) == {
+        "correct": 1, "known": 4, "gained": 1, "lost": 2, "wrong": 1, "unsupported": 1,
+    }
+
+
+def test_incomplete_history_never_enters_comparison(sample, monkeypatch):
+    cases, gold = sample.load(None)
+    cases.append({"id": "two", "language": "mixed", "turns": ["first", "second"]})
+    responses = {("private text",): {"error": None}, ("first",): {"error": None}}
+    monkeypatch.setattr(sample.capture, "checkpoints", lambda *a, **k: (range(3), responses))
+    with pytest.raises(SystemExit, match="Incomplete capture"):
+        sample.main(["report"])
+    seen = []
+    monkeypatch.setattr(sample, "write_report", lambda *a, **k: seen.append((a, k)))
+    sample.main(["report", "--complete-only"])
+    assert seen == [(([cases[0]], gold, {("private text",): {"error": None}}),
+                     {"population": 2, "model": sample.MODEL, "data": sample.DATA})]
+
+
+def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
+    model = sample.MODELS[1]
+    monkeypatch.setenv("MODEL_ID", model)
+
+    def fake(text, prior, usage):
+        usage["total_tokens"] = 10
+        return {"facts": [], "unresolved": True}
+
+    seen = []
+    predict = sample._predict_case
+
+    def check_policy(*args, fieldwise=False, **kwargs):
+        seen.append((args[1], kwargs["selective"], kwargs["stateful"], fieldwise))
+        return predict(*args, **kwargs)
+
+    monkeypatch.setattr(sample.extract, "_live", fake)
+    monkeypatch.setattr(sample, "_predict_case", check_policy)
+    sample.main(["capture", "--model", model])
+    sample.main(["report", "--model", model])
+    raw = (sample.REPORTS / "fieldwise.json").read_text("utf8")
+    assert "private" not in raw
+    record = json.loads(raw)
+    assert seen == [("baseline", False, False, False), ("live", False, False, False),
+                    ("hybrid", True, False, False), ("hybrid", False, True, False),
+                    ("hybrid", False, False, True)]
+    assert record["prefixes"] == record["attempts"] == 1
+    assert record["model"] == model
+    assert model in sample.render(record)
+    assert "Partial sample" not in sample.render(record)
+    assert "Partial sample" in sample.render(record | {"population": 2})
+
+
+def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
+    monkeypatch.setenv("MODEL_ID", sample.MODEL)
+    monkeypatch.setattr(sample.extract, "_live", lambda *a: {"facts": [], "unresolved": True})
+    sample.main(["capture"])
+    with pytest.raises(SystemExit, match="Incomplete capture"):
+        sample.main(["report", "--holdout"])
+    sample.main(["capture", "--holdout"])
+    sample.main(["report", "--holdout"])
+    assert not (sample.REPORTS / "fieldwise.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout.md").read_text("utf8")
+    assert "fieldwise_holdout.json" in report
+    assert "New reviews relative to Phase 21" in report
+
+
+def test_fieldwise_corpus_is_independent():
+    _check_corpus(holdout=False)
+
+
+def test_fieldwise_holdout_is_independent():
+    _check_corpus(holdout=True)
+
+
+def _check_corpus(*, holdout):
+    from desk.match import load_units
+    from desk.route import decide
+    from evals.dataset import _check_overlap, load
+    from evals.fieldwise_run import DATA, HOLDOUT, ROOT
+
+    earlier = ("", "challenge", "recovery", "dialogue", "qualification", "generalization",
+               "transfer", "risk", "clarification", "reasoning", "semantic", "adaptive",
+               "selective", "stateful")
+    if holdout:
+        earlier += (DATA.name,)
+    combined = {case["id"]: case for name in earlier for case in load(ROOT / "evals" / name)[0]}
+    cases, gold = load(HOLDOUT if holdout else DATA)
+    combined.update({case["id"]: case for case in cases})
+    assert len(cases) == 60 and len(combined) == (1200 if holdout else 1140)
+    _check_overlap(combined)
+    units = list(load_units(ROOT / "data/units.json").values())
+    for label in gold.values():
+        if label["action"] not in {"review", "stopped"}:
+            assert decide(label["turns"][-1]["fields"], units)["action"] == label["action"]
+
+
+def _values(rows):
+    return {(row["id"], index, field): value
+            for row in rows for index, turn in enumerate(row["turns"])
+            for field, value in turn["fields"].items() if value is not None}
+
+
+def test_published_fieldwise_scores():
+    _verify_scores(holdout=False)
+
+
+def test_published_fieldwise_holdout_scores():
+    _verify_scores(holdout=True)
+
+
+def _verify_scores(*, holdout):
+    """Reconstruct paired changes from sets of correct field positions."""
+    from evals import fieldwise_run as runner
+    from evals.dataset import _CHECKS
+    from evals.run import ACTIONS
+
+    data = runner.HOLDOUT if holdout else runner.DATA
+    cases, gold = runner.load(data)
+    record = json.loads((runner.REPORTS / f"{data.name}.json").read_text("utf8"))
+    assert record.get("dataset", "fieldwise") == data.name
+    assert record["population"] == len(cases) == 60
+    results = record["results"]
+    included = {r["id"] for r in results["live"]}
+    cases = [c for c in cases if c["id"] in included]
+    gold = {c["id"]: gold[c["id"]] for c in cases}
+    assert len(cases) == len(included) > 0
+    assert record["model"] in runner.MODELS
+    assert record["versions"] == {
+        "code": (runner.versions()["code"] if holdout else
+                 "8c0685058a913ae0777af60920cd72b50c2928bb1b5d1e44740cae02ab598e1b"),
+        **json.loads((data / "hashes.json").read_text("utf8")),
+        "prompts/qualify.txt": runner.digest(runner.ROOT / "prompts/qualify.txt"),
+    }
+    eligible = set(runner.capture.prefixes(cases, legacy_stop=False))
+    assert record["prefixes"] == len(eligible)
+    assert len(eligible) <= record["attempts"] <= 4 * len(eligible)
+    assert results.keys() == runner.NAMES.keys() == record["metrics"].keys()
+    expected = _values([label | {"id": key} for key, label in gold.items()])
+    reference = _values(results["phase21"])
+    retained = {key for key in expected if expected[key] == reference.get(key)}
+    prior = {r["id"] for r in results["phase21"] if r["action"] == "review"}
+    initial = {r["id"] for r in results["phase21"] if len(r["turns"]) > 1
+               and r["turns"][0]["action"] == "review"
+               and gold[r["id"]]["action"] not in ("review", "stopped")}
+    required = {k for k, v in gold.items() if v["action"] == "review"}
+    keys = {"action", "fields", "question", "contextual", "clarification", "incomplete",
+            "elapsed_ms", "tokens", "error", "provider_response", "provider_requested", "grounded"}
+    for mode, rows in results.items():
+        metrics = runner.summarize(cases, gold, rows)
+        observed = _values(rows)
+        matched = {key for key in expected if expected[key] == observed.get(key)}
+        turns = [t for r in rows for t in r["turns"]]
+        held = {r["id"] for r in rows if r["action"] == "review"}
+        correct = {r["id"] for r in rows if r["action"] == gold[r["id"]]["action"]}
+        assert record["common_review"][mode] == [len(initial & correct), len(initial)]
+        earlier = {r["id"] for r in rows if gold[r["id"]]["action"] != "stopped"
+                   and "review" in [t["action"] for t in r["turns"][:-1]]}
+        metrics.update(
+            field_changes={"known": len(expected), "correct": len(matched),
+                           "gained": len(matched - retained), "lost": len(retained - matched),
+                           "wrong": len(expected.keys() & observed.keys()) - len(matched),
+                           "unsupported": len(observed.keys() - expected.keys())},
+            avoided_correct=len((prior - held) & correct), avoided_incorrect=len(prior - held - correct),
+            added=len(held - prior), required_review=[len(held & required), len(required)],
+            exits={"correct": len((earlier - held) & correct), "incorrect": len(earlier - held - correct),
+                   "held": len(earlier & held)},
+            grounded=sum(t["grounded"] for t in turns), clarified=runner.clarified(rows, gold),
+            clarifications=sum(t["clarification"] and t["action"] == "ask" for t in turns),
+            calls=sum(t["provider_requested"] for t in turns),
+        )
+        if mode == "baseline":
+            assert not metrics["requests"]
+            metrics["tokens"] = 0
+        assert metrics == record["metrics"][mode]
+        requested = set()
+        for case, row, strict in zip(cases, rows, results["live"], strict=True):
+            assert row.keys() == {"id", "action", "turns"}
+            assert row["id"] == case["id"] and row["action"] == row["turns"][-1]["action"]
+            assert len(row["turns"]) == len(case["turns"])
+            for i, turn in enumerate(row["turns"], 1):
+                assert turn.keys() == keys
+                assert turn["action"] in ACTIONS and turn["error"] in (*runner.ERRORS, "extraction rejected")
+                assert turn["question"] is None or turn["question"] in _CHECKS
+                assert all(_CHECKS[k](v) for k, v in turn["fields"].items())
+                if turn["provider_requested"]:
+                    requested.add(tuple(case["turns"][:i]))
+                    standard = strict["turns"][i-1]
+                    assert turn["provider_response"] == standard["provider_response"]
+                    assert turn["tokens"] == standard["tokens"]
+                elif mode == "hybrid":
+                    assert not turn["provider_response"] and turn["tokens"] in (0, None)
+        assert requested <= eligible
+        if mode == "live":
+            assert requested == eligible
+    assert (runner.REPORTS / f"{data.name}.md").read_text("utf8") == runner.render(record)

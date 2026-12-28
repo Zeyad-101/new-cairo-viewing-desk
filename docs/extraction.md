@@ -45,6 +45,27 @@ try {
 
 This command runs on the host. To change the running API's mode, recreate it with `docker compose up -d --build --wait api`. Switch back to replay before processing the demo queue offline. There is no automatic fallback from live mode to replay.
 
+## Field-level evidence recovery
+
+Phase 22 is opt-in. Configure the private worker environment and rebuild with `uv run --frozen python scripts/bootstrap.py`. The examples use synthetic buyers. This mode can send their prior messages to Gemini.
+
+```dotenv
+EXTRACT_MODE=hybrid
+HYBRID_POLICY=fieldwise
+MODEL_ID=gemini-3.1-flash-lite
+```
+
+Try this sequence in a new conversation and drain after each message.
+
+| Buyer message | What to check |
+| --- | --- |
+| Not sure about my budget | Midan asks for the total price limit. |
+| 10m. 1m down. Must include parking. | The budget and deposit belong to the second event. The parking requirement keeps the conversation in review. |
+
+The buyer's first answer can use the last delivered question for context. The deposit needs its own label. The worker checks each proposed value against its source clause before writing the profile. Conflicting prices and conditional amounts can leave a field empty. An installment requires an amount and frequency together. A buyer who withdraws a statement can invalidate the preceding amount.
+
+The worker still has to account for every open decision before resuming qualification. For instance, a request for photos between a deferred budget and a later labeled price cannot settle the budget itself. The [field tests](../tests/test_fieldwise.py) cover both the replay and database paths.
+
 ## Conversation state and review recovery
 
 Phase 21 is opt-in. Set `EXTRACT_MODE=hybrid` and `HYBRID_POLICY=stateful` in your private worker environment. The benchmark used `MODEL_ID=gemini-3.5-flash-lite`. Rebuild with `uv run --frozen python scripts/bootstrap.py`.
