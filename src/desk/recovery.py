@@ -65,6 +65,11 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
 
         if unsafe(text):
             raise ReviewRequired("Disputed or unsupported buyer requirement")
+        if fieldwise:
+            from desk.egyptian import needs_consultant
+
+            if needs_consultant(text):
+                raise ReviewRequired("Disputed or unsupported buyer requirement")
     if stateful:
         from desk.ledger import changed_subject
 

@@ -6,6 +6,7 @@ import pytest
 
 
 _PREVIOUS_CODE = "bc91dc6fed20dcf3827bb74b54a5e0be8168c747820be5343e300a9e0e9e8dae"
+_TRANSFER_CODE = "d692dd6b3982fcce7776ce2a174b3a927a87792d273a0604fc4442e11d27517c"
 
 
 def test_fieldwise_uses_small_cohort_quotas(tmp_path):
@@ -100,7 +101,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise_development.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_arabic_replay.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -121,9 +122,10 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise_development.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout_development.md").read_text("utf8")
-    assert "fieldwise_holdout_development.json" in report
+    assert not (sample.REPORTS / "fieldwise_arabic_replay.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_arabic_replay.md").read_text("utf8")
+    assert "fieldwise_holdout_arabic_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_holdout_development.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
     assert "Revised fieldwise hybrid" in report
@@ -198,9 +200,15 @@ def test_revised_holdout_replay():
 
 
 def test_transfer_check_scores():
-    from evals.fieldwise_run import TRANSFER_CHECK, versions
+    from evals.fieldwise_run import TRANSFER_CHECK
 
-    _verify_scores(TRANSFER_CHECK, 36, versions()["code"])
+    _verify_scores(TRANSFER_CHECK, 36, _TRANSFER_CODE)
+
+
+def test_egyptian_scores():
+    from evals.fieldwise_run import EGYPTIAN, versions
+
+    _verify_scores(EGYPTIAN, 30, versions()["code"])
 
 
 def _verify_scores(data, population, code, suffix=""):
@@ -296,9 +304,9 @@ def test_previous_release_refuses_to_label_current_code_as_old():
 
 
 def test_confirmation_development_scores():
-    from evals.fieldwise_run import CONFIRMATION, versions
+    from evals.fieldwise_run import CONFIRMATION
 
-    _verify_scores(CONFIRMATION, 24, versions()["code"], "_development")
+    _verify_scores(CONFIRMATION, 24, _TRANSFER_CODE, "_development")
 
 
 def test_paired_release_actions_cover_every_conversation():
@@ -330,3 +338,37 @@ def test_transfer_check_keeps_required_reviews_and_never_promotes_a_negative():
         if row["action"] == "ready":
             assert expected == "ready", row["id"]
             assert row["turns"][-1]["fields"] == gold[row["id"]]["turns"][-1]["fields"]
+
+
+def test_arabic_replay_keeps_previous_control_scores():
+    from evals.fieldwise_run import TRANSFER_CHECK, versions, REPORTS
+
+    _verify_scores(TRANSFER_CHECK, 36, versions()["code"], "_arabic_replay")
+    original = json.loads((REPORTS / "transfer_check.json").read_text("utf8"))
+    replay = json.loads((REPORTS / "transfer_check_arabic_replay.json").read_text("utf8"))
+    for mode in ("baseline", "live", "phase20", "phase21"):
+        for old, new in zip(original["results"][mode], replay["results"][mode], strict=True):
+            assert (old["id"], old["action"]) == (new["id"], new["action"])
+            assert [t["fields"] for t in old["turns"]] == [t["fields"] for t in new["turns"]]
+
+
+def test_egyptian_comparison_is_complete_and_safe():
+    import csv
+    from evals.fieldwise_run import EGYPTIAN, REPORTS, load
+    from evals.run import ACTIONS
+
+    cases, gold = load(EGYPTIAN)
+    predictions = json.loads((REPORTS / "egyptian.json").read_text("utf8"))["results"]["hybrid"]
+    with (REPORTS / "egyptian_actions.csv").open(encoding="utf8") as file:
+        rows = list(csv.DictReader(file))
+    for case, row, current in zip(cases, rows, predictions, strict=True):
+        assert case["language"] == "ar"
+        assert row["id"] == case["id"] == current["id"]
+        assert row["c5631a3"] in ACTIONS
+        assert row["expected"] == gold[case["id"]]["action"]
+        assert row["current"] == current["action"]
+        if row["expected"] in ("review", "stopped"):
+            assert row["current"] == row["expected"], case["id"]
+        if row["current"] == "ready":
+            assert row["expected"] == "ready", case["id"]
+            assert current["turns"][-1]["fields"] == gold[case["id"]]["turns"][-1]["fields"]

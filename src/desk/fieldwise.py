@@ -77,6 +77,10 @@ def _supported(part, facts):
             return False
     if _composed(part, facts):
         return True
+    # A viewing verb inside a longer Arabic request may refer to a remote
+    # tour or depend on another condition. Only a complete match can opt in.
+    if re.search("[ء-ي]", part) and any(f.field == "wants_visit" and f.value for f in facts):
+        return False
     # The housing verifier already checks bedroom counts, district context,
     # deadlines and visit intent. Requiring a second local parse loses valid
     # evidence in code-switched clauses that the deterministic grammar misses.

@@ -127,7 +127,11 @@ def load(root: Path = _ROOT, *, verify: bool = True) -> tuple[list[dict], dict[s
     if root.name == "transfer_check":
         quotas = dict.fromkeys(_QUOTAS, 1) | {"ready": 4, "review": 3, "no_match": 2}
     for language, observed in counts.items():
-        if observed != quotas:
+        expected = quotas
+        if root.name == "egyptian":
+            expected = ({"ready": 10, "review": 8, "no_match": 4, "ask": 3, "nurture": 2, "stopped": 3}
+                        if language == "ar" else {})
+        if observed != expected:
             raise ValueError(f"Wrong action counts for {language}: {observed}")
     _check_overlap(cases)
     return list(cases.values()), gold

@@ -1,5 +1,6 @@
-"""Compare the frozen bc17d11 qualification code against the current public predictions."""
+"""Replay an archived qualification policy on the same captured Gemini replies."""
 
+import argparse
 import csv
 import hashlib
 import json
@@ -11,17 +12,19 @@ from evals.compare import _predict_case
 from evals.run import digest
 
 PREVIOUS = "4f894e9aedb1a1278444a62ca3e3e592137396939b164b16ee871f6a4533a781"
+TRANSFER = "a77501702e6ce80c15ed8f66571d986c2e5527fe03b54547f762753a098c3e50"
 
 
-def compare():
+def compare(*, egyptian=False):
+    revision, expected = ("c5631a3", TRANSFER) if egyptian else ("bc17d11", PREVIOUS)
     modules = sorted(Path(desk.__file__).parent.glob("*.py"))
     manifest = "".join(f"{p.name} {digest(p)}\n" for p in modules)
-    if hashlib.sha256(manifest.encode()).hexdigest() != PREVIOUS:
-        raise SystemExit("Expected src/desk from bc17d11. See evals/README.md for the replay command.")
+    if hashlib.sha256(manifest.encode()).hexdigest() != expected:
+        raise SystemExit(f"Expected src/desk from {revision}. See evals/README.md for the replay command.")
 
-    dataset = runner.TRANSFER_CHECK
+    dataset = runner.EGYPTIAN if egyptian else runner.TRANSFER_CHECK
     cases, gold = runner.load(dataset)
-    report = json.loads((runner.REPORTS / "transfer_check.json").read_text("utf8"))
+    report = json.loads((runner.REPORTS / f"{dataset.name}.json").read_text("utf8"))
     if any(digest(dataset / name) != report["versions"][name] for name in ("cases.jsonl", "gold.jsonl")):
         raise SystemExit("The current report uses a different dataset.")
     path = runner.cache_path(cases, report["model"], dataset)
@@ -36,11 +39,13 @@ def compare():
         old = _predict_case(case, "hybrid", records, False, reasoning=True, fieldwise=True)
         rows.append([case["id"], gold[case["id"]]["action"], old["action"], current["action"]])
 
-    with (runner.REPORTS / "transfer_check_actions.csv").open("w", encoding="utf8", newline="") as file:
+    with (runner.REPORTS / f"{dataset.name}_actions.csv").open("w", encoding="utf8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(["id", "expected", "bc17d11", "current"])
+        writer.writerow(["id", "expected", revision, "current"])
         writer.writerows(rows)
 
 
 if __name__ == "__main__":
-    compare()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--egyptian", action="store_true")
+    compare(egyptian=parser.parse_args().egyptian)

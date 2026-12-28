@@ -70,6 +70,12 @@ A complete model reply can fail the whole-message check even when each clause ha
 
 In “1.2m deposit و٢٩٥ ألف every three months”, the second amount has its own frequency, so the validator can separate the deposit from the installment. In “١٠ مليون و٥٠٠ ألف” the second number belongs to the same EGP 10.5 million limit. The [mixed-language tests](../tests/test_transfer_check.py) also check that an extra condition, conflicting frequency or unsupported property requirement keeps the buyer out of the ready queue.
 
+### Egyptian Arabic
+
+The [Arabic validator](../src/desk/egyptian.py) compares normalized spelling and digits while retaining the original buyer quote. A deposit and budget may share one sentence. The validator can split “ميزانيتي ١٠ مليون والمتاح مقدم مليون وربع” into a total ceiling of EGP 10 million and a deposit of EGP 1.25 million.
+
+“نستلم قبل ٢٠٣٠” sets the latest handover to December 31, 2029. If a complete model response interprets that as December 31, 2030, the worker can correct the boundary only when the original quote includes the exclusive wording and year in one unambiguous clause. Other conflicting dates need review. A remote viewing request or a pending bank decision cannot authorize an in-person viewing. The [worker tests](../tests/test_dialect.py) cover these cases.
+
 ## Conversation state and review recovery
 
 Phase 21 is opt-in. Set `EXTRACT_MODE=hybrid` and `HYBRID_POLICY=stateful` in your private worker environment. The benchmark used `MODEL_ID=gemini-3.5-flash-lite`. Rebuild with `uv run --frozen python scripts/bootstrap.py`.

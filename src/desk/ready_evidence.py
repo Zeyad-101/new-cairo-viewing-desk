@@ -4,6 +4,7 @@ import re
 
 from desk.answers import _bedrooms
 from desk.clarification import Issue, _parts
+from desk.egyptian import confirms_arabic
 from desk.explicit import _BED, _DISTRICT
 from desk.fields import Fact, _DIGITS
 from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _evidence, _value
@@ -33,7 +34,8 @@ _LIMITS = {
         r"(?:(?:i|we) can put )?# (?:cash )?(?:(?:as|for) (?:the |a )?)?"
         r"(?:deposit|down payment|down|upfront|at signing|on signing)|"
         r"(?:i|we) have # saved for (?:the )?(?:deposit|down payment)|"
-        r"(?:المتاح |معايا |معانا |هن?حط |[أنه]دفع )?(?:(?:ال)?مقدم #|# (?:مقدم|دفعة أولى))"
+        r"(?:المتاح |معايا |معانا |هن?حط |[أنه]دفع )?"
+        r"(?:(?:المقدم|مقدم[يى]?|مقدمنا|دفعة أولى) #|# (?:مقدم|دفعة أولى))(?: بس| بالكتير)?"
     ),
     "price_max": (
         r"(?:my |our |the )?(?:budget|price ceiling|total budget|price limit)(?: is| of)? #|"
@@ -151,7 +153,10 @@ def _payment_clauses(text: str):
 def clauses(text: str):
     """Keep visit idioms intact and separate the balance from the deposit."""
     for sentence in re.split(r"[؛;!\n]|(?<=[?؟])|\.(?!\d)", text):
-        for part in re.split(r"\s+والباقي\s+|\s+و(?=(?:نقدر ندفع|أقدر أدفع) )", sentence):
+        for part in re.split(
+            r"\s+والباقي\s+|\s+و(?=(?:نقدر ندفع|[أا]قدر أدفع|المتاح|معانا|مقدمي|مقدمنا|"
+            r"هنحط|هندفع|هدفع|حدي|سقفي|آخرنا|نستلم|نسكن|ينفع|احجزلي) )", sentence
+        ):
             normalized = part.strip().translate(_DIGITS).casefold()
             if _HOME.fullmatch(normalized) or _JOINT.fullmatch(normalized):
                 yield part.strip()
@@ -173,6 +178,8 @@ def confirms(part: str, facts: list[Fact]) -> bool:
         correction = _CORRECT_ROOMS.fullmatch(text)
         return bool(correction and values == {"bedrooms": _bedrooms(correction[1])}
                     and correction[1] in quotes["bedrooms"])
+    if confirms_arabic(part, facts):
+        return True
     if (amount := _AMOUNT.search(text)) and not _YEAR.fullmatch(amount[0]):
         return _schedule(part, amount, values, facts) or _limit(text, amount, values, quotes)
     if deadline := _DATE.fullmatch(text):

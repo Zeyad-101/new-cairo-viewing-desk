@@ -23,6 +23,7 @@ HOLDOUT = ROOT / "evals/fieldwise_holdout"
 READINESS = ROOT / "evals/readiness"
 CONFIRMATION = ROOT / "evals/confirmation"
 TRANSFER_CHECK = ROOT / "evals/transfer_check"
+EGYPTIAN = ROOT / "evals/egyptian"
 MODELS = (MODEL, "gemini-3.1-flash-lite")
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase20": "Phase 20 hybrid",
          "phase21": "Phase 21 hybrid", "hybrid": "Phase 22 hybrid"}
@@ -64,10 +65,10 @@ def report_stem(record):
     if not record.get("revised"):
         return dataset
     iteration = record.get("iteration", 1)
-    held_out = {1: READINESS, 2: CONFIRMATION, 3: TRANSFER_CHECK}[iteration]
+    held_out = {1: READINESS, 2: CONFIRMATION, 3: TRANSFER_CHECK, 4: EGYPTIAN}[iteration]
     if dataset == held_out.name:
         return dataset
-    return dataset + ("_development" if iteration == 3 else "_replay")
+    return dataset + {1: "_replay", 2: "_replay", 3: "_development", 4: "_arabic_replay"}[iteration]
 
 
 def render(record):
@@ -79,6 +80,8 @@ def render(record):
     names = NAMES
     if record.get("revised"):
         title = "Recognizing buyers who qualify for a viewing"
+        if stem == EGYPTIAN.name:
+            title += " in Egyptian Arabic"
         if stem != record["dataset"]:
             title += " (development replay)"
         names = NAMES | {"hybrid": "Revised fieldwise hybrid"}
@@ -116,6 +119,10 @@ def render(record):
     lines += ["", "## Decisions, safety and usage", "",
               "Avoided and new review counts use Phase 21 as the reference.", ""]
     table = comparison_table(record, names, "Phase 21", "selective")
+    if stem == EGYPTIAN.name:
+        # Keep the archived multilingual comparison format intact.
+        table = [line for line in table if not line.startswith(
+            ("| Correct action in English |", "| Correct action in Mixed |"))]
     # The shared renderer hardcodes the Phase 17 label for older reports.
     return "\n".join(lines + table).replace("New reviews relative to Phase 17",
                                              "New reviews relative to Phase 21")
@@ -153,7 +160,7 @@ def write_report(cases, gold, responses, *, population, model, data=DATA):
                             if r["id"] in initial), len(initial)]
     metrics["baseline"]["tokens"] = 0
     record = {
-        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 3,
+        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 4,
         "versions": {"code": versions()["code"], "prompts/qualify.txt": digest(PROMPTS["standard"]),
                      **{key: digest(data / key) for key in ("cases.jsonl", "gold.jsonl")}},
         "prefixes": len(responses), "attempts": sum(r["attempts"] for r in responses.values()),
@@ -181,7 +188,9 @@ def main(argv=None):
         dataset.add_argument("--confirmation", dest="data", action="store_const", const=CONFIRMATION,
                              help="Replay the previous confirmation set")
         dataset.add_argument("--transfer-check", dest="data", action="store_const", const=TRANSFER_CHECK,
-                             help="Use the independent transfer check")
+                             help="Replay the previous transfer check")
+        dataset.add_argument("--egyptian", dest="data", action="store_const", const=EGYPTIAN,
+                             help="Use the independent Egyptian Arabic benchmark")
         command.set_defaults(data=DATA)
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     report.add_argument("--complete-only", action="store_true",

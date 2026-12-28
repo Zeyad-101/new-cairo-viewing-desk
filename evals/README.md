@@ -18,6 +18,27 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Egyptian Arabic check
+
+The [new set](egyptian/cases.jsonl) contains 30 synthetic inquiries written in Egyptian Arabic. An independent subagent checked the labels against inventory and screened for near duplicates among 1,296 prior conversations. Ten buyers qualify, eight need review, four have no matching listing, three need a question, two fit but decline a visit and three opt out. The distribution was chosen for testing.
+
+The [report](../reports/egyptian.md) covers the rules, strictly validated Gemini and three hybrid policies. The [paired decisions](../reports/egyptian_actions.csv) add a replay of the exact field-level policy from [c5631a3](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/c5631a3f1aada8323ba790b365789424ab1f8256). All policies share the same inventory and fixed buyer messages. The model receives only buyer history. Reporting never calls the provider. This set was unseen until the first score. A [post-test safety change](../docs/evaluation-history.md) left all 30 decisions unchanged.
+
+Run `uv run --frozen pytest tests/test_dialect.py tests/test_fieldwise_run.py tests/test_readiness_report.py` to check the published results offline. To collect a new capture with your own credentials, use a separate PowerShell session in the project root. Capture consumes quota and resumes from private checkpoints. The final command uses the archived desk package with the current evaluator and verifies the package fingerprint before replay.
+
+```powershell
+$env:MODEL_ID='gemini-3.1-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --egyptian --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --egyptian --model $env:MODEL_ID
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-c5631a3.zip c5631a3 src/desk
+Expand-Archive dist/previous-c5631a3.zip dist/previous-c5631a3 -Force
+$env:PYTHONPATH="dist/previous-c5631a3/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous --egyptian
+```
+
+Older reports below describe previous releases. Rerunning a previous dataset with this version writes files ending in `_arabic_replay` to preserve the original scores.
+
 ## Generalization check
 
 The [36 new conversations](transfer_check/cases.jsonl) were written independently and checked against 1,260 earlier scripts. Each language group has four viewing-ready buyers, three mandatory reviews, two buyers without a matching listing, one missing detail, one buyer without viewing intent and one opt-out. The messages were fixed before scoring. The comparison uses the same buyer turns even when a workflow would have asked a different question.
@@ -56,7 +77,7 @@ uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --con
 uv run --frozen python -m evals.fieldwise_run report --confirmation --model $env:MODEL_ID
 ```
 
-The 24 conversations are now development data. The [new replay](../reports/confirmation_development.md) uses the original model responses. Reports generated with `--confirmation`, `--readiness` or `--holdout` now end in `_development` to keep earlier results intact.
+The 24 conversations are now development data. The [earlier replay](../reports/confirmation_development.md) uses the original model responses. Those historical development reports end in `_development`.
 
 ## Phase 22 field-level evidence recovery
 

@@ -98,6 +98,11 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
                 facts.append(Fact.model_validate(item))
             except ValueError:
                 incomplete = True
+        if fieldwise and not step and not incomplete and "قبل" in text:
+            from desk.egyptian import exclusive_year
+            from desk.ready_evidence import clauses
+
+            facts = exclusive_year(list(clauses(text)), facts)
         if reasoning:
             from desk.reasoning import joint, question, verify as check
             if selective:

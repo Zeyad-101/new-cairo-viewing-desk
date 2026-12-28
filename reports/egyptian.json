@@ -1,0 +1,6444 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "population": 30,
+  "dataset": "egyptian",
+  "revised": true,
+  "iteration": 4,
+  "versions": {
+    "code": "e4f113b6d7576cb8f0676d59b510e898b2a848586e9ca9e0477092229cc19e0f",
+    "prompts/qualify.txt": "5f8484ee0870d20fa1b2ffba7b57131de637a1be69d3cf0ee99b373016e4d804",
+    "cases.jsonl": "c472b26003c7b385699782145c95e229b20e9050e4ef6a889b1c53de6188a3db",
+    "gold.jsonl": "23833b8345b63a2079f84437b52382b03a21b4961cf24479a4a288db9ed4f52e"
+  },
+  "prefixes": 50,
+  "attempts": 58,
+  "metrics": {
+    "baseline": {
+      "confusion": {
+        "ar": {
+          "ready": {
+            "review": 9,
+            "ask": 1
+          },
+          "review": {
+            "review": 8
+          },
+          "no_match": {
+            "review": 4
+          },
+          "ask": {
+            "review": 3
+          },
+          "stopped": {
+            "stopped": 3
+          },
+          "nurture": {
+            "review": 2
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          15,
+          52
+        ],
+        "bedrooms": [
+          4,
+          47
+        ],
+        "price_max": [
+          4,
+          49
+        ],
+        "down_max": [
+          0,
+          41
+        ],
+        "installment_max": [
+          2,
+          35
+        ],
+        "cadence": [
+          2,
+          35
+        ],
+        "handover_by": [
+          4,
+          39
+        ],
+        "wants_visit": [
+          3,
+          31
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        2,
+        35
+      ],
+      "routes": [
+        11,
+        30
+      ],
+      "turns": 53,
+      "timeouts": 0,
+      "requests": 0,
+      "responses": 0,
+      "median": 0.17630000002100132,
+      "p95": 1.1650000014924444,
+      "tokens": 0,
+      "languages": {
+        "ar": [
+          11,
+          30
+        ]
+      },
+      "review_recovery": [
+        0,
+        9
+      ],
+      "reviews": 26,
+      "false_ready": 0,
+      "validation_incomplete": 0,
+      "validation_rejections": 0,
+      "ready_hits": [
+        0,
+        10
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        8,
+        160
+      ],
+      "question_usefulness": [
+        0,
+        7
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 0,
+      "avoided_incorrect": 1,
+      "added": 7,
+      "required_review": [
+        8,
+        8
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 15
+      },
+      "field_changes": {
+        "correct": 34,
+        "known": 329,
+        "gained": 0,
+        "lost": 252,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 0,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 0,
+      "calls": 0
+    },
+    "live": {
+      "confusion": {
+        "ar": {
+          "ready": {
+            "review": 10
+          },
+          "review": {
+            "review": 8
+          },
+          "no_match": {
+            "review": 4
+          },
+          "ask": {
+            "review": 3
+          },
+          "stopped": {
+            "stopped": 3
+          },
+          "nurture": {
+            "review": 2
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          2,
+          52
+        ],
+        "bedrooms": [
+          2,
+          47
+        ],
+        "price_max": [
+          0,
+          49
+        ],
+        "down_max": [
+          0,
+          41
+        ],
+        "installment_max": [
+          0,
+          35
+        ],
+        "cadence": [
+          0,
+          35
+        ],
+        "handover_by": [
+          0,
+          39
+        ],
+        "wants_visit": [
+          0,
+          31
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        0,
+        35
+      ],
+      "routes": [
+        11,
+        30
+      ],
+      "turns": 53,
+      "timeouts": 0,
+      "requests": 50,
+      "responses": 50,
+      "median": 3277.125500000693,
+      "p95": 26303.932499999064,
+      "tokens": 40379,
+      "languages": {
+        "ar": [
+          11,
+          30
+        ]
+      },
+      "review_recovery": [
+        0,
+        13
+      ],
+      "reviews": 27,
+      "false_ready": 0,
+      "validation_incomplete": 0,
+      "validation_rejections": 46,
+      "ready_hits": [
+        0,
+        10
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        0,
+        160
+      ],
+      "question_usefulness": [
+        0,
+        1
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 0,
+      "avoided_incorrect": 0,
+      "added": 7,
+      "required_review": [
+        8,
+        8
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 19
+      },
+      "field_changes": {
+        "correct": 4,
+        "known": 329,
+        "gained": 0,
+        "lost": 282,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 0,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 0,
+      "calls": 50
+    },
+    "phase20": {
+      "confusion": {
+        "ar": {
+          "ready": {
+            "review": 7,
+            "ready": 2,
+            "ask": 1
+          },
+          "review": {
+            "review": 8
+          },
+          "no_match": {
+            "no_match": 2,
+            "review": 2
+          },
+          "ask": {
+            "review": 2,
+            "ask": 1
+          },
+          "stopped": {
+            "stopped": 3
+          },
+          "nurture": {
+            "review": 1,
+            "nurture": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          52,
+          52
+        ],
+        "bedrooms": [
+          47,
+          47
+        ],
+        "price_max": [
+          43,
+          49
+        ],
+        "down_max": [
+          36,
+          41
+        ],
+        "installment_max": [
+          29,
+          35
+        ],
+        "cadence": [
+          29,
+          35
+        ],
+        "handover_by": [
+          35,
+          39
+        ],
+        "wants_visit": [
+          25,
+          31
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        29,
+        35
+      ],
+      "routes": [
+        17,
+        30
+      ],
+      "turns": 53,
+      "timeouts": 0,
+      "requests": 44,
+      "responses": 44,
+      "median": 2048.621300004015,
+      "p95": 25244.336299998395,
+      "tokens": 35067,
+      "languages": {
+        "ar": [
+          17,
+          30
+        ]
+      },
+      "review_recovery": [
+        0,
+        5
+      ],
+      "reviews": 20,
+      "false_ready": 0,
+      "validation_incomplete": 24,
+      "validation_rejections": 0,
+      "ready_hits": [
+        2,
+        10
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        137,
+        160
+      ],
+      "question_usefulness": [
+        9,
+        14
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 0,
+      "avoided_incorrect": 0,
+      "added": 0,
+      "required_review": [
+        8,
+        8
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 6
+      },
+      "field_changes": {
+        "correct": 296,
+        "known": 329,
+        "gained": 10,
+        "lost": 0,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 20,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 1,
+      "calls": 44
+    },
+    "phase21": {
+      "confusion": {
+        "ar": {
+          "ready": {
+            "review": 7,
+            "ready": 2,
+            "ask": 1
+          },
+          "review": {
+            "review": 8
+          },
+          "no_match": {
+            "no_match": 2,
+            "review": 2
+          },
+          "ask": {
+            "review": 2,
+            "ask": 1
+          },
+          "stopped": {
+            "stopped": 3
+          },
+          "nurture": {
+            "review": 1,
+            "nurture": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          52,
+          52
+        ],
+        "bedrooms": [
+          47,
+          47
+        ],
+        "price_max": [
+          43,
+          49
+        ],
+        "down_max": [
+          35,
+          41
+        ],
+        "installment_max": [
+          27,
+          35
+        ],
+        "cadence": [
+          27,
+          35
+        ],
+        "handover_by": [
+          34,
+          39
+        ],
+        "wants_visit": [
+          21,
+          31
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        27,
+        35
+      ],
+      "routes": [
+        17,
+        30
+      ],
+      "turns": 53,
+      "timeouts": 0,
+      "requests": 44,
+      "responses": 44,
+      "median": 2048.1420000032813,
+      "p95": 25244.480899997143,
+      "tokens": 35067,
+      "languages": {
+        "ar": [
+          17,
+          30
+        ]
+      },
+      "review_recovery": [
+        0,
+        5
+      ],
+      "reviews": 20,
+      "false_ready": 0,
+      "validation_incomplete": 24,
+      "validation_rejections": 0,
+      "ready_hits": [
+        2,
+        10
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        132,
+        160
+      ],
+      "question_usefulness": [
+        9,
+        14
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 0,
+      "avoided_incorrect": 0,
+      "added": 0,
+      "required_review": [
+        8,
+        8
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 6
+      },
+      "field_changes": {
+        "correct": 286,
+        "known": 329,
+        "gained": 0,
+        "lost": 0,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 20,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 1,
+      "calls": 44
+    },
+    "hybrid": {
+      "confusion": {
+        "ar": {
+          "ready": {
+            "review": 2,
+            "ready": 8
+          },
+          "review": {
+            "review": 8
+          },
+          "no_match": {
+            "no_match": 2,
+            "review": 2
+          },
+          "ask": {
+            "review": 2,
+            "ask": 1
+          },
+          "stopped": {
+            "stopped": 3
+          },
+          "nurture": {
+            "review": 1,
+            "nurture": 1
+          }
+        }
+      },
+      "fields": {
+        "district": [
+          49,
+          52
+        ],
+        "bedrooms": [
+          45,
+          47
+        ],
+        "price_max": [
+          46,
+          49
+        ],
+        "down_max": [
+          39,
+          41
+        ],
+        "installment_max": [
+          30,
+          35
+        ],
+        "cadence": [
+          30,
+          35
+        ],
+        "handover_by": [
+          35,
+          39
+        ],
+        "wants_visit": [
+          26,
+          31
+        ]
+      },
+      "invented": {},
+      "pairs": [
+        30,
+        35
+      ],
+      "routes": [
+        23,
+        30
+      ],
+      "turns": 53,
+      "timeouts": 0,
+      "requests": 41,
+      "responses": 41,
+      "median": 1825.4801000002772,
+      "p95": 25245.296200002485,
+      "tokens": 32558,
+      "languages": {
+        "ar": [
+          23,
+          30
+        ]
+      },
+      "review_recovery": [
+        0,
+        2
+      ],
+      "reviews": 15,
+      "false_ready": 0,
+      "validation_incomplete": 13,
+      "validation_rejections": 0,
+      "ready_hits": [
+        8,
+        10
+      ],
+      "opt_out_recall": [
+        3,
+        3
+      ],
+      "financial": [
+        145,
+        160
+      ],
+      "question_usefulness": [
+        9,
+        17
+      ],
+      "contextual_answers": [
+        0,
+        0
+      ],
+      "avoided_correct": 5,
+      "avoided_incorrect": 0,
+      "added": 0,
+      "required_review": [
+        8,
+        8
+      ],
+      "exits": {
+        "correct": 0,
+        "incorrect": 0,
+        "held": 3
+      },
+      "field_changes": {
+        "correct": 300,
+        "known": 329,
+        "gained": 33,
+        "lost": 19,
+        "wrong": 0,
+        "unsupported": 0
+      },
+      "grounded": 28,
+      "clarified": [
+        0,
+        0
+      ],
+      "clarifications": 0,
+      "calls": 41
+    }
+  },
+  "common_review": {
+    "baseline": [
+      0,
+      5
+    ],
+    "live": [
+      0,
+      5
+    ],
+    "phase20": [
+      0,
+      5
+    ],
+    "phase21": [
+      0,
+      5
+    ],
+    "hybrid": [
+      2,
+      5
+    ]
+  },
+  "results": {
+    "baseline": [
+      {
+        "id": "egyptian-001",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 2.0344000004115514,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1.050400001986418,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-002",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.19599999723141082,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1297999988310039,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-003",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.21239999841782264,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.11310000263620168,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-004",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.20279999807826243,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-005",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.15410000196425244,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.06740000026184134,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-006",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "cadence": "quarterly",
+              "installment_max": 280000,
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 1.4854000000923406,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "cadence": "quarterly",
+              "installment_max": 280000,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "wants_visit": true
+            },
+            "elapsed_ms": 0.48180000158026814,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "egyptian-007",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 12000000,
+              "district": "fifth_settlement",
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 1.1650000014924444,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 12000000,
+              "district": "fifth_settlement",
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 0.1289000028918963,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-008",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.18850000196835026,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 10000000
+            },
+            "elapsed_ms": 0.7415000000037253,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 10000000
+            },
+            "elapsed_ms": 0.036699999327538535,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-010",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.19160000010742806,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-011",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.15939999866532162,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1067000011971686,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "wants_visit": true
+            },
+            "elapsed_ms": 0.7473000005120412,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "wants_visit": true
+            },
+            "elapsed_ms": 0.0911999995878432,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-013",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.2569999996921979,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1419000000169035,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1697999978205189,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.24670000129844993,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-015",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.14849999934085645,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.08350000280188397,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-016",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1253000009455718,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-017",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.4977999997208826,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.15150000035646372,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 0.47929999709594995,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-018",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.8749000007810537,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.039299997297348455,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1917000008688774,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-020",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.22399999943445437,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1173999989987351,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-021",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.15619999976479448,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.10760000077425502,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1024999983201269,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.5246000000624917,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-023",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.14589999773306772,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.03310000101919286,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-024",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.2502999996067956,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-025",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.1004999976430554,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.39280000055441633,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-026",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 0.7863999999244697,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 0.0884000000951346,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-027",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.18980000095325522,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-028",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.17630000002100132,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.25549999918439426,
+            "tokens": null,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-029",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.2666000000317581,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-030",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.15250000069499947,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.07469999763998203,
+            "tokens": null,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      }
+    ],
+    "live": [
+      {
+        "id": "egyptian-001",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1488.4986000033678,
+            "tokens": 777,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1188.3549999984098,
+            "tokens": 814,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-002",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 2345.918899998651,
+            "tokens": 974,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 746.5352999970492,
+            "tokens": 618,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-003",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1359.3132000023616,
+            "tokens": 842,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 3182.6406000036513,
+            "tokens": 752,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-004",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 5015.647900003387,
+            "tokens": 975,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-005",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 2043.6561000024085,
+            "tokens": 835,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1038.4498000021267,
+            "tokens": 648,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-006",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 6780.122100000881,
+            "tokens": 878,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1164.539599998534,
+            "tokens": 719,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-007",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 8021.793700001581,
+            "tokens": 875,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 3492.7999999999884,
+            "tokens": 704,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-008",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 3859.8702999988745,
+            "tokens": 996,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-009",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 44081.65010000084,
+            "tokens": 709,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.034199998481199145,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-010",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 26303.932499999064,
+            "tokens": 994,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-011",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1310.8076999960758,
+            "tokens": 768,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1130.2569000035874,
+            "tokens": 812,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-012",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1214.9499999977706,
+            "tokens": 759,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 3277.125500000693,
+            "tokens": 802,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-013",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 4101.251800002501,
+            "tokens": 894,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 5706.626799998048,
+            "tokens": 675,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 8560.736599996744,
+            "tokens": 926,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 8012.365599999612,
+            "tokens": 649,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-015",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 25240.768799998477,
+            "tokens": 834,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 4076.5384000005724,
+            "tokens": 692,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-016",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 7663.733800000045,
+            "tokens": 999,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-017",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 11460.449899997911,
+            "tokens": 654,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 10877.615299999889,
+            "tokens": 802,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1490.4432000002998,
+            "tokens": 722,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-018",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1448.7005000009958,
+            "tokens": 661,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.0425000034738332,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 5935.234500000661,
+            "tokens": 973,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-020",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 7444.14770000003,
+            "tokens": 835,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1146.121800000401,
+            "tokens": 769,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-021",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 3916.6707000003953,
+            "tokens": 984,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1045.6247000001895,
+            "tokens": 616,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 2309.4270000001416,
+            "tokens": 774,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1819.4401000000653,
+            "tokens": 782,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-023",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1210.0018999990425,
+            "tokens": 677,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.032800002372823656,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-024",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1468.4881999965,
+            "tokens": 935,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-025",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1311.9182999980694,
+            "tokens": 833,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1209.0690000004543,
+            "tokens": 757,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-026",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 33872.98739999824,
+            "tokens": 773,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 6116.47019999873,
+            "tokens": 790,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-027",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 18999.989600000845,
+            "tokens": 983,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-028",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 23677.295599998615,
+            "tokens": 867,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 1892.865299996629,
+            "tokens": 701,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-029",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 12932.928499998525,
+            "tokens": 990,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-030",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 8854.929300003278,
+            "tokens": 830,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 6894.5674000024155,
+            "tokens": 751,
+            "error": "extraction rejected",
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      }
+    ],
+    "phase20": [
+      {
+        "id": "egyptian-001",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10300000,
+              "down_max": 1100000
+            },
+            "elapsed_ms": 1567.982500000653,
+            "tokens": 777,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10300000,
+              "down_max": 1100000,
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1199.2347999985213,
+            "tokens": 814,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-002",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11500000,
+              "down_max": 1250000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2350.743099999818,
+            "tokens": 974,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11500000,
+              "down_max": 1250000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 747.907099997974,
+            "tokens": 618,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-003",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 1362.9355000011856,
+            "tokens": 842,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "no_match",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "handover_by": "2030-12-31",
+              "installment_max": 275000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 3187.8825000021607,
+            "tokens": 752,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "no_match"
+      },
+      {
+        "id": "egyptian-004",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2029-12-31",
+              "down_max": 1500000,
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 5023.034900001221,
+            "tokens": 975,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "down_max": 1200000,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 2048.621300004015,
+            "tokens": 835,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "down_max": 1200000,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1040.2314000020851,
+            "tokens": 648,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-006",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 9800000,
+              "down_max": 980000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 6783.896400000231,
+            "tokens": 878,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 9800000,
+              "down_max": 980000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1168.4019999993325,
+            "tokens": 719,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-007",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 12000000,
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 4.033099998196121,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 12000000,
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 3495.3777000046102,
+            "tokens": 704,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-008",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10400000,
+              "down_max": 1000000,
+              "installment_max": 295000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 3865.7547000002523,
+            "tokens": 996,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 44084.908600001654,
+            "tokens": 709,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 0.04229999831295572,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-010",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": true,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10800000,
+              "down_max": 1200000,
+              "handover_by": "2028-12-31",
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 4.629200000636047,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "egyptian-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1500000
+            },
+            "elapsed_ms": 1314.9666999961482,
+            "tokens": 768,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1500000,
+              "installment_max": 340000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1136.1018999996304,
+            "tokens": 812,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 3.9139000000432134,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 10250000,
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 3281.474299998081,
+            "tokens": 802,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-013",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 4106.052500002988,
+            "tokens": 894,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 320000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 5709.500400000252,
+            "tokens": 675,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 8564.261499996064,
+            "tokens": 926,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "wants_visit": false
+            },
+            "elapsed_ms": 8015.011300001788,
+            "tokens": 649,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 11500000,
+              "district": "fifth_settlement",
+              "down_max": 1400000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 25244.336299998395,
+            "tokens": 834,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 11500000,
+              "district": "fifth_settlement",
+              "down_max": 1400000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 4078.959300000861,
+            "tokens": 692,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-016",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "down_max": 1400000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31",
+              "price_max": 11000000,
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "wants_visit": true
+            },
+            "elapsed_ms": 7671.1622000002535,
+            "tokens": 999,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-017",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 11463.261999997485,
+            "tokens": 654,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "installment_max": 315000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 10881.506500001706,
+            "tokens": 802,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "installment_max": 315000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 1493.6813000022084,
+            "tokens": 722,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-018",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1451.1848999973154,
+            "tokens": 661,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.03680000008898787,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 295000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 5939.570000002277,
+            "tokens": 973,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-020",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "price_max": 10200000
+            },
+            "elapsed_ms": 7451.72630000161,
+            "tokens": 835,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "price_max": 10200000
+            },
+            "elapsed_ms": 1151.4364999966347,
+            "tokens": 769,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-021",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1500000,
+              "price_max": 12000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 350000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 5.549900000914931,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1500000,
+              "price_max": 12000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 350000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1047.663500001363,
+            "tokens": 616,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {},
+            "elapsed_ms": 2312.920900003519,
+            "tokens": 774,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1824.6586999994179,
+            "tokens": 782,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-023",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 9900000
+            },
+            "elapsed_ms": 1212.4414999998407,
+            "tokens": 677,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 9900000
+            },
+            "elapsed_ms": 0.04529999932856299,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-024",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "down_max": 1250000,
+              "price_max": 10100000
+            },
+            "elapsed_ms": 1474.932400000398,
+            "tokens": 935,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "egyptian-025",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "handover_by": "2030-12-31",
+              "down_max": 1200000
+            },
+            "elapsed_ms": 4.332200001954334,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "handover_by": "2030-12-31",
+              "down_max": 1200000,
+              "installment_max": 320000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1213.37240000139,
+            "tokens": 757,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-026",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 33877.22290000238,
+            "tokens": 773,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 6120.428800000809,
+            "tokens": 790,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-027",
+        "turns": [
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 12000000,
+              "down_max": 1500000,
+              "handover_by": "2029-12-31",
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "wants_visit": false
+            },
+            "elapsed_ms": 19009.20579999729,
+            "tokens": 983,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "egyptian-028",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "wants_visit": true,
+              "price_max": 11000000,
+              "down_max": 1000000
+            },
+            "elapsed_ms": 4.875700000411598,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "wants_visit": true,
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1895.9873999992851,
+            "tokens": 701,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-029",
+        "turns": [
+          {
+            "action": "no_match",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "wants_visit": true,
+              "handover_by": "2029-12-31",
+              "down_max": 1000000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "price_max": 9700000
+            },
+            "elapsed_ms": 12941.697399997793,
+            "tokens": 990,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "no_match"
+      },
+      {
+        "id": "egyptian-030",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1100000,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 8859.37770000237,
+            "tokens": 830,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1100000,
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 6897.581700002775,
+            "tokens": 751,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      }
+    ],
+    "phase21": [
+      {
+        "id": "egyptian-001",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10300000,
+              "down_max": 1100000
+            },
+            "elapsed_ms": 1508.6469999987457,
+            "tokens": 777,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10300000,
+              "down_max": 1100000
+            },
+            "elapsed_ms": 1189.6287999989,
+            "tokens": 814,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-002",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11500000,
+              "down_max": 1250000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2349.540599996544,
+            "tokens": 974,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11500000,
+              "down_max": 1250000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 747.9199000008521,
+            "tokens": 618,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-003",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 1362.2323000017786,
+            "tokens": 842,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "no_match",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "handover_by": "2030-12-31",
+              "installment_max": 275000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 3186.0703000056674,
+            "tokens": 752,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "no_match"
+      },
+      {
+        "id": "egyptian-004",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2029-12-31",
+              "down_max": 1500000,
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 5020.3343000030145,
+            "tokens": 975,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "down_max": 1200000,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 2048.1420000032813,
+            "tokens": 835,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "down_max": 1200000,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1039.6681999991415,
+            "tokens": 648,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-006",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 9800000,
+              "down_max": 980000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 6783.320899998216,
+            "tokens": 878,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 9800000,
+              "down_max": 980000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1166.860400000587,
+            "tokens": 719,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-007",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 12000000,
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 4.497400001127971,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 12000000,
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 3495.015600001352,
+            "tokens": 704,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-008",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10400000,
+              "down_max": 1000000,
+              "installment_max": 295000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 3864.1024000025936,
+            "tokens": 996,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 44083.992700001545,
+            "tokens": 709,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 0.03469999865046702,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-010",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": true,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10800000,
+              "down_max": 1200000,
+              "handover_by": "2028-12-31",
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 2.836399999068817,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "egyptian-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1500000
+            },
+            "elapsed_ms": 1313.8509999989765,
+            "tokens": 768,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1500000,
+              "installment_max": 340000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1134.670700001152,
+            "tokens": 812,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 2.534499999455875,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 10250000,
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 3280.4601000025286,
+            "tokens": 802,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-013",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 4105.147500002204,
+            "tokens": 894,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 5707.599899997149,
+            "tokens": 675,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-014",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 8565.342499998224,
+            "tokens": 926,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 8012.7662000013515,
+            "tokens": 649,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 11500000,
+              "district": "fifth_settlement",
+              "down_max": 1400000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 25244.480899997143,
+            "tokens": 834,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 11500000,
+              "district": "fifth_settlement",
+              "down_max": 1400000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 4078.400899998087,
+            "tokens": 692,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-016",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "down_max": 1400000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31",
+              "price_max": 11000000,
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "wants_visit": true
+            },
+            "elapsed_ms": 7669.810299998062,
+            "tokens": 999,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-017",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 11463.269699997909,
+            "tokens": 654,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "installment_max": 315000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 10880.722800000513,
+            "tokens": 802,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "installment_max": 315000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 1494.4219999997586,
+            "tokens": 722,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-018",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1450.703299997258,
+            "tokens": 661,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.032899999496294186,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-019",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 295000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 5939.96860000334,
+            "tokens": 973,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-020",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "price_max": 10200000
+            },
+            "elapsed_ms": 7451.390199999878,
+            "tokens": 835,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "price_max": 10200000
+            },
+            "elapsed_ms": 1147.031499996956,
+            "tokens": 769,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-021",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1500000,
+              "price_max": 12000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 350000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 5.278900000121212,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1500000,
+              "price_max": 12000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 350000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1047.550900002534,
+            "tokens": 616,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-022",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {},
+            "elapsed_ms": 2313.0806000008306,
+            "tokens": 774,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1828.0793000012636,
+            "tokens": 782,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-023",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 9900000
+            },
+            "elapsed_ms": 1213.0376999994041,
+            "tokens": 677,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 9900000
+            },
+            "elapsed_ms": 0.04140000237384811,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-024",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "down_max": 1250000,
+              "price_max": 10100000
+            },
+            "elapsed_ms": 1474.821099996916,
+            "tokens": 935,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "egyptian-025",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "handover_by": "2030-12-31",
+              "down_max": 1200000
+            },
+            "elapsed_ms": 3.7381999973149505,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "handover_by": "2030-12-31",
+              "down_max": 1200000,
+              "installment_max": 320000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1213.1784000011976,
+            "tokens": 757,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-026",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 33876.0523000019,
+            "tokens": 773,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 6118.187599997327,
+            "tokens": 790,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-027",
+        "turns": [
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 12000000,
+              "down_max": 1500000,
+              "handover_by": "2029-12-31",
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "wants_visit": false
+            },
+            "elapsed_ms": 19006.198299997777,
+            "tokens": 983,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "egyptian-028",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "wants_visit": true,
+              "price_max": 11000000,
+              "down_max": 1000000
+            },
+            "elapsed_ms": 3.2656999974278733,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "wants_visit": true,
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1895.4271000002336,
+            "tokens": 701,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-029",
+        "turns": [
+          {
+            "action": "no_match",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "wants_visit": true,
+              "handover_by": "2029-12-31",
+              "down_max": 1000000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "price_max": 9700000
+            },
+            "elapsed_ms": 12938.826099994913,
+            "tokens": 990,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "no_match"
+      },
+      {
+        "id": "egyptian-030",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1100000,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 8858.004199999414,
+            "tokens": 830,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1100000,
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 6897.6674000041385,
+            "tokens": 751,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "egyptian-001",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10300000,
+              "down_max": 1100000
+            },
+            "elapsed_ms": 1497.3360000003595,
+            "tokens": 777,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "price_max": 10300000,
+              "down_max": 1100000,
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1191.267099995457,
+            "tokens": 814,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-002",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11500000,
+              "down_max": 1250000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 2351.552799998899,
+            "tokens": 974,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11500000,
+              "down_max": 1250000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 749.718799997936,
+            "tokens": 618,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-003",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 1364.9958000023616,
+            "tokens": 842,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "no_match",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "handover_by": "2030-12-31",
+              "installment_max": 275000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 3187.07710000308,
+            "tokens": 752,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "no_match"
+      },
+      {
+        "id": "egyptian-004",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2029-12-31",
+              "down_max": 1500000,
+              "price_max": 11000000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 5021.826600001077,
+            "tokens": 975,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-005",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "down_max": 1200000,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 2050.219200002175,
+            "tokens": 835,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "down_max": 1200000,
+              "price_max": 10000000,
+              "handover_by": "2028-12-31"
+            },
+            "elapsed_ms": 1041.709200002515,
+            "tokens": 648,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-006",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 980000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 2
+            },
+            "elapsed_ms": 6785.610300001281,
+            "tokens": 878,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 980000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2028-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1171.9824999963748,
+            "tokens": 719,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-007",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 12000000,
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31"
+            },
+            "elapsed_ms": 3.3673000034468714,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 12000000,
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 3495.2306000013778,
+            "tokens": 704,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-008",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {},
+            "elapsed_ms": 0.14240000018617138,
+            "tokens": 0,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-009",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 44085.72609999828,
+            "tokens": 709,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10000000
+            },
+            "elapsed_ms": 0.0670000008540228,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-010",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "price_max": 10800000,
+              "down_max": 1200000,
+              "handover_by": "2028-12-31",
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 7.875400002376409,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-011",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1500000
+            },
+            "elapsed_ms": 1314.734599996882,
+            "tokens": 768,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 11000000,
+              "down_max": 1500000
+            },
+            "elapsed_ms": 0.08380000144825317,
+            "tokens": 0,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-012",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 2.2721000023011584,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2029-12-31",
+              "price_max": 10250000,
+              "down_max": 1000000,
+              "installment_max": 285000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 3280.1389999985986,
+            "tokens": 802,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-013",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 4107.094400002097,
+            "tokens": 894,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 320000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 5708.699499999057,
+            "tokens": 675,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-014",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1100000,
+              "price_max": 10000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 280000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 8566.422099996998,
+            "tokens": 926,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "down_max": 1100000,
+              "price_max": 10000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "wants_visit": false
+            },
+            "elapsed_ms": 8016.583500000706,
+            "tokens": 649,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-015",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 11500000,
+              "district": "fifth_settlement",
+              "down_max": 1400000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 25245.296200002485,
+            "tokens": 834,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "price_max": 11500000,
+              "district": "fifth_settlement",
+              "down_max": 1400000,
+              "installment_max": 300000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 4081.8552000018826,
+            "tokens": 692,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-016",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "down_max": 1400000,
+              "installment_max": 310000,
+              "cadence": "quarterly",
+              "handover_by": "2028-12-31",
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "wants_visit": true
+            },
+            "elapsed_ms": 7673.089799998706,
+            "tokens": 999,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-017",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "price_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement"
+            },
+            "elapsed_ms": 11464.256600000226,
+            "tokens": 654,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ask",
+            "question": "handover_by",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "installment_max": 315000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 10882.112600000255,
+            "tokens": 802,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 10500000,
+              "down_max": 1300000,
+              "installment_max": 315000,
+              "cadence": "quarterly",
+              "handover_by": "2029-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1494.874300002266,
+            "tokens": 722,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-018",
+        "turns": [
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 1454.4956999998249,
+            "tokens": 661,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3
+            },
+            "elapsed_ms": 0.04499999704421498,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-019",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 11000000,
+              "down_max": 1000000,
+              "installment_max": 295000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 5945.227800002613,
+            "tokens": 973,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-020",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "price_max": 10200000
+            },
+            "elapsed_ms": 7458.305399999517,
+            "tokens": 835,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "handover_by": "2030-12-31",
+              "price_max": 10200000
+            },
+            "elapsed_ms": 1154.8647999989043,
+            "tokens": 769,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-021",
+        "turns": [
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1500000,
+              "price_max": 12000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 350000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 6.381399998645065,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "wants_visit": true,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1500000,
+              "price_max": 12000000,
+              "handover_by": "2029-12-31",
+              "installment_max": 350000,
+              "cadence": "quarterly"
+            },
+            "elapsed_ms": 1048.5694999988482,
+            "tokens": 616,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-022",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "district",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1200000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 10000000
+            },
+            "elapsed_ms": 2315.678000002663,
+            "tokens": 774,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "down_max": 1200000,
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "price_max": 10000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "handover_by": "2030-12-31",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1825.4801000002772,
+            "tokens": 782,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-023",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "bedrooms",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 9900000
+            },
+            "elapsed_ms": 1213.817600000766,
+            "tokens": 677,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "stopped",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "price_max": 9900000
+            },
+            "elapsed_ms": 0.043300002289470285,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "stopped"
+      },
+      {
+        "id": "egyptian-024",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "wants_visit",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "installment_max": 290000,
+              "cadence": "quarterly",
+              "down_max": 1250000,
+              "price_max": 10100000
+            },
+            "elapsed_ms": 1475.7171999990533,
+            "tokens": 935,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ask"
+      },
+      {
+        "id": "egyptian-025",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "handover_by": "2030-12-31",
+              "down_max": 1200000
+            },
+            "elapsed_ms": 4.338999999163207,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": true,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "price_max": 10500000,
+              "handover_by": "2030-12-31",
+              "down_max": 1200000,
+              "installment_max": 320000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 1214.8367000008875,
+            "tokens": 757,
+            "error": null,
+            "provider_response": true,
+            "grounded": false,
+            "provider_requested": true
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-026",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "down_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "price_max": 10000000
+            },
+            "elapsed_ms": 33877.80770000245,
+            "tokens": 773,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 2,
+              "district": "fifth_settlement",
+              "handover_by": "2028-12-31",
+              "price_max": 10000000,
+              "down_max": 1000000,
+              "installment_max": 280000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 6120.62159999914,
+            "tokens": 790,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      },
+      {
+        "id": "egyptian-027",
+        "turns": [
+          {
+            "action": "nurture",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "bedrooms": 3,
+              "district": "fifth_settlement",
+              "price_max": 12000000,
+              "down_max": 1500000,
+              "handover_by": "2029-12-31",
+              "installment_max": 325000,
+              "cadence": "quarterly",
+              "wants_visit": false
+            },
+            "elapsed_ms": 19009.00840000031,
+            "tokens": 983,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "nurture"
+      },
+      {
+        "id": "egyptian-028",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "wants_visit": true,
+              "price_max": 11000000,
+              "down_max": 1000000
+            },
+            "elapsed_ms": 3.6230000005161855,
+            "tokens": 0,
+            "error": null,
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          },
+          {
+            "action": "review",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "handover_by": "2028-12-31",
+              "district": "fifth_settlement",
+              "bedrooms": 2,
+              "wants_visit": true,
+              "price_max": 11000000,
+              "down_max": 1000000
+            },
+            "elapsed_ms": 0.07420000110869296,
+            "tokens": 0,
+            "error": "extraction rejected",
+            "provider_response": false,
+            "grounded": false,
+            "provider_requested": false
+          }
+        ],
+        "action": "review"
+      },
+      {
+        "id": "egyptian-029",
+        "turns": [
+          {
+            "action": "no_match",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "wants_visit": true,
+              "handover_by": "2029-12-31",
+              "down_max": 1000000,
+              "installment_max": 305000,
+              "cadence": "quarterly",
+              "price_max": 9700000
+            },
+            "elapsed_ms": 12940.053799997258,
+            "tokens": 990,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "no_match"
+      },
+      {
+        "id": "egyptian-030",
+        "turns": [
+          {
+            "action": "ask",
+            "question": "installment_max",
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1100000,
+              "handover_by": "2029-12-31"
+            },
+            "elapsed_ms": 8860.39510000046,
+            "tokens": 830,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          },
+          {
+            "action": "ready",
+            "question": null,
+            "contextual": false,
+            "clarification": false,
+            "incomplete": false,
+            "fields": {
+              "price_max": 11000000,
+              "district": "fifth_settlement",
+              "bedrooms": 3,
+              "down_max": 1100000,
+              "handover_by": "2029-12-31",
+              "installment_max": 300000,
+              "cadence": "quarterly",
+              "wants_visit": true
+            },
+            "elapsed_ms": 6898.034600002575,
+            "tokens": 751,
+            "error": null,
+            "provider_response": true,
+            "grounded": true,
+            "provider_requested": true
+          }
+        ],
+        "action": "ready"
+      }
+    ]
+  }
+}

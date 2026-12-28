@@ -2,13 +2,19 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest holdout](../reports/transfer_check.md)
+[Back to Midan](../README.md) · [Latest holdout](../reports/egyptian.md)
+
+## How often does Midan recognize a viewing request in Egyptian Arabic?
+
+The [previous multilingual check](../reports/transfer_check.md) exposed three missed buyers in Arabic. A connected deposit, a colloquial booking request and an exclusive deadline each caused an unnecessary review. On the [same responses](../reports/transfer_check_arabic_replay.md), the revised policy recognized all four ready Arabic buyers, up from one. Across languages it found 11 of 12 and made 34 of 36 decisions correctly. The stricter check routed a request for a viewing tomorrow to review even though the payment frequency already ruled out a match. Correct field observations fell from 373 to 365 out of 387. The extra guard for unsupported conditions withheld one previously recognized installment schedule when the buyer required a fully finished apartment.
+
+The [new Egyptian Arabic set](../reports/egyptian.md) was held back until the first scoring pass. A separate safety review then found that remote tours could pass as requests for in-person visits. After tightening the check, I replayed the same responses. All 30 final decisions stayed the same. One Friday viewing preference lost its intent field in a case already under review, reducing the number of correct field observations from 301 to 300 out of 329. The [previous release](../reports/egyptian_actions.csv) found 7 of 10 ready buyers, and the new one found 8. The remaining two went to review. Both versions kept all eight mandatory reviews and all three opt-outs. No false-ready decisions occurred among the 20 other inquiries.
 
 ## Did mixed-language payment checks help on new inquiries?
 
 The [previous release](../reports/confirmation.md) found three of nine eligible buyers on 24 conversations. Checking the payment frequency before separating connected amounts and recognizing a direct viewing request raised that to [seven on replay](../reports/confirmation_development.md). Those examples informed the changes.
 
-On the [next 36 conversations](../reports/transfer_check.md), the previous release found six of twelve eligible buyers and the current version found seven. The [paired decisions](../reports/transfer_check_actions.csv) differed on one inquiry. All five remaining misses went to review, including three of the four eligible buyers writing in Egyptian Arabic.
+On the [next 36 conversations](../reports/transfer_check.md), the previous release found six of twelve eligible buyers and the next version found seven. The [paired decisions](../reports/transfer_check_actions.csv) differed on one inquiry. All five remaining misses went to review, including three of the four eligible buyers writing in Egyptian Arabic.
 
 ## What happened to the 15 missed buyers?
 
