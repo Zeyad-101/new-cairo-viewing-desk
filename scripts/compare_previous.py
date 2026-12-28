@@ -13,16 +13,21 @@ from evals.run import digest
 
 PREVIOUS = "4f894e9aedb1a1278444a62ca3e3e592137396939b164b16ee871f6a4533a781"
 TRANSFER = "a77501702e6ce80c15ed8f66571d986c2e5527fe03b54547f762753a098c3e50"
+EGYPTIAN = "8294ffa5f079f65edbe4cfd28e830aec97867e98f7ce8bc208870780d79cdcf0"
 
 
-def compare(*, egyptian=False):
-    revision, expected = ("c5631a3", TRANSFER) if egyptian else ("bc17d11", PREVIOUS)
+def compare(*, egyptian=False, payment=False):
+    if payment:
+        revision, expected, dataset = "2d797b7", EGYPTIAN, runner.PAYMENT
+    elif egyptian:
+        revision, expected, dataset = "c5631a3", TRANSFER, runner.EGYPTIAN
+    else:
+        revision, expected, dataset = "bc17d11", PREVIOUS, runner.TRANSFER_CHECK
     modules = sorted(Path(desk.__file__).parent.glob("*.py"))
     manifest = "".join(f"{p.name} {digest(p)}\n" for p in modules)
     if hashlib.sha256(manifest.encode()).hexdigest() != expected:
         raise SystemExit(f"Expected src/desk from {revision}. See evals/README.md for the replay command.")
 
-    dataset = runner.EGYPTIAN if egyptian else runner.TRANSFER_CHECK
     cases, gold = runner.load(dataset)
     report = json.loads((runner.REPORTS / f"{dataset.name}.json").read_text("utf8"))
     if any(digest(dataset / name) != report["versions"][name] for name in ("cases.jsonl", "gold.jsonl")):
@@ -47,5 +52,7 @@ def compare(*, egyptian=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--egyptian", action="store_true")
-    compare(egyptian=parser.parse_args().egyptian)
+    dataset = parser.add_mutually_exclusive_group()
+    dataset.add_argument("--egyptian", action="store_true")
+    dataset.add_argument("--payment", action="store_true")
+    compare(**vars(parser.parse_args()))

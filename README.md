@@ -14,7 +14,7 @@ I built Midan to help a New Cairo property consultant qualify buyers in Egyptian
 
 | Problem | Design | Evidence |
 | --- | --- | --- |
-| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/egyptian.md) |
+| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/payment.md) |
 | A webhook can arrive twice or a worker can stop mid-task. | n8n retries with the same event ID. PostgreSQL tracks the work so a later worker can pick up an expired claim. | [Recovery workflow](workflows/drain.json) · [Restart tests](tests/test_flows.py) |
 | Two buyers can choose the same slot. | The consultant approves options. A database transaction decides which reservation succeeds. | [Booking code](src/desk/visits.py) · [Concurrency tests](tests/test_reservations.py) |
 
@@ -72,26 +72,28 @@ A buyer can say “10m. 1m down. Must include parking.” after a budget questio
 
 ## How well does it work?
 
-On [30 new Egyptian Arabic inquiries](evals/egyptian/cases.jsonl), Midan identified **8 of 10 buyers** who wanted a viewing and could afford a matching apartment. The other two went to review. None of the remaining 20 inquiries was incorrectly marked ready. A ready decision lets a consultant offer a slot. It never books one automatically.
+Midan caught **4 of 20 qualified buyers** in [60 fresh Egyptian Arabic conversations](evals/payment/cases.jsonl). It sent the other 16 to a consultant. None of the 40 other inquiries triggered a viewing offer. A ready decision lets the consultant offer a slot. The buyer still has to confirm.
 
 | Workflow | Ready buyers found | False ready | Correct final actions | Sent to review |
 | --- | ---: | ---: | ---: | ---: |
-| Rules | 0/10 | 0 | 11/30 | 26 |
-| Gemini with strict validation | 0/10 | 0 | 11/30 | 27 |
-| Selective clarification | 2/10 | 0 | 17/30 | 20 |
-| Conversation state tracking | 2/10 | 0 | 17/30 | 20 |
-| [Previous release](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/c5631a3f1aada8323ba790b365789424ab1f8256) | 7/10 | 0 | 22/30 | 16 |
-| Current field-level hybrid | **8/10** | **0** | **23/30** | **15** |
+| Rules | 0/20 | 0 | 19/60 | 51 |
+| Gemini with strict validation | 0/20 | 0 | 18/60 | 56 |
+| Selective clarification | 10/20 | 0 | 37/60 | 37 |
+| Conversation state tracking | 10/20 | 0 | 37/60 | 37 |
+| [Previous release](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/2d797b72228f1f6c470f0b7902f35718fb004e2d) | 4/20 | 0 | 27/60 | 47 |
+| Current field-level hybrid | 4/20 | 0 | 27/60 | 47 |
 
-### What changed for one buyer?
+The current validator kept all 14 required reviews and honored all four opt-outs. It also sent too many buyers to review. Two earlier experiments identified six more qualified buyers each on the same messages. [What went wrong?](docs/evaluation-history.md#where-did-the-payment-fix-help)
 
-> عايزين شقه اوضتين في التجمع الخامس. استلام قبل ٢٠٢٩، ميزانيتنا ١٠ مليون.
+### What changed for the two missed buyers?
 
-The buyer asked for two bedrooms in Fifth Settlement, with a budget of EGP 10 million and delivery before 2029. Both versions recorded those four details. The previous version also opened a review that stayed open after the buyer supplied the deposit, quarterly limit and viewing request. The [new validator](src/desk/egyptian.py) recognized the informal spelling, and Midan continued qualification. This was [the only final decision that changed](reports/egyptian_actions.csv).
+> ٢٩٠ ألف كل تلات شهور أقدر عليهم.
 
-The hybrid kept all eight required reviews and honored all three opt-outs. It still missed an installment schedule in one ready inquiry and a total price limit in another. After a separate safety review, I tightened the check for remote tours and replayed the same responses. [All 30 decisions stayed the same](docs/evaluation-history.md). A consultant still approves every viewing offer.
+One buyer could pay EGP 290,000 every three months. Another capped the total price at EGP 9.8 million. Gemini had both figures right. Python rejected the wording around them. The [validator](src/desk/egyptian.py) now accepts both expressions when the quoted amount, payment role and schedule agree.
 
-The model-backed workflows shared Gemini 3.1 Flash-Lite responses. The strict validator rejected 46 of 50 replies, so the Gemini row measures the model and validator together. [Full comparison](reports/egyptian.md) · [Predictions](reports/egyptian.json) · [Reproduction steps](evals/README.md#egyptian-arabic-check)
+On the [original 30 conversations](reports/egyptian_payment_replay.md), the fix raised recall from 8/10 to 10/10 without a false positive. Those examples guided development. On the fresh set, [every final decision matched the previous release](reports/payment_actions.csv).
+
+The model-backed workflows shared Gemini 3.1 Flash-Lite responses. The strict validator rejected 85 of 88 replies, so the Gemini row measures the model and validator together. [Full comparison](reports/payment.md) · [Predictions](reports/payment.json) · [Reproduction steps](evals/README.md#payment-limits-in-egyptian-arabic)
 
 All buyers, listings and appointments are synthetic. The [market notes](docs/research/new-cairo.md) explain the pricing assumptions. The calendar and messaging are local simulations. Keep the demo on localhost because anyone with access can assume either role.
 

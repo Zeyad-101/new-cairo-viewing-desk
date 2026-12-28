@@ -18,13 +18,32 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Payment limits in Egyptian Arabic
+
+The [60 new scripts](payment/cases.jsonl) include 20 viewing-ready buyers, 14 mandatory reviews, 12 inquiries without an affordable match, six missing details, four buyers who decline a visit and four opt-outs. These are deliberately selected test cases. The [labels](payment/gold.jsonl) include cumulative values and supporting quotes. A false positive means marking any of the other 40 buyers ready on the final turn.
+
+The [model comparison](../reports/payment.md) and [paired final actions](../reports/payment_actions.csv) use the same messages and inventory. The previous release comes from the archived Python package at `2d797b7`. The evaluator verifies its fingerprint before replaying the same Gemini replies. The [earlier 30 conversations](../reports/egyptian_payment_replay.md) are development data because two misses guided the change. Keep those results separate.
+
+Check the public reports offline with `uv run --frozen pytest tests/test_payment_results.py tests/test_fieldwise_run.py tests/test_payment_recovery.py`. To repeat capture in PowerShell, configure your own ignored `.env.live`. Only the capture step calls Gemini. This uses quota and can produce different replies. Run in a separate checkout to preserve the published reports.
+
+```powershell
+$env:MODEL_ID='gemini-3.1-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --payment --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --payment --model $env:MODEL_ID
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-2d797b7.zip 2d797b7 src/desk
+Expand-Archive dist/previous-2d797b7.zip dist/previous-2d797b7 -Force
+$env:PYTHONPATH="dist/previous-2d797b7/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous --payment
+```
+
 ## Egyptian Arabic check
 
 The [new set](egyptian/cases.jsonl) contains 30 synthetic inquiries written in Egyptian Arabic. An independent subagent checked the labels against inventory and screened for near duplicates among 1,296 prior conversations. Ten buyers qualify, eight need review, four have no matching listing, three need a question, two fit but decline a visit and three opt out. The distribution was chosen for testing.
 
 The [report](../reports/egyptian.md) covers the rules, strictly validated Gemini and three hybrid policies. The [paired decisions](../reports/egyptian_actions.csv) add a replay of the exact field-level policy from [c5631a3](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/c5631a3f1aada8323ba790b365789424ab1f8256). All policies share the same inventory and fixed buyer messages. The model receives only buyer history. Reporting never calls the provider. This set was unseen until the first score. A [post-test safety change](../docs/evaluation-history.md) left all 30 decisions unchanged.
 
-Run `uv run --frozen pytest tests/test_dialect.py tests/test_fieldwise_run.py tests/test_readiness_report.py` to check the published results offline. To collect a new capture with your own credentials, use a separate PowerShell session in the project root. Capture consumes quota and resumes from private checkpoints. The final command uses the archived desk package with the current evaluator and verifies the package fingerprint before replay.
+Run `uv run --frozen pytest tests/test_dialect.py tests/test_fieldwise_run.py tests/test_readiness_report.py` to check the published results offline. The current `report --egyptian` command writes a development replay. To reproduce the original experiment, use a separate checkout at `2d797b7` and a new PowerShell session. Capture consumes quota and resumes from private checkpoints. The final command verifies the archived package fingerprint before replay.
 
 ```powershell
 $env:MODEL_ID='gemini-3.1-flash-lite'

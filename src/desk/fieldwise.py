@@ -103,7 +103,7 @@ def _supported(part, facts):
 
 
 def aside(text: str) -> bool:
-    return bool(re.fullmatch(r"what (?:payment )?plans do you have\?", text, re.I)) or any(
+    return bool(re.fullmatch(r"what (?:payment )?plans do you have\?|مسا الخير", text, re.I)) or any(
         p.fullmatch(text.casefold()) for p in (_FILLER, _MEDIA, _ASIDE, _BACKGROUND)
     )
 

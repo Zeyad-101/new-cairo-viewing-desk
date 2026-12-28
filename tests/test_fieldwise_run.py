@@ -7,6 +7,7 @@ import pytest
 
 _PREVIOUS_CODE = "bc91dc6fed20dcf3827bb74b54a5e0be8168c747820be5343e300a9e0e9e8dae"
 _TRANSFER_CODE = "d692dd6b3982fcce7776ce2a174b3a927a87792d273a0604fc4442e11d27517c"
+_EGYPTIAN_CODE = "e4f113b6d7576cb8f0676d59b510e898b2a848586e9ca9e0477092229cc19e0f"
 
 
 def test_fieldwise_uses_small_cohort_quotas(tmp_path):
@@ -101,7 +102,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise_arabic_replay.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_payment_replay.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -122,9 +123,10 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise_arabic_replay.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout_arabic_replay.md").read_text("utf8")
-    assert "fieldwise_holdout_arabic_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_payment_replay.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_payment_replay.md").read_text("utf8")
+    assert "fieldwise_holdout_payment_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_holdout_arabic_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_development.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
@@ -206,9 +208,16 @@ def test_transfer_check_scores():
 
 
 def test_egyptian_scores():
-    from evals.fieldwise_run import EGYPTIAN, versions
+    from evals.fieldwise_run import EGYPTIAN
 
-    _verify_scores(EGYPTIAN, 30, versions()["code"])
+    _verify_scores(EGYPTIAN, 30, _EGYPTIAN_CODE)
+
+
+def test_payment_scores():
+    from evals.fieldwise_run import EGYPTIAN, PAYMENT, versions
+
+    _verify_scores(PAYMENT, 60, versions()["code"])
+    _verify_scores(EGYPTIAN, 30, versions()["code"], "_payment_replay")
 
 
 def _verify_scores(data, population, code, suffix=""):
@@ -341,9 +350,9 @@ def test_transfer_check_keeps_required_reviews_and_never_promotes_a_negative():
 
 
 def test_arabic_replay_keeps_previous_control_scores():
-    from evals.fieldwise_run import TRANSFER_CHECK, versions, REPORTS
+    from evals.fieldwise_run import TRANSFER_CHECK, REPORTS
 
-    _verify_scores(TRANSFER_CHECK, 36, versions()["code"], "_arabic_replay")
+    _verify_scores(TRANSFER_CHECK, 36, _EGYPTIAN_CODE, "_arabic_replay")
     original = json.loads((REPORTS / "transfer_check.json").read_text("utf8"))
     replay = json.loads((REPORTS / "transfer_check_arabic_replay.json").read_text("utf8"))
     for mode in ("baseline", "live", "phase20", "phase21"):

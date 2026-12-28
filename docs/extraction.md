@@ -72,6 +72,8 @@ In “1.2m deposit و٢٩٥ ألف every three months”, the second amount has 
 
 ### Egyptian Arabic
 
+“الحد ٩ مليون و٨٠٠ ألف للشقة كلها” sets a total ceiling of EGP 9.8 million. Quoting just “٩ مليون” loses part of that amount. “٢٩٠ ألف كل تلات شهور أقدر عليهم” confirms EGP 290,000 per quarter. The validator checks the complete clause against the proposed amount and frequency together. A conditional promise, a question or a schedule with a missing frequency still needs clarification or review. The [payment tests](../tests/test_payment_recovery.py) also check the case where the buyer falls one pound short.
+
 The [Arabic validator](../src/desk/egyptian.py) compares normalized spelling and digits while retaining the original buyer quote. A deposit and budget may share one sentence. The validator can split “ميزانيتي ١٠ مليون والمتاح مقدم مليون وربع” into a total ceiling of EGP 10 million and a deposit of EGP 1.25 million.
 
 “نستلم قبل ٢٠٣٠” sets the latest handover to December 31, 2029. If a complete model response interprets that as December 31, 2030, the worker can correct the boundary only when the original quote includes the exclusive wording and year in one unambiguous clause. Other conflicting dates need review. A remote viewing request or a pending bank decision cannot authorize an in-person viewing. The [worker tests](../tests/test_dialect.py) cover these cases.

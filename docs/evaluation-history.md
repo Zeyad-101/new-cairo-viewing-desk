@@ -2,7 +2,17 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest holdout](../reports/egyptian.md)
+[Back to Midan](../README.md) · [Latest holdout](../reports/payment.md)
+
+## Where did the payment fix help?
+
+In the [original Egyptian Arabic test](../reports/egyptian.md), two qualified buyers stayed in review. In `egyptian-001`, the buyer opened with “مسا الخير” and later confirmed a quarterly payment with “أقدر عليهم”. In `egyptian-006`, “الحد ٩ مليون و٨٠٠ ألف للشقة كلها” set the budget for the entire apartment. Gemini had supplied the right numbers. The validator now recognizes the greeting, the first-person statement of affordability and the whole-apartment price limit. A [boundary test](../tests/test_payment_recovery.py) rejects the match when either limit falls one pound short.
+
+Replaying the [same 50 model responses](../reports/egyptian_payment_replay.md) changed only those two final decisions. Correct actions rose from 23 to 25 out of 30, and correct field observations rose from 300 to 304 out of 329. All ten qualified buyers were identified. No other buyer was marked ready.
+
+The [fresh test](../reports/payment.md) doubled the sample to 60 and used different wording. Neither release had an advantage. Both identified four of 20 ready buyers and made [the same 60 decisions](../reports/payment_actions.csv). Both kept all 14 mandatory reviews and four opt-outs. Neither promoted any of the 40 other buyers. The two earlier experimental policies each caught ten qualified buyers with zero false positives on this sample.
+
+Of the 16 qualified buyers held for review, eight lacked a validated installment amount and frequency, seven lacked a price ceiling and seven lacked viewing intent. These groups overlap. Two buyers had complete profiles and still went to review. For example, `payment-036` asked to visit with a parent. The next question is when a complete profile supplies enough evidence to close an earlier review. The [per-turn predictions](../reports/payment.json) preserve those cases for debugging.
 
 ## How often does Midan recognize a viewing request in Egyptian Arabic?
 
