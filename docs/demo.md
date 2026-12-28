@@ -50,3 +50,15 @@ Choose **Load examples** to recreate the four threads. To stop the stack and kee
 | 1:46 | Both requests returned the same booking ID. |
 | 1:50 | The desk shows one reservation for the model apartment in Room A. |
 | 1:55 | Event history shows both messages and Dina’s claim at revision 3. |
+
+## Walkthrough timestamps
+
+| Time | What happens |
+|---|---|
+| 0:00 | The consultant checks the queue for inquiries that need a reply. |
+| 0:15 | A buyer asks in Arabic for a two-bedroom apartment in the Fifth Settlement and a Saturday viewing. |
+| 0:35 | The desk asks about installments. The buyer sets a quarterly cap of EGP 280,000. |
+| 0:55 | The consultant checks the original words and compares the two schedules. Only A fits the quarterly cap. |
+| 1:15 | The consultant approves viewing times for the model apartment. The times remain available until selection. |
+| 1:35 | The buyer picks 11 a.m. Playwright drops the first response. Retrying returns the same booking ID. |
+| 1:50 | The consultant checks the event history and sees one confirmed appointment. |

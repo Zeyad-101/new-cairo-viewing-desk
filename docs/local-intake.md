@@ -36,3 +36,27 @@ try { uv run --locked pytest tests/test_flows.py -q } finally { Remove-Item Env:
 ```
 
 Run `docker compose stop` to stop the services while keeping local data.
+
+## How an inquiry moves
+
+```mermaid
+flowchart LR
+    Buyer[Buyer simulator] -->|Inquiry| Relay[FastAPI relay]
+    Relay --> Hook[n8n webhook]
+    Hook -->|Store once| API[FastAPI]
+    Hook -->|Drain after receipt| API
+    Timer[n8n schedules] -->|Recovery and reminders| API
+    API --> Worker[Python worker]
+    Worker -->|Proposed facts| Check[Evidence validation]
+    Check --> Rules[Payment and eligibility rules]
+    Rules --> Desk[Consultant desk]
+    Desk -->|Approved times| Buyer
+    Buyer -->|Choose a slot| API
+    API <--> DB[(PostgreSQL)]
+    Worker <--> DB
+```
+
+- [Intake](../workflows/intake.json) authenticates the request and retries temporary failures with the same event ID. The receipt acknowledges storage. Qualification can finish later.
+- [Recovery](../workflows/drain.json) checks queued work and expired claims every minute. [Reminders](../workflows/reminders.json) recheck unanswered questions every 15 minutes after a 24-hour wait. A stop request suppresses further replies.
+- [Extraction](../src/desk/extract.py) proposes facts with source quotes. [Validation](../src/desk/fields.py) checks those quotes. [Payment calculations](../src/desk/match.py) use whole EGP and require matching payment frequencies. Ambiguous evidence needs a consultant.
+- [Booking](../src/desk/visits.py) checks the approved conversation revision. Two buyers can receive the same option. Only one can reserve it. Retrying the same selection returns its original receipt.
