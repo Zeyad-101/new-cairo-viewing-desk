@@ -5,10 +5,11 @@
 {% if mode=='replay' %}<form data-post="/desk/examples/load"><button class="secondary">Load examples</button></form>{% endif %}
 <form method="post" action="/desk/new/start"><input type="hidden" name="token" value="{{ session.csrf }}"><button>＋ New inquiry</button></form></div></div>
 <div class="tools">
-<div class="tabs">{% for key,title in [('all','All'),('ready','Ready'),('review','Review'),('booked','Booked')] %}
+<div class="tabs" role="group" aria-label="Filter by status">{% for key,title in [('all','All'),('ready','Ready'),('review','Review'),('booked','Booked')] %}
 <button data-filter="{{ key }}" aria-pressed="{{ 'true' if key=='all' else 'false' }}">{{ title }} <small>{{ rows|length if key=='all' else rows|selectattr('queue_status','equalto',key)|list|length }}</small></button>{% endfor %}</div>
 <input id="search" type="search" aria-label="Find inquiry" placeholder="Search inquiries">
 </div>
+<div class="visually-hidden" role="status" id="result-count"></div>
 <section class="panel inbox">
 <div class="row head"><span>Inquiry / Latest message</span><span>Next action</span><span>Owner</span><span>Waiting ↓</span><span>Mode</span></div>
 {% for row in rows %}
@@ -20,6 +21,6 @@
 <span class="{{ 'danger' if row.overdue }}">{{ 'Overdue · ' if row.overdue }}{{ row.age }}</span>
 <span>{{ row.mode or (row.event_state|capitalize if row.event_state in ['queued','processing'] else '—') }} &nbsp; ›</span></a>
 {% endfor %}
-<div id="empty" class="empty" {% if rows %}hidden{% endif %}>{{ 'No matching inquiries.' if rows else 'No inquiries yet. Start a buyer simulation or load sample conversations.' }}</div>
+<div id="empty" class="empty" {% if rows %}hidden{% endif %}>{% if rows %}No matching inquiries.{% else %}No inquiries yet. Choose New inquiry{% if mode=='replay' %} or Load examples{% endif %} to get started.{% endif %}</div>
 </section>
 {% endblock %}

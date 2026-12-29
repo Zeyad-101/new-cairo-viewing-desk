@@ -5,10 +5,15 @@
 !src/desk/
 !src/desk/*.py
 !data/
+data/**
+!data/calibration.json
 !data/units.json
 !data/replays.json
 !prompts/
+prompts/**
 !prompts/extract.txt
+!prompts/qualify.txt
+!prompts/semantic.txt
 !templates/
 !templates/*.html
 !static/

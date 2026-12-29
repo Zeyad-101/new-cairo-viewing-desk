@@ -18,7 +18,11 @@
 {% else %}
 {% if suggestions %}<div class="suggest"><small>Choose a replay message</small>{% for text in suggestions %}<button class="secondary" type="button" dir="auto" data-suggestion>{{ text }}</button>{% endfor %}</div>{% endif %}
 <form data-post="/sim/{{ cid }}/messages" data-event>
-<label>Message<textarea required dir="auto" name="text" placeholder="Write a synthetic inquiry"></textarea></label>
+{% if mode=='replay' %}<small id="replay-hint">
+{% if suggestions %}Replay mode matches the suggested messages exactly. Other wording goes to review.
+{% else %}No scripted replies remain. Start a new inquiry from Demo home to try another conversation.{% endif %}
+</small>{% endif %}
+<label>Message<textarea required dir="auto" name="text" {% if mode=='replay' %}aria-describedby="replay-hint"{% endif %} placeholder="Write a synthetic inquiry"></textarea></label>
 <button>Send message</button></form>
 {% endif %}</section></div>
 {% endblock %}

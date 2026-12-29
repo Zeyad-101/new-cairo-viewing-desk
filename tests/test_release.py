@@ -1,9 +1,21 @@
 from pathlib import Path
+import tomllib
+
+
+def test_release_version_matches_api_and_lockfile():
+    from desk.api import app
+
+    project = tomllib.loads(Path("pyproject.toml").read_text("utf8"))["project"]
+    packages = tomllib.loads(Path("uv.lock").read_text("utf8"))["package"]
+    locked = next(p["version"] for p in packages if p["name"] == project["name"])
+    assert app.version == locked == project["version"] == "1.0.0"
+    assert app.title == "Midan"
 
 
 def test_public_demo():
     for path in ("README.md", "docs/demo.md", "docs/media/desk.png",
-                 "docs/media/viewing.mp4", "reports/evaluation.md"):
+                 "docs/media/viewing.mp4", "docs/media/Midan-Case-Study.pdf",
+                 "docs/releases/v1.0.0.md", "reports/evaluation.md"):
         assert Path(path).stat().st_size > 0
     assert "EXTRACT_MODE" in Path("README.md").read_text(encoding="utf-8")
 

@@ -1,4 +1,5 @@
 import os
+from importlib.metadata import version
 from secrets import compare_digest
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -11,7 +12,7 @@ from desk.sessions import Identifier, Session, verified_write
 from desk.web import ROOT, router as web_router
 from desk.store import Event, EventConflict, accept, ready
 
-app = FastAPI()
+app = FastAPI(title="Midan", version=version("desk"))
 
 class OfferRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)

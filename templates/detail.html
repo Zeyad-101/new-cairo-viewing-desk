@@ -53,8 +53,12 @@
 <small>{{ u.bedrooms }} bedrooms · Handover {{ u.handover }}</small>
 {% if u.reasons %}<div class="why">{{ u.reasons|join(' · ')|replace('_',' ')|capitalize }}</div>{% endif %}
 {% if item.status=='ready' and not item.pending and u.status=='fit' %}
+{% set available=item.slots|selectattr('unit_id','equalto',u.unit_id)|list %}
+{% if available %}
 <form data-post="{{ path }}/offers"><input type="hidden" name="revision" value="{{ item.revision }}"><input type="hidden" name="unit_id" value="{{ u.unit_id }}">
 <fieldset><legend>Offer viewing times</legend>
-{% for s in item.slots if s.unit_id==u.unit_id %}<label class="slot"><input type="checkbox" name="slot_ids" value="{{ s.id }}"> {{ s.label }}</label>{% else %}<small>No available slots</small>{% endfor %}</fieldset>
-<button>Approve offer</button></form>{% endif %}</article>
+{% for s in available %}<label class="slot"><input type="checkbox" name="slot_ids" value="{{ s.id }}"> {{ s.label }}</label>{% endfor %}</fieldset>
+<p class="danger" role="alert" hidden></p>
+<button>Approve offer</button></form>
+{% else %}<p>No available slots. Check again later.</p>{% endif %}{% endif %}</article>
 {% endfor %}</section></div></div>{% endblock %}

@@ -67,3 +67,23 @@ jobs:
           if ET.parse("results.xml").findall(".//skipped"):
               raise SystemExit("Unexpected skipped tests. See pytest summary.")
           PY
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0' && github.repository == 'Zeyad-101/new-cairo-viewing-desk'
+    needs: [offline, compose]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Publish the tested version and captioned demo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" docs/media/viewing.mp4 docs/media/Midan-Case-Study.pdf \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Midan v1.0.0 · New Cairo viewing desk" \
+            --notes-file docs/releases/v1.0.0.md

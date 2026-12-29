@@ -76,6 +76,20 @@ def wait_for_api(stack):
     wait_for(lambda: httpx.get(stack.api + "/health", timeout=2).status_code, 200)
 
 
+def test_image_contains_all_extraction_assets_and_no_private_environment(stack):
+    stack.compose("exec", "-T", "api", ".venv/bin/python", "-c", """
+from pathlib import Path
+import json
+from desk import extract, calibration
+
+for name in ("extract", "qualify", "semantic"):
+    assert (extract._ROOT / "prompts" / (name + ".txt")).read_text("utf8").strip()
+assert json.loads(calibration.ARTIFACT.read_text("utf8"))
+assert not list(Path("/app").glob(".env*"))
+assert not Path("/app/reports").exists()
+""")
+
+
 def start(client, role):
     client.get("/").raise_for_status()
     response = client.post("/start", data={"role": role, "token": client.cookies["entry_csrf"]})

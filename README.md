@@ -6,9 +6,9 @@ I built Midan to help a New Cairo property consultant qualify buyers in Egyptian
 
 **Python · FastAPI · n8n · PostgreSQL · Gemini · Docker · Playwright**
 
-[Watch the two-minute demo](docs/media/viewing.mp4) · [Run it locally](#run-it-locally) · [Read the test results](#how-well-does-it-work)
+[Watch the two-minute demo](docs/media/viewing.mp4) · [One-page case study](docs/media/Midan-Case-Study.pdf) · [Run it locally](#run-it-locally) · [Read the test results](#how-well-does-it-work) · [v1.0.0 release notes](docs/releases/v1.0.0.md)
 
-![Consultant inbox showing the buyer's Arabic messages and a side-by-side payment comparison](docs/media/desk.png)
+![Consultant view of an inquiry showing the buyer's Arabic messages and a side-by-side payment comparison](docs/media/desk.png)
 
 ## Engineering decisions
 
@@ -61,6 +61,23 @@ Use `docker compose stop` to stop the services and `docker compose up -d --wait`
 
 The [workflow diagram](docs/local-intake.md#how-an-inquiry-moves) follows an inquiry from the webhook to the reservation. The buyer gets a receipt as soon as the message is stored. Qualification can finish later.
 
+```mermaid
+flowchart TD
+    A[Buyer message] --> B[n8n webhook]
+    B --> C[FastAPI stores the event in PostgreSQL]
+    C --> D[Python worker]
+    D --> E[Replay or optional Gemini extraction]
+    E --> F{Can Python verify the evidence?}
+    F -->|One detail missing| G[Ask the buyer]
+    G --> A
+    F -->|Unresolved condition| H[Consultant review]
+    F -->|Complete| I[Compare payment schedules and delivery dates]
+    I -->|Eligible and wants a visit| J[Consultant approves times]
+    I -->|No fit or no visit requested| K[Record the outcome]
+    J --> L[Buyer confirms one slot]
+    L --> M[PostgreSQL reserves it once]
+```
+
 | Component | Responsibility |
 | --- | --- |
 | [n8n workflows](workflows) | Receive inquiries, retry delivery, recover queued work and schedule reminders. |
@@ -68,7 +85,7 @@ The [workflow diagram](docs/local-intake.md#how-an-inquiry-moves) follows an inq
 | [Payment matching](src/desk/match.py) | Compare the deposit, installment amount, payment frequency and handover date against inventory. |
 | [PostgreSQL](db) | Keep the conversation history and enforce reservation constraints when buyers compete for a slot. |
 
-A buyer can say “10m. 1m down. Must include parking.” after a budget question. The [experimental field-level policy](docs/extraction.md#field-level-evidence-recovery) keeps the two amounts and sends the parking requirement to a consultant. A stop request suppresses further replies.
+A buyer can say “10m. 1m down. Must include parking.” after a budget question. The [hybrid worker](docs/extraction.md#field-level-evidence-recovery) keeps the two amounts and sends the parking requirement to a consultant. A stop request suppresses further replies.
 
 ## How well does it work?
 
@@ -89,6 +106,18 @@ Midan identified **26 of 34 qualified buyers** in [100 new synthetic conversatio
 The model-backed workflows shared Gemini 3.5 Flash-Lite replies. The strict validator rejected 155 of 160 responses, so that row measures the full integration. Fixed scripts and a small inventory limit what these results say about real buyers.
 
 [Paired decisions](reports/acceptance_actions.csv) · [Turn history](reports/acceptance_turns.csv) · [Full report](reports/acceptance.md) · [Evaluation history](docs/evaluation-history.md) · [Reproduction steps](evals/README.md#release-verification)
+
+## Verify the release
+
+Run these checks after setup. They use the published predictions and require no Gemini key.
+
+```sh
+uv run --frozen pytest -q tests/test_acceptance_safety.py tests/test_meaning_results.py tests/test_fieldwise_run.py tests/test_readiness_report.py
+```
+
+The [browser tests](tests/test_release_ui.py) cover the consultant and buyer screens. The [integration suite](tests/test_flows.py) starts an isolated Compose project to exercise the actual n8n webhooks, retries and worker recovery. [CI](.github/workflows/ci.yml) runs both suites and rejects unexpected skips.
+
+## Demo boundaries
 
 All buyers, listings and appointments are synthetic. The [market notes](docs/research/new-cairo.md) explain the pricing assumptions. The calendar and messaging are local simulations. Keep the demo on localhost because anyone with access can assume either role.
 

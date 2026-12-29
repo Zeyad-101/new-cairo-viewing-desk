@@ -34,7 +34,14 @@ for (const form of document.querySelectorAll("[data-post]")) {
     if ("revision" in payload) payload.revision = Number(payload.revision);
     if ("unit_id" in payload) {
       payload.slot_ids = data.getAll("slot_ids");
-      if (!payload.slot_ids.length) return warn("Choose at least one time.");
+      if (!payload.slot_ids.length) {
+        const warning = form.querySelector('[role="alert"]');
+        warning.hidden = false;
+        warning.textContent = "Choose at least one time.";
+        form.querySelector('[name="slot_ids"]').focus();
+        form.onchange = () => { warning.hidden = true; };
+        return;
+      }
     }
     if (form.hasAttribute("data-resolve")) {
       payload.facts = [];
@@ -95,7 +102,11 @@ if (search) {
     const key = document.querySelector('[aria-pressed="true"]').dataset.filter;
     for (const row of rows) row.hidden = (key !== "all" && row.dataset.status !== key) ||
         !row.textContent.toLowerCase().includes(search.value.toLowerCase().trim());
-    document.querySelector("#empty").hidden = rows.some(row=>!row.hidden);
+    const count = rows.filter(row => !row.hidden).length;
+    const empty = document.querySelector("#empty");
+    empty.hidden = count > 0;
+    document.querySelector("#result-count").textContent =
+      count ? `${count} ${count === 1 ? "inquiry" : "inquiries"} shown` : empty.textContent;
   }
   search.oninput = filter;
   for (const tab of tabs) tab.onclick = () => {

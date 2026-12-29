@@ -1,5 +1,6 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :root{--pine:#103e3a;--ink:#1b3432;--paper:#f6f5ef;--rule:#dfdfd6;--sub:#596965;--accent:#974426}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;font-variant-numeric:tabular-nums}
 .wrap{width:min(1180px,92%);margin:auto}
@@ -24,6 +25,7 @@ h2{margin-bottom:16px}
 .eyebrow,.back{color:var(--accent);font-weight:600}
 .heading,.tools,.spread,.fact{justify-content:space-between}
 .heading{margin:42px 0 28px}.buttons{flex-wrap:wrap;gap:10px}
+.heading>div,.lead strong{min-width:0;max-width:100%;overflow-wrap:anywhere}
 button,.button,input,select,textarea{font:inherit;border-radius:7px;border:1px solid #cbd1c9;min-height:42px;color:inherit}
 button,.button,summary{cursor:pointer}
 button,.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:10px 17px;background:var(--pine);color:white;border-color:transparent;font-weight:600;font-size:14px}
@@ -32,6 +34,7 @@ button:hover,.button:hover{background:#216056}
 .secondary:hover,.inquiry:hover,.slot:hover{background:#eef3e9}
 button:disabled{opacity:.6}
 :focus-visible{outline:3px solid #d97936;outline-offset:3px}
+.inquiry:focus-visible{outline-color:var(--accent);outline-offset:-4px}
 input:not([type=radio],[type=checkbox]),select,textarea{width:100%;padding:9px 12px;background:white}
 input[type=radio],input[type=checkbox]{accent-color:var(--pine);min-height:0;width:17px;height:17px}
 input#search{max-width:240px}
@@ -79,6 +82,7 @@ legend{font-weight:600;margin-bottom:9px}
 .slot:has(:checked){border-color:#226758;background:#e5f3e9}
 .sim{max-width:720px;margin:auto}
 .sim .slot{margin:8px 0}
+#replay-hint{display:block;margin-bottom:10px}
 .sim form,.suggest,.edit{margin-top:20px}
 .suggest button{display:block;text-align:start;font-weight:400;margin-top:9px}
 .edit{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
