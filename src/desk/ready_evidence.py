@@ -13,7 +13,7 @@ _DEFERRED = {
     "district": r"(?:we |i )?can(?:not|'t) (?:agree on|decide on) (?:the )?(?:area|district)",
     "down_max": r"(?:the )?(?:deposit|down payment)|مش متأكد[ةه]? من (?:المقدم|الدفعة الأولى)|المقدم هعرفه بعدين",
     "installment_max": r"(?:the )?(?:instal{1,2}ments?|payment plan)|لسه مش عارف[ةه]? هقدر [أا]قسط كام",
-    "wants_visit": r"(?:the )?(?:viewing|visit)|لسه بشوف (?:موضوع )?المعاينة",
+    "wants_visit": r"(?:the )?(?:viewing|visit)|(?:لسه بشوف|هشوف) (?:موضوع )?المعاينة",
 }
 _UNDECIDED = {
     "السعر": "price_max", "الميزانية": "price_max", "المقدم": "down_max",
@@ -45,7 +45,9 @@ def deferred(part: str) -> Issue | None:
     )
     if later and (field := _UNDECIDED.get(later[1])):
         return Issue(field, (), [], part)
-    if pending := re.fullmatch(r"لسه (?:ما?حددتش|ما?حددناش|ما?قررتش|ما?قررناش) (.+)", text):
+    if pending := re.fullmatch(
+        r"(?:لسه ما? ?(?:حددتش|حددناش|قررتش|قررناش)|(?:لسه )?مش محدد(?:ة|ين)?) (.+?)(?: دلوقتي)?", text
+    ):
         if field := _UNDECIDED.get(pending[1]):
             return Issue(field, (), [], part)
     for field, pattern in _DEFERRED.items():

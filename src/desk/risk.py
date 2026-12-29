@@ -79,6 +79,12 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
         if exact := local(text):
             usage["total_tokens"] = 0
             return exact, False
+        if prior and fieldwise:
+            from desk.egyptian import standalone
+
+            if reply := standalone(text):
+                usage["total_tokens"] = 0
+                return reply, False
     usage["provider_requested"] = True
     try:
         if semantic:

@@ -28,7 +28,8 @@ PAYMENT = ROOT / "evals/payment"
 MEANING = ROOT / "evals/meaning"
 INTENT = ROOT / "evals/intent"
 FOLLOWUP = ROOT / "evals/followup"
-ARABIC_ONLY = {EGYPTIAN.name, PAYMENT.name, MEANING.name, INTENT.name, FOLLOWUP.name}
+RECALL = ROOT / "evals/recall"
+ARABIC_ONLY = {EGYPTIAN.name, PAYMENT.name, MEANING.name, INTENT.name, FOLLOWUP.name, RECALL.name}
 MODELS = (MODEL, "gemini-3.1-flash-lite")
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase20": "Phase 20 hybrid",
          "phase21": "Phase 21 hybrid", "hybrid": "Phase 22 hybrid"}
@@ -79,6 +80,7 @@ def report_stem(record):
         6: (MEANING, "_meaning_replay"),
         7: (INTENT, "_intent_replay"),
         8: (FOLLOWUP, "_followup_replay"),
+        9: (RECALL, "_recall_replay"),
     }[iteration]
     return dataset if dataset == held_out.name else dataset + suffix
 
@@ -101,11 +103,14 @@ def render(record):
             names = names | {"hybrid": "AI-led hybrid", "live": "Gemini with strict validation"}
         if record.get("iteration") == 8:
             names = names | {"hybrid": "Clarification hybrid", "live": "Gemini with strict validation"}
+        if record.get("iteration") == 9:
+            names = names | {"hybrid": "Recovery hybrid", "live": "Gemini with strict validation"}
     lines = [f"# {title}", ""]
-    if stem == FOLLOWUP.name:
+    if stem in {FOLLOWUP.name, RECALL.name}:
+        archive = "7303b7c" if stem == RECALL.name else "0c2c3dd"
         lines += [
-            "Compare the archived hybrid from `0c2c3dd` with the new policy in the "
-            "[paired final decisions](followup_actions.csv) and [turn-by-turn questions](followup_turns.csv). "
+            f"Compare the archived hybrid from `{archive}` with the new policy in the "
+            f"[paired final decisions]({stem}_actions.csv) and [turn-by-turn questions]({stem}_turns.csv). "
             "The tables below include Phase 20 as an additional historical control. "
             "All policies receive the same scripted buyer messages, even when their questions differ.", "",
         ]
@@ -189,7 +194,7 @@ def write_report(cases, gold, responses, *, population, model, data=DATA):
                             if r["id"] in initial), len(initial)]
     metrics["baseline"]["tokens"] = 0
     record = {
-        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 8,
+        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 9,
         "versions": {"code": versions()["code"], "prompts/qualify.txt": digest(PROMPTS["standard"]),
                      **{key: digest(data / key) for key in ("cases.jsonl", "gold.jsonl")}},
         "prefixes": len(responses), "attempts": sum(r["attempts"] for r in responses.values()),
@@ -227,7 +232,9 @@ def main(argv=None):
         dataset.add_argument("--intent", dest="data", action="store_const", const=INTENT,
                              help="Replay the earlier Egyptian Arabic intent verification benchmark")
         dataset.add_argument("--followup", dest="data", action="store_const", const=FOLLOWUP,
-                             help="Use the fresh Egyptian Arabic clarification and recovery benchmark")
+                             help="Replay the Egyptian Arabic clarification benchmark")
+        dataset.add_argument("--recall", dest="data", action="store_const", const=RECALL,
+                             help="Use the fresh Egyptian Arabic buyer recovery benchmark")
         command.set_defaults(data=DATA)
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     report.add_argument("--complete-only", action="store_true",

@@ -63,6 +63,7 @@ def test_models_resume_separately_and_suppress_opt_out(sample, monkeypatch):
     ("meaning", "PAYMENT", "02b9610"),
     ("intent", "MEANING", "9b7b7b5"),
     ("followup", "INTENT", "0c2c3dd"),
+    ("recall", "FOLLOWUP", "7303b7c"),
 ])
 def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dataset, archive, revision):
     import csv
@@ -78,9 +79,9 @@ def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dat
     monkeypatch.setattr(compare_previous, archive, hashlib.sha256(b"").hexdigest())
     monkeypatch.setattr(compare_previous, "digest", sample.digest)
     report = sample.REPORTS / f"{dataset}.json"
-    if dataset != "followup":
+    if dataset != "recall":
         # The archive replay consumes the original release report.
-        (sample.REPORTS / f"{dataset}_followup_replay.json").rename(report)
+        (sample.REPORTS / f"{dataset}_recall_replay.json").rename(report)
     data = json.loads(report.read_text("utf8"))
     for mode, action in [("baseline", "ask"), ("live", "review"), ("phase21", "nurture")]:
         data["results"][mode][0]["action"] = action
@@ -97,8 +98,8 @@ def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dat
             ["id", "expected", "baseline", "live", "phase21", revision, "current"],
             ["one", "stopped", "ask", "review", "nurture", "stopped", "stopped"],
         ]
-    turns = sample.REPORTS / "followup_turns.csv"
-    if dataset == "followup":
+    turns = sample.REPORTS / f"{dataset}_turns.csv"
+    if dataset in {"followup", "recall"}:
         with turns.open(encoding="utf8") as source:
             assert list(csv.reader(source)) == [
                 ["id", "turn", "old_action", "old_question", "old_clarification",
@@ -160,7 +161,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise_followup_replay.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_recall_replay.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -181,9 +182,9 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise_followup_replay.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout_followup_replay.md").read_text("utf8")
-    assert "fieldwise_holdout_followup_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_recall_replay.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_recall_replay.md").read_text("utf8")
+    assert "fieldwise_holdout_recall_replay.json" in report
     assert not (sample.REPORTS / "fieldwise_holdout_intent_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_meaning_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_payment_replay.json").exists()
@@ -191,7 +192,7 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
     assert not (sample.REPORTS / "fieldwise_holdout_development.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
-    assert "Clarification hybrid" in report
+    assert "Recovery hybrid" in report
     assert "New reviews relative to Phase 21" in report
 
 
@@ -296,10 +297,19 @@ def test_intent_scores():
 
 
 def test_followup_scores():
-    from evals.fieldwise_run import FOLLOWUP, INTENT, versions
+    from evals.fieldwise_run import FOLLOWUP, INTENT
 
-    _verify_scores(FOLLOWUP, 100, versions()["code"])
-    _verify_scores(INTENT, 100, versions()["code"], "_followup_replay")
+    code = "1654d79af3b5587ad1e228ecc04003d87e71f4223cc5c177b35de2269a02eca0"
+
+    _verify_scores(FOLLOWUP, 100, code)
+    _verify_scores(INTENT, 100, code, "_followup_replay")
+
+
+def test_recall_scores():
+    from evals.fieldwise_run import RECALL, FOLLOWUP, versions
+
+    _verify_scores(RECALL, 100, versions()["code"])
+    _verify_scores(FOLLOWUP, 100, versions()["code"], "_recall_replay")
 
 
 def _verify_scores(data, population, code, suffix=""):

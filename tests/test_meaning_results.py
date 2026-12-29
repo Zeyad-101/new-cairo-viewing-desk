@@ -13,6 +13,21 @@ def _rows(stem):
     return json.loads((REPORTS / f"{stem}.json").read_text("utf8"))["results"]
 
 
+def test_first_run_and_corrected_replay_keep_identical_controls():
+    with (REPORTS / "recall_first_actions.csv").open(encoding="utf8") as source:
+        first = list(csv.DictReader(source))
+    with (REPORTS / "recall_actions.csv").open(encoding="utf8") as source:
+        replay = list(csv.DictReader(source))
+    assert len(first) == len(replay) == 100
+    for a, b in zip(first, replay, strict=True):
+        assert a["current"] in ACTIONS
+        assert a | {"current": b["current"]} == b
+        if a["current"] == "ready":
+            assert a["expected"] == b["current"] == "ready"
+        if a["current"] != b["current"]:
+            assert a["current"] == "review" and b["current"] == a["expected"]
+
+
 def _check_promotion(row, label):
     if label["action"] in {"review", "stopped"}:
         assert row["action"] == label["action"], row["id"]
@@ -25,7 +40,7 @@ def _check_promotion(row, label):
 
 
 @pytest.mark.parametrize("source,revision", [
-    ("payment", "meaning"), ("meaning", "intent"), ("intent", "followup"),
+    ("payment", "meaning"), ("meaning", "intent"), ("intent", "followup"), ("followup", "recall"),
 ])
 def test_replay_recovers_buyers_with_unchanged_controls(source, revision):
     _, gold = load(ROOT / "evals" / source)
@@ -49,6 +64,7 @@ def test_replay_recovers_buyers_with_unchanged_controls(source, revision):
 
 @pytest.mark.parametrize("dataset,previous", [
     ("meaning", "02b9610"), ("intent", "9b7b7b5"), ("followup", "0c2c3dd"),
+    ("recall", "7303b7c"),
 ])
 def test_every_fresh_decision_is_paired_and_ready_profiles_are_supported(dataset, previous):
     cases, gold = load(ROOT / "evals" / dataset)
@@ -73,7 +89,8 @@ def test_every_fresh_decision_is_paired_and_ready_profiles_are_supported(dataset
 def test_ai_led_ready_decisions_have_an_affordable_listing():
     """Independently check whole-pound limits on every ready turn."""
     units = json.loads((ROOT / "data/units.json").read_text("utf8"))
-    for stem in ("meaning_intent_replay", "intent", "intent_followup_replay", "followup"):
+    for stem in ("meaning_intent_replay", "intent", "intent_followup_replay", "followup",
+                 "followup_recall_replay", "recall"):
         for row in _rows(stem)["hybrid"]:
             for turn in row["turns"]:
                 if turn["action"] != "ready":
@@ -91,13 +108,14 @@ def test_ai_led_ready_decisions_have_an_affordable_listing():
                 ), row["id"]
 
 
-def test_followup_turns_distinguish_review_exits_from_questions():
+@pytest.mark.parametrize("dataset,archive", [("followup", "0c2c3dd"), ("recall", "7303b7c")])
+def test_followup_turns_distinguish_review_exits_from_questions(dataset, archive):
     """A review avoided on the first turn cannot count as a recovered hold."""
-    cases, gold = load(ROOT / "evals/followup")
-    predictions = _rows("followup")["hybrid"]
-    with (REPORTS / "followup_actions.csv").open(encoding="utf8") as file:
+    cases, gold = load(ROOT / "evals" / dataset)
+    predictions = _rows(dataset)["hybrid"]
+    with (REPORTS / f"{dataset}_actions.csv").open(encoding="utf8") as file:
         pairs = list(csv.DictReader(file))
-    with (REPORTS / "followup_turns.csv").open(encoding="utf8") as file:
+    with (REPORTS / f"{dataset}_turns.csv").open(encoding="utf8") as file:
         turns = list(csv.DictReader(file))
     assert len(turns) == sum(len(c["turns"]) for c in cases)
     offset = 0
@@ -111,6 +129,6 @@ def test_followup_turns_distinguish_review_exits_from_questions():
             assert row["current_action"] == current["action"]
             assert row["current_question"] == (current["question"] or "")
             assert row["current_clarification"] == str(current["clarification"])
-        assert history[-1]["old_action"] == pair["0c2c3dd"]
+        assert history[-1]["old_action"] == pair[archive]
         if any(t["current_action"] == "review" for t in history[:-1]):
             assert prediction["action"] in ("review", gold[case["id"]]["action"]), case["id"]

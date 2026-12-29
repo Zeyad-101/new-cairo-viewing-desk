@@ -2,7 +2,17 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest comparison](../reports/followup.md)
+[Back to Midan](../README.md) · [Latest comparison](../reports/recall.md)
+
+## How many of the 19 missed buyers came back?
+
+On the [development replay](../reports/followup_recall_replay.md), 12 of those buyers moved from review to ready. The previous 15 stayed ready. Correct decisions went from 71 to 88 and reviews fell from 53 to 36. Two conversations that were already in review reached a correct automatic decision. Most of the improvement came from interpreting the buyer’s words before a review was necessary.
+
+The [new scripts](../evals/recall/cases.jsonl) used different wording with the same class counts and inventory. The [first run](../reports/recall_first_actions.csv) found 15 buyers against the previous release’s 13 and improved five final decisions. Cases 007 and 015 illustrate why a purchase ceiling and a bedroom count both matter. No previously correct final decision regressed.
+
+Three explicit corrections still left an old value in the profile. In cases 031 and 039 Gemini marked both the amount and the frequency as corrected. The verifier now treats the pair as one payment requirement. One buyer raised their limit and qualified. The other lowered it and had no match. In case 060 the model expanded للمقدم to المقدم in its quote. Python could independently verify the complete deposit clause and store the buyer’s exact wording. The earlier hold stayed in place.
+
+The [corrected replay](../reports/recall_actions.csv) found 16/34 qualified buyers with no false approvals. It improved seven decisions against the previous release, including three viewing offers. The [turn history](../reports/recall_turns.csv) shows only one correct exit from an earlier review in each release, case 042. The new policy kept 30 conversations on hold after an earlier review, down from 33. No incorrect exits occurred. Of 1,101 known field values across all turns, 975 were captured correctly and 126 were missing. The updated policy needs a separate sample to establish how often these correction patterns recur.
 
 ## When does a follow-up save a consultant’s time?
 

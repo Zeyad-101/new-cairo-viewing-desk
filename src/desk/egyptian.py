@@ -2,10 +2,10 @@
 
 import re
 
-from desk.answers import _bedrooms
+from desk.answers import _bedrooms, phone_like
 from desk.explicit import _BED
 from desk.fields import Fact, _DIGITS
-from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _evidence
+from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _evidence, _value
 
 
 def _plain(text: str) -> str:
@@ -60,23 +60,23 @@ _SEARCH = re.compile(
     r"(?:كنت )?بسال (?:علي|عن)|هشتري|هختار|(?:لو سمحت )?(?:في حاجه|موجود))"
 )
 _AREA = re.compile(r"\bالتجمع(?: الخامس)?\b")
-_ROOMS = re.compile(rf"\b{_BED}\b")
+_ROOMS = re.compile(rf"\b(?:{_BED}|[1-9] (?:غرفه|اوضه)(?: نوم)?)\b")
 _HOME = re.compile(r"(?:^| )(?:(?:شقه|وحده) )?(?:#(?: (?:في |ف )?@)?|(?:في |ف )?@(?: (?:شقه )?#)?)$")
 _PRICE = re.compile(
     r"(?:(?:ميزانيتي|ميزانيتنا|الميزانيه|سقفي|حدي|الحد(?: الاقصي)?|اخري|اخرنا)"
     r"(?: لحد| في السعر| في الشقه)? #(?: (?:للشقه|للوحده)(?: كلها)?)?|"
     r"(?:اجمالي )?(?:تمن|ثمن) الشقه # بالكتير|لحد # اجمالي|"
-    r"(?:اجمالي السعر|السعر)(?: لحد| في السعر)? #|"
+    r"(?:حد الشراء|سقف الشراء|ميزانيه الشراء) #|(?:اجمالي السعر|السعر)(?: لحد| في السعر)? #|"
     r"# (?:للشقه|اجمالي|ميزانيتي|للوحده))(?: بالكتير| بس| حد اقصي)?"
 )
 _DEPOSIT = re.compile(
-    r"(?:(?:معايا|معانا|متاح|المتاح|هحط|هنحط|هدفع|هندفع) )?"
+    r"(?:(?:معايا|معانا|متاح|المتاح|هحط|هنحط|هدفع|هندفع|شايل(?:ه|ين)?) )?"
     r"(?:(?:المقدم|مقدمي|مقدمنا|للمقدم|مقدم|دفعه اولي) #|# (?:للمقدم|مقدم|دفعه اولي))(?: بس| بالكتير)?"
 )
 _PAY = r"(?:(?:اقدر|هقدر|هنقدر|نقدر) (?:ادفع|اقسط|اسدد|ندفع|نقسط|نسدد)|هدفع|هندفع|هقسط|هنقسط)"
 _SCHEDULE = re.compile(
     r"(?:(?:بالنسبه للاقساط|بالنسبه للقسط|مرتاح مع|مرتاحه مع) )?"
-    rf"(?:(?:القسط|قسط|اقصي قسط|قسطي|القسط بتاعي|اخري في القسط|{_PAY}) )?"
+    rf"(?:(?:القسط|قسط|اقصي قسط|قسطي|القسط بتاعي|اخري|اخرنا|اخري في القسط|{_PAY}) )?"
     rf"(?:# @|@ (?:{_PAY} )?#)(?: بالكتير| بس| مناسب| تمام| ماشي|"
     r" (?:ا|ه|هن|ن)قدر عليهم| ده اخر قسط (?:ا|ن)قدر عليه)?"
 )
@@ -128,7 +128,7 @@ def _home(text, values, quotes):
         count = rooms[0].removesuffix(" نوم")
         if count not in quotes.get("bedrooms", ""):
             return False
-        expected["bedrooms"] = _bedrooms(count)
+        expected["bedrooms"] = _bedrooms(count.removesuffix("ه"))
         text = _ROOMS.sub("#", text, count=1)
     if expected:
         # The location and room count may occur in either order.
@@ -165,6 +165,38 @@ def confirms_arabic(part: str, facts: list[Fact]) -> bool:
         year = int(match["year"]) - int(match["when"] == "قبل")
         return match["year"] in quote and fact.value == f"{year}-12-31"
     return False
+
+
+def standalone(text: str) -> list[Fact]:
+    """Read a self-contained reply only if one complete Arabic expression fits."""
+    part = text.strip().removesuffix(".").strip()
+    if len(part) > 128 or phone_like(part) or needs_consultant(part):
+        return []
+    plain = _plain(part)
+    if _REQUEST.fullmatch(plain.rstrip("?؟")):
+        return [Fact(field="wants_visit", value=True, quote=part)]
+    raw = part.translate(_DIGITS)
+    token = _AMOUNT.search(raw)
+    if not token or not (value := _value(token[0])) or value < 1000 or 1900 <= value <= 2100:
+        return []
+    for field in ("price_max", "down_max", "installment_max"):
+        # A quoted unit price, even if exact, is not a buyer's ceiling.
+        if field == "price_max" and not re.search(
+            r"\b(?:ميزانيتي|ميزانيتنا|الميزانيه|سقفي|حدي|الحد|اخري|اخرنا|"
+            r"(?:حد|سقف|ميزانيه) الشراء|بالكتير|حد اقصي)\b", plain
+        ):
+            continue
+        # Digit translation preserves offsets. Store the original spelling
+        # of each payment component while validating the full reply.
+        quote = part[token.start():token.end()] if field == "installment_max" else part
+        facts = [Fact(field=field, value=value, quote=quote)]
+        if field == "installment_max":
+            for name, pattern in _CADENCE.items():
+                if match := pattern.search(raw):
+                    facts.append(Fact(field="cadence", value=name, quote=part[match.start():match.end()]))
+        if confirms_arabic(part, facts):
+            return facts
+    return []
 
 
 def exclusive_year(parts: list[str], facts: list[Fact]) -> list[Fact]:

@@ -100,6 +100,12 @@ The [follow-up verifier](../src/desk/followup.py) checks Gemini’s proposals ag
 
 An explicit Arabic correction can replace one financial limit or handover deadline. The [field verifier](../src/desk/fieldwise.py) requires a complete proposal and rechecks the entire replacement clause. A revised installment must include its frequency. A separate viewing request needs its own evidence. An earlier unresolved condition still blocks automatic qualification.
 
+### A short reply can supply a complete requirement
+
+If a buyer says “لسه ما قررتش القسط” (I haven’t decided on the installment yet), the desk asks for an amount and a payment frequency. A reply like “آخري ٢٧٥٦٢٥ كل تلات شهور” supplies both. The [Arabic parser](../src/desk/egyptian.py) checks the entire reply before accepting it locally. A targeted answer must also match the open question. The [worker](../src/desk/recovery.py) repeats the check when it writes the buyer’s evidence.
+
+The [database tests](../tests/test_recall_delivery.py) use an apartment requiring EGP 275,625 per quarter. A ceiling one pound lower rules it out. A condition about loan approval keeps the conversation with a consultant. A price quoted for the apartment alone does not establish a buyer’s spending limit.
+
 ## Conversation state and review recovery
 
 Phase 21 is opt-in. Set `EXTRACT_MODE=hybrid` and `HYBRID_POLICY=stateful` in your private worker environment. The benchmark used `MODEL_ID=gemini-3.5-flash-lite`. Rebuild with `uv run --frozen python scripts/bootstrap.py`.

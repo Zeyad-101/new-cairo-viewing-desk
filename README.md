@@ -14,7 +14,7 @@ I built Midan to help a New Cairo property consultant qualify buyers in Egyptian
 
 | Problem | Design | Evidence |
 | --- | --- | --- |
-| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/followup.md) |
+| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/recall.md) |
 | A webhook can arrive twice or a worker can stop mid-task. | n8n retries with the same event ID. PostgreSQL tracks the work so a later worker can pick up an expired claim. | [Recovery workflow](workflows/drain.json) · [Restart tests](tests/test_flows.py) |
 | Two buyers can choose the same slot. | The consultant approves options. A database transaction decides which reservation succeeds. | [Booking code](src/desk/visits.py) · [Concurrency tests](tests/test_reservations.py) |
 
@@ -72,27 +72,28 @@ A buyer can say “10m. 1m down. Must include parking.” after a budget questio
 
 ## How well does it work?
 
-A buyer looking for a three-bedroom apartment in the Fifth Settlement hadn’t decided on an installment limit. Midan asked how much they could pay and how often.
+One buyer could pay EGP 305,000 per quarter. Then they sent a correction.
 
-> ١٤٠ ألف شهري
+> تصحيح. ٢٦٥ ألف كل ٣ شهور، عاوز أزور الوحدة
 
-That’s EGP 140,000 a month. None of the available plans met the buyer’s requirements. The previous release sent this case to a consultant. Midan now gives the buyer a direct answer.
+They still wanted a viewing, but the lower limit of EGP 265,000 ruled out every available plan. Midan now checks the new amount and frequency together before deciding whether to offer a slot.
 
-I tested [100 new Egyptian Arabic conversations](evals/followup/cases.jsonl) with 34 qualified buyers. **The first run found 13 buyers and made 69 correct decisions.** Four buyers had corrected a figure or deadline, and Midan was still showing the old value. After fixing that bug, I replayed the same messages and Gemini responses.
+On the [previous 100 conversations](reports/followup_recall_replay.md), Midan recovered **12 of the 19 qualified buyers it had missed**. I used those cases during development, then tested on [100 new Egyptian Arabic conversations](evals/recall/cases.jsonl).
 
 | Workflow | Qualified buyers found | False approvals | Correct final actions | Sent to review |
 | --- | ---: | ---: | ---: | ---: |
-| Rules | 0/34 | 0 | 28/100 | 82 |
+| Rules | 0/34 | 0 | 32/100 | 85 |
 | Gemini with strict validation | 0/34 | 0 | 30/100 | 94 |
-| Phase 21 conversation state tracking | 8/34 | 0 | 57/100 | 67 |
-| [Previous hybrid](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/0c2c3dd3627754bf222542979eee3ca5de60b441) | 13/34 | 0 | 68/100 | 56 |
-| Clarification hybrid after the fix | **15/34** | **0** | **71/100** | **53** |
+| Phase 21 conversation state tracking | 10/34 | 0 | 61/100 | 63 |
+| [Previous hybrid](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/7303b7ca2b529245a1f8b160054aa9d317ac6891) | 13/34 | 0 | 65/100 | 59 |
+| Recovery hybrid, first run | **15/34** | **0** | **70/100** | **54** |
+| Same conversations after correction fix | 16/34 | 0 | 72/100 | 52 |
 
-**Where it still falls short.** Midan kept all 24 mandatory reviews and honored all six opt-outs. It also sent 19 qualified buyers to review. Only one of 35 conversations already in review reached an automatic decision, a correct no-match.
+**What the first run missed.** Three profiles still showed an old payment value after a correction. I fixed the verifier and replayed the same Gemini responses. One more buyer qualified, the buyer above got a no-match decision, and the third stayed in review.
 
-The buyers followed fixed scripts, so this test can’t tell us whether a real buyer would answer a follow-up. The strict validator rejected 140 of 153 Gemini 3.5 Flash-Lite responses. That row measures the full integration.
+The revised policy kept all 24 mandatory reviews and honored all six opt-outs. It also left 18 qualified buyers in review. The scripts use fixed replies and a small synthetic inventory. Zero false approvals here gives no guarantee on real inquiries. The strict validator rejected 151 of 162 Gemini 3.5 Flash-Lite responses, so that row measures the full integration.
 
-[First run](reports/followup_first_actions.csv) · [Paired decisions](reports/followup_actions.csv) · [Turn history](reports/followup_turns.csv) · [Full report](reports/followup.md) · [Evaluation history](docs/evaluation-history.md) · [Reproduction steps](evals/README.md#clarification-and-review-recovery)
+[First run](reports/recall_first_actions.csv) · [Paired decisions](reports/recall_actions.csv) · [Turn history](reports/recall_turns.csv) · [Full report](reports/recall.md) · [Evaluation history](docs/evaluation-history.md) · [Reproduction steps](evals/README.md#recovering-missed-buyers)
 
 All buyers, listings and appointments are synthetic. The [market notes](docs/research/new-cairo.md) explain the pricing assumptions. The calendar and messaging are local simulations. Keep the demo on localhost because anyone with access can assume either role.
 

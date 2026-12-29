@@ -43,6 +43,18 @@ def _complement(text: str, issue: Issue) -> list[Fact]:
     return [Fact(field=issue.field, value=issue.choices[0], quote=issue.fragment), new]
 
 
+def _direct(text, issue, fieldwise):
+    from desk.selective import direct
+
+    if (reply := direct(text, issue)) or not fieldwise:
+        return reply
+    from desk.egyptian import standalone
+
+    facts = standalone(text)
+    targets = _PAIR if issue.field in _PAIR else {issue.field}
+    return facts if {f.field for f in facts} == targets and satisfies(issue, facts) else []
+
+
 def _independent(text, issue):
     """An interruption supplies its own context and leaves the question open."""
     from desk.selective import local
@@ -61,7 +73,7 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
          stateful=False, reviewing=False, fieldwise=False):
     if selective:
         from desk.extract import ReviewRequired
-        from desk.selective import direct, find_issue, unsafe
+        from desk.selective import find_issue, unsafe
 
         if unsafe(text):
             raise ReviewRequired("Disputed or unsupported buyer requirement")
@@ -93,7 +105,7 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
             prior = held_issue(history[-1]["text"], saved, deferred=False)
         if prior:
             if selective:
-                reply = direct(text, prior)
+                reply = _direct(text, prior, fieldwise)
                 if fieldwise and not reply:
                     from desk.field_reply import split_reply
 
@@ -149,7 +161,7 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
     if profile.get("review") or profile.get("stopped") or incomplete:
         return hold()
     if selective:
-        from desk.selective import direct, find_issue, unsafe
+        from desk.selective import find_issue, unsafe
 
         if unsafe(text):
             return hold()
@@ -190,7 +202,8 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
             if not fieldwise or not checked or facts != checked:
                 return hold()
         elif step.local is not None:
-            checked = direct(text, issue) if selective else (answer(text, issue) or _complement(text, issue))
+            checked = (_direct(text, issue, fieldwise) if selective
+                       else answer(text, issue) or _complement(text, issue))
             if facts != checked:
                 return hold()
         elif reasoning:

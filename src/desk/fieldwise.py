@@ -109,32 +109,51 @@ def aside(text: str) -> bool:
     )
 
 
-def _scoped_revision(text: str, proposed: list[Fact]) -> bool:
+def _scoped_revision(text: str, proposed: list[Fact]) -> list[Fact]:
     """A leading correction applies only to the first complete requirement."""
     marker = re.match(r"^(?:تصحيح|تعديل)[،.]\s+", text)
-    changed = [f for f in proposed if f.explicit_correction]
-    if not marker or len(changed) != 1 or len({f.field for f in proposed}) != len(proposed):
-        return False
-    target = changed[0].field
+    changed = {f.field for f in proposed if f.explicit_correction}
+    if not marker or not changed or len({f.field for f in proposed}) != len(proposed):
+        return []
+    # Some proposals mark both the amount and frequency as corrected.
+    # Together they describe a single replacement schedule.
+    if len(changed) != 1 and changed != _PAIR:
+        return []
+    target = "installment_max" if changed == _PAIR else next(iter(changed))
     if target not in {"price_max", "down_max", "installment_max", "handover_by"}:
-        return False
+        return []
     parts = [p for p in clauses(text[marker.end():]) if p]
     if len(parts) not in (1, 2) or parts[0].endswith(("?", "؟")) or listing_price(parts[0]):
-        return False
+        return []
     first = _PAIR if target == "installment_max" else {target}
     if {f.field for f in proposed} != first | ({"wants_visit"} if len(parts) == 2 else set()):
-        return False
+        return []
+    if target == "down_max":
+        # Arabic contracts ل + المقدم to للمقدم. Re-parse the whole
+        # clause independently before storing the buyer's literal words.
+        deposit = next(f for f in proposed if f.field == target)
+        if deposit.quote not in parts[0] and deposit.quote.startswith("المقدم "):
+            from desk.egyptian import standalone
+
+            local = standalone(parts[0])
+            if (not parts[0].endswith("ل" + deposit.quote[1:]) or len(local) != 1
+                    or local[0].field != target or local[0].value != deposit.value):
+                return []
+            proposed = [f.model_copy(update={"quote": parts[0]}) if f.field == target else f
+                        for f in proposed]
     revision = [f.model_copy(update={"explicit_correction": False}) for f in proposed if f.field in first]
     visit = [f for f in proposed if f.field == "wants_visit"]
-    return confirms(parts[0], revision) and (not visit or confirms(parts[1], visit))
+    if confirms(parts[0], revision) and (not visit or confirms(parts[1], visit)):
+        return proposed
+    return []
 
 
 def assess(text: str, proposed: list[Fact], *, strict=False, model_complete=False) -> tuple[list[Fact], bool]:
     """Rebuild the accepted set from whole clauses, rejecting competing values."""
     if phone_like(text) or _UNSAFE.search(text) or unsafe(text) or changed_subject(text):
         return [], True
-    if model_complete and _scoped_revision(text, proposed):
-        return proposed, False
+    if model_complete and (revision := _scoped_revision(text, proposed)):
+        return revision, False
     accepted = []
     disputed = set()
     review = False

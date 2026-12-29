@@ -18,7 +18,30 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Recovering missed buyers
+
+The [development replay](../reports/followup_recall_replay.md) reuses the previous 100 conversations. Compare its decisions with the original [clarification report](../reports/followup.json) to trace the 19 missed buyers. The [new set](recall/cases.jsonl) was authored separately and screened against 1,686 earlier conversations. Its 35 single-turn, 62 two-turn and three three-turn scripts contain 168 buyer messages. Six opt-outs leave 162 distinct histories eligible for Gemini. Eight buyers revise an earlier requirement, four in each direction.
+
+The [labels](recall/gold.jsonl) include 34 qualified buyers, 24 mandatory reviews, 20 buyers without a match, ten needing a question, six who fit but want to wait and six opt-outs. Seventeen mandatory reviews have all eight fields filled in. A complete profile can still carry an unsupported condition or a request for a video tour only.
+
+The [decision CSV](../reports/recall_actions.csv) pairs rules, Gemini with strict validation, Phase 21, the previous release (`7303b7c`) and the recovery hybrid. The [turn history](../reports/recall_turns.csv) shows where the two releases diverge. The [report](../reports/recall.md) includes Phase 20 as an additional historical control. All policies see the same scripted messages. This tests how they interpret replies, leaving the effect of a different question on buyer behavior unmeasured.
+
+Run `uv run --frozen pytest tests/test_meaning_results.py tests/test_fieldwise_run.py` to check the published results offline. To generate a new live comparison in a separate checkout, configure the ignored `.env.live` and run the following in PowerShell. Only capture consumes Gemini quota. New responses may differ. The archive check verifies the previous Python package before replaying it.
+
+```powershell
+$env:MODEL_ID='gemini-3.5-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --recall --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --recall --model $env:MODEL_ID
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-7303b7c.zip 7303b7c src/desk
+Expand-Archive dist/previous-7303b7c.zip dist/previous-7303b7c -Force
+$env:PYTHONPATH="dist/previous-7303b7c/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous --recall
+```
+
 ## Clarification and review recovery
+
+Use commit `7303b7c` for the commands in this section. The current runner writes a development replay for `--followup`.
 
 The [first run](../reports/followup_first_actions.csv) predates the fix for stale values after explicit corrections. The commands below reproduce the corrected policy. Both runs used the same scripts, labels and model responses.
 
