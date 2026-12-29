@@ -10,6 +10,7 @@ _TRANSFER_CODE = "d692dd6b3982fcce7776ce2a174b3a927a87792d273a0604fc4442e11d2751
 _EGYPTIAN_CODE = "e4f113b6d7576cb8f0676d59b510e898b2a848586e9ca9e0477092229cc19e0f"
 _PAYMENT_CODE = "16abcd7ac7730dc6dc39b5886d94cb553e379df3fc0a03c9f8fb5bf75ca736bb"
 _MEANING_CODE = "cd50bf7d756c903e63b07d5f90a5229c216c517d1d366a1da7914e64d8e45286"
+_INTENT_CODE = "1433b43479e08dbddc32755e2827c9903220aa4c5c09dab06e06d6f30e7269e4"
 
 
 def test_fieldwise_uses_small_cohort_quotas(tmp_path):
@@ -61,6 +62,7 @@ def test_models_resume_separately_and_suppress_opt_out(sample, monkeypatch):
 @pytest.mark.parametrize("dataset,archive,revision", [
     ("meaning", "PAYMENT", "02b9610"),
     ("intent", "MEANING", "9b7b7b5"),
+    ("followup", "INTENT", "0c2c3dd"),
 ])
 def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dataset, archive, revision):
     import csv
@@ -76,12 +78,14 @@ def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dat
     monkeypatch.setattr(compare_previous, archive, hashlib.sha256(b"").hexdigest())
     monkeypatch.setattr(compare_previous, "digest", sample.digest)
     report = sample.REPORTS / f"{dataset}.json"
-    if dataset == "meaning":
+    if dataset != "followup":
         # The archive replay consumes the original release report.
-        (sample.REPORTS / "meaning_intent_replay.json").rename(report)
+        (sample.REPORTS / f"{dataset}_followup_replay.json").rename(report)
     data = json.loads(report.read_text("utf8"))
     for mode, action in [("baseline", "ask"), ("live", "review"), ("phase21", "nurture")]:
         data["results"][mode][0]["action"] = action
+    data["results"]["hybrid"][0]["turns"][0].update(
+        action="ask", question="cadence", clarification=True)
     report.write_text(json.dumps(data), "utf8")
     # The archived package may predate a suppression rule. Its qualifier
     # should still receive exactly the same eligible prefixes as the others.
@@ -93,6 +97,17 @@ def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dat
             ["id", "expected", "baseline", "live", "phase21", revision, "current"],
             ["one", "stopped", "ask", "review", "nurture", "stopped", "stopped"],
         ]
+    turns = sample.REPORTS / "followup_turns.csv"
+    if dataset == "followup":
+        with turns.open(encoding="utf8") as source:
+            assert list(csv.reader(source)) == [
+                ["id", "turn", "old_action", "old_question", "old_clarification",
+                 "current_action", "current_question", "current_clarification"],
+                ["one", "1", "review", "", "False", "ask", "cadence", "True"],
+                ["one", "2", "stopped", "", "False", "stopped", "", "False"],
+            ]
+    else:
+        assert not turns.exists()
     data["results"]["phase21"][0]["id"] = "other"
     report.write_text(json.dumps(data), "utf8")
     with pytest.raises(SystemExit, match="Unpaired"):
@@ -145,7 +160,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise_intent_replay.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_followup_replay.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -166,16 +181,17 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise_intent_replay.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout_intent_replay.md").read_text("utf8")
-    assert "fieldwise_holdout_intent_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_followup_replay.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_followup_replay.md").read_text("utf8")
+    assert "fieldwise_holdout_followup_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_holdout_intent_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_meaning_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_payment_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_arabic_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_development.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
-    assert "AI-led hybrid" in report
+    assert "Clarification hybrid" in report
     assert "New reviews relative to Phase 21" in report
 
 
@@ -273,10 +289,17 @@ def test_meaning_scores():
 
 
 def test_intent_scores():
-    from evals.fieldwise_run import INTENT, MEANING, versions
+    from evals.fieldwise_run import INTENT, MEANING
 
-    _verify_scores(INTENT, 100, versions()["code"])
-    _verify_scores(MEANING, 100, versions()["code"], "_intent_replay")
+    _verify_scores(INTENT, 100, _INTENT_CODE)
+    _verify_scores(MEANING, 100, _INTENT_CODE, "_intent_replay")
+
+
+def test_followup_scores():
+    from evals.fieldwise_run import FOLLOWUP, INTENT, versions
+
+    _verify_scores(FOLLOWUP, 100, versions()["code"])
+    _verify_scores(INTENT, 100, versions()["code"], "_followup_replay")
 
 
 def _verify_scores(data, population, code, suffix=""):

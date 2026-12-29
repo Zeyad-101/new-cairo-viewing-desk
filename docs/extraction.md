@@ -88,6 +88,18 @@ The [Arabic validator](../src/desk/egyptian.py) compares normalized spelling and
 
 “نستلم قبل ٢٠٣٠” sets the latest handover to December 31, 2029. If a complete model response interprets that as December 31, 2030, the worker can correct the boundary only when the original quote includes the exclusive wording and year in one unambiguous clause. Other conflicting dates need review. A remote viewing request or a pending bank decision cannot authorize an in-person viewing. The [worker tests](../tests/test_dialect.py) cover these cases.
 
+## Clarification across messages
+
+“أقصى قسط ٢٧٥٦٢٥” gives a ceiling and leaves the frequency open. When the rest of the message checks out, Midan asks “القسط اللي قيمته ٢٧٥٬٦٢٥ جنيه ده شهري ولا كل ٣ شهور؟” The amount stays out of the confirmed profile until the buyer answers. The worker saves the amount against the original message and the frequency against the reply.
+
+If the buyer offers two possible amounts, the [question](../src/desk/prompts.py) includes both. A reply of “ربع سنوي” establishes a frequency but leaves the amount undecided. Midan needs a clear selection with a frequency. It cannot silently choose the larger amount to make the listing fit.
+
+For an existing review, the worker checks the earlier messages again. In the [database tests](../tests/test_followup_delivery.py), a buyer defers the deposit and installment, then supplies them in two separate messages. The first answer leaves the profile on hold. The second can release it if both answers check out. A garage requirement or pending bank approval keeps the case with a consultant.
+
+The [follow-up verifier](../src/desk/followup.py) checks Gemini’s proposals against the original wording. The replay and database worker both verify the question before applying the reply. The tests also cover duplicate inquiries, opt-outs, conflicting amounts and a payment one pound below the listing requirement.
+
+An explicit Arabic correction can replace one financial limit or handover deadline. The [field verifier](../src/desk/fieldwise.py) requires a complete proposal and rechecks the entire replacement clause. A revised installment must include its frequency. A separate viewing request needs its own evidence. An earlier unresolved condition still blocks automatic qualification.
+
 ## Conversation state and review recovery
 
 Phase 21 is opt-in. Set `EXTRACT_MODE=hybrid` and `HYBRID_POLICY=stateful` in your private worker environment. The benchmark used `MODEL_ID=gemini-3.5-flash-lite`. Rebuild with `uv run --frozen python scripts/bootstrap.py`.

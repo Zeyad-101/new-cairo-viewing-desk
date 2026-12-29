@@ -102,7 +102,8 @@ def predict(turns: list[str], mode: str, *, legacy_stop: bool = False,
                         if step:
                             profile, accepted = apply_step(profile, text, facts, incomplete, step, "",
                                                            reasoning=reasoning, semantic=semantic,
-                                                           selective=selective)
+                                                           selective=selective, stateful=stateful,
+                                                           fieldwise=fieldwise)
                         else:
                             model_led = enhanced and not phase13 and usage.get("provider_requested", False)
                             profile, accepted = merge_partial(

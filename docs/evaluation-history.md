@@ -2,7 +2,17 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest holdout](../reports/intent.md)
+[Back to Midan](../README.md) · [Latest comparison](../reports/followup.md)
+
+## When does a follow-up save a consultant’s time?
+
+On the [previous development set](../reports/intent_followup_replay.md), verified payment and housing details raised qualified buyer recall from 14/34 to 24/34. Correct decisions rose from 57 to 72. Reviews fell from 67 to 52. All eight conversations that reached review before the final message stayed there. No targeted clarifications fired.
+
+The [new sample](../evals/followup/cases.jsonl) had 159 messages from 100 synthetic buyers. The [first run](../reports/followup_first_actions.csv) improved one final decision over the previous release, from 68 to 69 correct. Both found 13 of 34 qualified buyers with zero false approvals. Case 096 supplied a monthly payment limit after a question, ruling out the available plans.
+
+Field checks found four stale values after explicit corrections. The verifier now checks the replacement against the entire first clause, then checks any viewing request separately. The [same-sample replay](../reports/followup_actions.csv) accepted a revised deposit in case 078 and a revised handover deadline in 093. Both qualified. Cases 056 and 077 retained their earlier holds with updated values. The resulting 71 correct decisions and 15 qualified buyers include a fix informed by these cases. A new sample is needed to measure how well it generalizes.
+
+The [turn history](../reports/followup_turns.csv) shows seven targeted questions. Two conversations ended ready for a viewing, two had no matching plan and three stayed in review. The previous release exited four of 42 earlier reviews correctly. The new version asked questions in three of those cases before review was necessary. It recovered one of 35 earlier reviews, case 068, when a down payment limit of EGP 979,999 ruled out a match. Neither version made an incorrect review exit.
 
 ## Can a model identify the role of a payment safely?
 

@@ -19,7 +19,7 @@ Release requires zero [invented listing prices](../tests/test_corpus.py), [dupli
 | Installment and cadence | 106/106 (100.0%) | 95% | Pass |
 | Final action | 119/120 (99.2%) | 90% | Pass |
 
-Across 213 turns, median decision time was 1.250 ms and nearest-rank p95 was 4.094 ms. Timeouts occurred on 0 turns.
+Across 213 turns, median decision time was 0.638 ms and nearest-rank p95 was 1.387 ms. Timeouts occurred on 0 turns.
 
 ### Field agreement
 

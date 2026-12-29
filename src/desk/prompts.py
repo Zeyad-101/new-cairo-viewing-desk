@@ -37,6 +37,13 @@ def question(issue: Issue, language: str) -> str:
             f"أحدد أقصى مبلغ لـ{ar} بكام، {a} ولا {b} جنيه؟".translate(_ARABIC),
             f"أحدد أقصى مبلغ للـ {en} بكام، {a} ولا {b} جنيه؟",
         )[index]
+    if issue.field == "installment_max" and len(issue.choices) == 2:
+        a, b = (f"{n:,d}" for n in issue.choices)
+        return (
+            f"Which installment limit should I use, EGP {a} or EGP {b}? Is that monthly or quarterly?",
+            f"أقصى قسط تقدر تدفعه {a} ولا {b} جنيه؟ والمبلغ ده شهري ولا كل ٣ شهور؟".translate(_ARABIC),
+            f"أقصى قسط عندك {a} ولا {b} جنيه؟ والمبلغ ده monthly ولا quarterly؟",
+        )[index]
     if issue.field in {"amount_role", "installment_max"} and len(issue.choices) == 1:
         amount = f"{issue.choices[0]:,d}"
         arabic = amount.translate(_ARABIC)

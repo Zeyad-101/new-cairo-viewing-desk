@@ -119,6 +119,10 @@ def propose(text: str, history: list[dict], usage: dict, *, reasoning=False,
                     from desk.recovery import Step
 
                     issue = find_issue(text, facts)
+                    if fieldwise and not issue:
+                        from desk.followup import question as followup
+
+                        issue = followup(text, facts)
                     prompt = Step(issue, True, issue.peers) if issue else None
                 else:
                     prompt = question(text, facts)

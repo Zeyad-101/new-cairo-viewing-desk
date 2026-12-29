@@ -109,10 +109,32 @@ def aside(text: str) -> bool:
     )
 
 
+def _scoped_revision(text: str, proposed: list[Fact]) -> bool:
+    """A leading correction applies only to the first complete requirement."""
+    marker = re.match(r"^(?:تصحيح|تعديل)[،.]\s+", text)
+    changed = [f for f in proposed if f.explicit_correction]
+    if not marker or len(changed) != 1 or len({f.field for f in proposed}) != len(proposed):
+        return False
+    target = changed[0].field
+    if target not in {"price_max", "down_max", "installment_max", "handover_by"}:
+        return False
+    parts = [p for p in clauses(text[marker.end():]) if p]
+    if len(parts) not in (1, 2) or parts[0].endswith(("?", "؟")) or listing_price(parts[0]):
+        return False
+    first = _PAIR if target == "installment_max" else {target}
+    if {f.field for f in proposed} != first | ({"wants_visit"} if len(parts) == 2 else set()):
+        return False
+    revision = [f.model_copy(update={"explicit_correction": False}) for f in proposed if f.field in first]
+    visit = [f for f in proposed if f.field == "wants_visit"]
+    return confirms(parts[0], revision) and (not visit or confirms(parts[1], visit))
+
+
 def assess(text: str, proposed: list[Fact], *, strict=False, model_complete=False) -> tuple[list[Fact], bool]:
     """Rebuild the accepted set from whole clauses, rejecting competing values."""
     if phone_like(text) or _UNSAFE.search(text) or unsafe(text) or changed_subject(text):
         return [], True
+    if model_complete and _scoped_revision(text, proposed):
+        return proposed, False
     accepted = []
     disputed = set()
     review = False

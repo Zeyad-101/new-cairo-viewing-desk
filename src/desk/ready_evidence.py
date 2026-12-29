@@ -26,6 +26,25 @@ _UNDECIDED = {
 def deferred(part: str) -> Issue | None:
     """Only explicit open topics can be answered by a later verified fact."""
     text = part.casefold().replace("’", "'").removesuffix(" yet")
+    # Either endpoint could be the buyer's limit. A later reply must
+    # explicitly select one amount and give its frequency.
+    if text.startswith("القسط "):
+        normalized = text.translate(_DIGITS)
+        # Separate the alternatives before parsing amounts. The conjunction
+        # can also appear inside a compound amount such as مليون وربع.
+        match = re.fullmatch(
+            r"القسط (?:بين (.+?) و ?(.+)|(.+?) [أا]و (.+)|يا (.+?) يا (.+))", normalized
+        )
+        amounts = [a for a in match.groups() if a] if match else []
+        if amounts and all(_AMOUNT.fullmatch(a) for a in amounts):
+            choices = tuple(map(_value, amounts))
+            if len(set(choices)) == 2 and all(n and n >= 1000 and not 1900 <= n <= 2100 for n in choices):
+                return Issue("installment_max", choices, [], part)
+    later = re.fullmatch(
+        r"(.+) (?:لسه )?(?:هحدده[ا]?|هنحدده[ا]?|هأكده[ا]?|هعرفه[ا]?|هقرره[ا]?) (?:بعدين|بعد كده)", text
+    )
+    if later and (field := _UNDECIDED.get(later[1])):
+        return Issue(field, (), [], part)
     if pending := re.fullmatch(r"لسه (?:ما?حددتش|ما?حددناش|ما?قررتش|ما?قررناش) (.+)", text):
         if field := _UNDECIDED.get(pending[1]):
             return Issue(field, (), [], part)

@@ -24,7 +24,7 @@ class Step:
 
 def _complement(text: str, issue: Issue) -> list[Fact]:
     """Pair a single short reply with its original amount or frequency."""
-    if issue.field not in _PAIR or not issue.choices or phone_like(text) or len(text) > 64:
+    if issue.field not in _PAIR or len(issue.choices) != 1 or phone_like(text) or len(text) > 64:
         return []
     value = " ".join(text.casefold().translate(_DIGITS).split()).rstrip(".!")
     if issue.field == "cadence":
@@ -67,8 +67,9 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
             raise ReviewRequired("Disputed or unsupported buyer requirement")
         if fieldwise:
             from desk.egyptian import needs_consultant
+            from desk.followup import unconfirmed_price
 
-            if needs_consultant(text):
+            if needs_consultant(text) or unconfirmed_price(text):
                 raise ReviewRequired("Disputed or unsupported buyer requirement")
     if stateful:
         from desk.ledger import changed_subject
@@ -82,6 +83,10 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
     if targeted and history:
         previous = history[-1]["text"]
         prior = find_issue(previous, saved) if selective else detect(previous)
+        if fieldwise and not prior:
+            from desk.followup import question as followup
+
+            prior = followup(previous, saved)
         if not prior and saved and not selective:
             from desk.reasoning import held_issue
 
@@ -102,6 +107,10 @@ def plan(text, history, question, retried, targeted, *, saved=None, selective=Fa
     if retried:
         return None
     issue = find_issue(text) if selective else detect(text)
+    if fieldwise and not issue:
+        from desk.followup import question as followup
+
+        issue = followup(text)
     if not issue:
         return None
     if fieldwise and issue.field == "wants_visit" and issue.fragment.endswith(("?", "؟")):
@@ -145,6 +154,10 @@ def apply_step(profile, text, facts, incomplete, step, previous, *, reasoning=Fa
         if unsafe(text):
             return hold()
         issue = find_issue(text, facts) if step.asking else find_issue(previous, saved)
+        if fieldwise and not issue:
+            from desk.followup import question
+
+            issue = question(text, facts) if step.asking else question(previous, saved)
     else:
         issue = detect(text if step.asking else previous)
     if not issue and reasoning and not selective:

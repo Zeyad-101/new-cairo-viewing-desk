@@ -64,15 +64,17 @@ def _financial(raw: str, facts: dict[str, Fact]) -> bool:
         # عليّ قسط describes a debt. Only a first-person ability verb
         # can turn this preposition into an affordability statement.
         text = re.sub(r"\b((?:ا|ه|هن|ن)قدر) علي(?:ه|هم)?\b", r"\1", text)
+        text = re.sub(r"^(?:ما?قدرش اعدي|قدرتي في الاقساط)$", "بالكتير", text)
         return set(text.split()) <= context | _PAYMENT | _PAY | {"بالنسبه"}
     context |= {"عندي", "عندنا"}
     if facts.keys() == {"price_max"}:
+        text = re.sub(r"\bميزانيه الشراء\b", "ميزانيه", text)
         text = re.sub(r"\bمش عايز[ه]? اعدي\b", "حدي", text)
         tokens = set(text.split())
         return bool(not listing_price(text) and tokens & _PRICE and
                     tokens <= context | _PRICE | {"سقف", "اقدر", "عليه", "كلها"})
     if facts.keys() == {"down_max"}:
-        text = re.sub(r"\b(?:ال)?دفعه (?:ال)?اولي\b", "مقدم", text)
+        text = re.sub(r"\b(?:(?:ال)?دفعه (?:ال)?اولي|اول دفعه|(?:ه|هن)بدا بمقدم)\b", "مقدم", text)
         tokens = set(text.split())
         return bool(tokens & _DOWN and tokens <= context | _DOWN | {
             "مخصص", "المتاح", "متاح", "شايل", "معايا", "معانا", "هحط", "هنحط", "نحط", "نقدر", "هدفع", "هندفع",
@@ -87,6 +89,7 @@ def _housing(text: str, fields: dict[str, Fact]) -> bool:
     for field, fact in fields.items():
         quote = _plain(fact.quote)
         if field == "district":
+            allowed |= {"اخترنا", "اخترت"}
             marker = re.search(r"\bالتجمع(?: الخامس)?\b", text)
             if not marker or marker[0] not in quote:
                 return False

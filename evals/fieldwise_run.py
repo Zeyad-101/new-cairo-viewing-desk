@@ -27,7 +27,8 @@ EGYPTIAN = ROOT / "evals/egyptian"
 PAYMENT = ROOT / "evals/payment"
 MEANING = ROOT / "evals/meaning"
 INTENT = ROOT / "evals/intent"
-ARABIC_ONLY = {EGYPTIAN.name, PAYMENT.name, MEANING.name, INTENT.name}
+FOLLOWUP = ROOT / "evals/followup"
+ARABIC_ONLY = {EGYPTIAN.name, PAYMENT.name, MEANING.name, INTENT.name, FOLLOWUP.name}
 MODELS = (MODEL, "gemini-3.1-flash-lite")
 NAMES = {"baseline": "Rules", "live": "Gemini", "phase20": "Phase 20 hybrid",
          "phase21": "Phase 21 hybrid", "hybrid": "Phase 22 hybrid"}
@@ -77,6 +78,7 @@ def report_stem(record):
         5: (PAYMENT, "_payment_replay"),
         6: (MEANING, "_meaning_replay"),
         7: (INTENT, "_intent_replay"),
+        8: (FOLLOWUP, "_followup_replay"),
     }[iteration]
     return dataset if dataset == held_out.name else dataset + suffix
 
@@ -97,7 +99,16 @@ def render(record):
         names = NAMES | {"hybrid": "Revised fieldwise hybrid"}
         if record.get("iteration") == 7:
             names = names | {"hybrid": "AI-led hybrid", "live": "Gemini with strict validation"}
+        if record.get("iteration") == 8:
+            names = names | {"hybrid": "Clarification hybrid", "live": "Gemini with strict validation"}
     lines = [f"# {title}", ""]
+    if stem == FOLLOWUP.name:
+        lines += [
+            "Compare the archived hybrid from `0c2c3dd` with the new policy in the "
+            "[paired final decisions](followup_actions.csv) and [turn-by-turn questions](followup_turns.csv). "
+            "The tables below include Phase 20 as an additional historical control. "
+            "All policies receive the same scripted buyer messages, even when their questions differ.", "",
+        ]
     if stem == INTENT.name:
         lines += [
             "The [paired decisions](intent_actions.csv) include the archived hybrid from "
@@ -178,7 +189,7 @@ def write_report(cases, gold, responses, *, population, model, data=DATA):
                             if r["id"] in initial), len(initial)]
     metrics["baseline"]["tokens"] = 0
     record = {
-        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 7,
+        "model": model, "population": population, "dataset": data.name, "revised": True, "iteration": 8,
         "versions": {"code": versions()["code"], "prompts/qualify.txt": digest(PROMPTS["standard"]),
                      **{key: digest(data / key) for key in ("cases.jsonl", "gold.jsonl")}},
         "prefixes": len(responses), "attempts": sum(r["attempts"] for r in responses.values()),
@@ -214,7 +225,9 @@ def main(argv=None):
         dataset.add_argument("--meaning", dest="data", action="store_const", const=MEANING,
                              help="Replay the earlier Egyptian Arabic semantic validation benchmark")
         dataset.add_argument("--intent", dest="data", action="store_const", const=INTENT,
-                             help="Use the fresh Egyptian Arabic intent verification benchmark")
+                             help="Replay the earlier Egyptian Arabic intent verification benchmark")
+        dataset.add_argument("--followup", dest="data", action="store_const", const=FOLLOWUP,
+                             help="Use the fresh Egyptian Arabic clarification and recovery benchmark")
         command.set_defaults(data=DATA)
     collect.add_argument("--workers", type=int, default=3, choices=range(1, 9))
     report.add_argument("--complete-only", action="store_true",

@@ -17,10 +17,13 @@ TRANSFER = "a77501702e6ce80c15ed8f66571d986c2e5527fe03b54547f762753a098c3e50"
 EGYPTIAN = "8294ffa5f079f65edbe4cfd28e830aec97867e98f7ce8bc208870780d79cdcf0"
 PAYMENT = "b75610ac0bad4ae21989ac1850f5d02e1f01fea681a7bf8977ad5d2c420d4ad6"
 MEANING = "897ed80cda1f33d5ab46003a320c8fd405d3f2759bdaabf5b34763b109122990"
+INTENT = "678c762a9713106da712f553a13cd86c938ddbec9065f643e1500106ccfdc2ea"
 
 
-def compare(*, egyptian=False, payment=False, meaning=False, intent=False):
-    if intent:
+def compare(*, egyptian=False, payment=False, meaning=False, intent=False, followup=False):
+    if followup:
+        revision, expected, dataset = "0c2c3dd", INTENT, runner.FOLLOWUP
+    elif intent:
         revision, expected, dataset = "9b7b7b5", MEANING, runner.INTENT
     elif meaning:
         revision, expected, dataset = "02b9610", PAYMENT, runner.MEANING
@@ -35,7 +38,7 @@ def compare(*, egyptian=False, payment=False, meaning=False, intent=False):
     if hashlib.sha256(manifest.encode()).hexdigest() != expected:
         raise SystemExit(f"Expected src/desk from {revision}. See evals/README.md for the replay command.")
 
-    if meaning or intent:
+    if meaning or intent or followup:
         # Keep intake constant. "desk" points at the verified archive, while
         # "src.desk" resolves to the evaluator checkout's suppression policy.
         from src.desk.store import is_stop_request
@@ -58,17 +61,29 @@ def _export(dataset, revision, controls):
 
     results = report["results"]
     rows = []
+    turns = []
     for case, current, *other in zip(cases, results["hybrid"], *(results[m] for m in controls), strict=True):
         if case["id"] != current["id"] or any(row["id"] != case["id"] for row in other):
             raise SystemExit("Unpaired predictions.")
         old = _predict_case(case, "hybrid", records, False, reasoning=True, fieldwise=True)
         rows.append([case["id"], gold[case["id"]]["action"], *(row["action"] for row in other),
                      old["action"], current["action"]])
+        if dataset == runner.FOLLOWUP:
+            paired = zip(case["turns"], old["turns"], current["turns"], strict=True)
+            for i, (_, before, after) in enumerate(paired, 1):
+                turns.append([case["id"], i, before["action"], before["question"], before["clarification"],
+                              after["action"], after["question"], after["clarification"]])
 
     with (runner.REPORTS / f"{dataset.name}_actions.csv").open("w", encoding="utf8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["id", "expected", *controls, revision, "current"])
         writer.writerows(rows)
+    if dataset == runner.FOLLOWUP:
+        with (runner.REPORTS / "followup_turns.csv").open("w", encoding="utf8", newline="") as file:
+            writer = csv.writer(file, lineterminator="\n")
+            writer.writerow(["id", "turn", "old_action", "old_question", "old_clarification",
+                             "current_action", "current_question", "current_clarification"])
+            writer.writerows(turns)
 
 
 if __name__ == "__main__":
@@ -78,4 +93,5 @@ if __name__ == "__main__":
     dataset.add_argument("--payment", action="store_true")
     dataset.add_argument("--meaning", action="store_true")
     dataset.add_argument("--intent", action="store_true")
+    dataset.add_argument("--followup", action="store_true")
     compare(**vars(parser.parse_args()))

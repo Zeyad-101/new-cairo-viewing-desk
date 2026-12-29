@@ -18,7 +18,32 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Clarification and review recovery
+
+The [first run](../reports/followup_first_actions.csv) predates the fix for stale values after explicit corrections. The commands below reproduce the corrected policy. Both runs used the same scripts, labels and model responses.
+
+The [100 new scripts](followup/cases.jsonl) contain 159 Egyptian Arabic messages. An independent author screened for near duplicates against 1,586 previous conversations and verified the [labels](followup/gold.jsonl) against inventory. There are 43 single-turn inquiries, 55 two-turn exchanges and two three-turn exchanges. Six opt-outs leave 153 eligible histories. The 34 qualified buyers include four who explicitly correct an earlier limit or deadline. Fifteen of the 24 mandatory reviews have a complete profile and an additional condition the desk cannot resolve.
+
+The [paired final decisions](../reports/followup_actions.csv) compare rules (`baseline`), strictly validated Gemini (`live`), Phase 21, the previous hybrid (`0c2c3dd`) and the clarification hybrid (`current`). The [full report](../reports/followup.md) includes Phase 20 as an additional control. The [turn history](../reports/followup_turns.csv) records both releases’ actions, question fields and clarification flags. Every policy receives the same scripted messages even when it asks a different question. The results measure routing on fixed replies. They cannot establish whether real buyers would respond.
+
+A targeted clarification counts when the action is `ask` and the clarification flag is true. Standard questions about an absent field are tracked separately. A review exit requires a `review` on an earlier turn and a different final action. It counts as correct only if the final decision matches the label. Opt-outs are excluded from review exits. Avoiding review on the first turn is a different outcome. The [previous set](../reports/intent_followup_replay.md) informed development.
+
+Verify published scores offline with `uv run --frozen pytest tests/test_meaning_results.py tests/test_fieldwise_run.py`. For a live comparison use a separate checkout with an ignored `.env.live` in PowerShell. Capture sends synthetic buyer histories to Gemini and consumes quota. Replay and reporting run locally. New responses can change the results.
+
+```powershell
+$env:MODEL_ID='gemini-3.5-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --followup --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --followup --model $env:MODEL_ID
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-0c2c3dd.zip 0c2c3dd src/desk
+Expand-Archive dist/previous-0c2c3dd.zip dist/previous-0c2c3dd -Force
+$env:PYTHONPATH="dist/previous-0c2c3dd/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous --followup
+```
+
 ## AI-led verification and financial limits
+
+To repeat this earlier experiment, use a separate checkout at `0c2c3dd`. The current `report --intent` command writes a development replay.
 
 An independent author created [100 new Egyptian Arabic conversations](intent/cases.jsonl) by combining and shuffling synthetic phrases. There are 68 single messages, 30 two-turn exchanges and two three-turn exchanges. The author checked the [labels](intent/gold.jsonl) against inventory and screened for near duplicates across 1,486 earlier conversations. The [previous 100](../reports/meaning_intent_replay.md) informed development and are reported separately.
 
