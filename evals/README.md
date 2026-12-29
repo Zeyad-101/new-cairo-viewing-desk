@@ -18,7 +18,43 @@ In `mixed-24`, the buyer says “التجمع is my first choice. Quarterly paym
 
 Only buyer messages enter inference. The runner uses local, in-memory conversation state and the application’s inventory, evidence checks and routing logic. It does not send offers, reserve appointments or measure n8n delivery time. Live mode uses the configured provider. A run with no model response cannot establish live accuracy. Token totals are withheld if a request lacks usage data. A stop that skips inference consumes zero provider tokens.
 
+## Release verification
+
+Two sets answer different questions. The [development replay](../reports/recall_acceptance_replay.md) uses the same 100 conversations and Gemini 3.5 Flash-Lite responses as the [previous release](../reports/recall.md). The release policy was developed using these cases. The [separate evaluation](../reports/acceptance.md) uses [100 new scripts](acceptance/cases.jsonl) screened for near duplicates against 1,786 earlier conversations. Its 39 single-turn, 56 two-turn and five three-turn scripts contain 166 messages. Six opt-outs leave 160 distinct histories eligible for inference.
+
+The [labels](acceptance/gold.jsonl) include 34 qualified buyers, 24 mandatory reviews, 20 buyers without an inventory match, ten requiring a question, six who want to wait and six who opt out. Eight buyers correct an earlier requirement. The model-backed policies share responses for the same history. All policies see the same scripted messages, even when their questions differ.
+
+- [Paired final actions](../reports/acceptance_actions.csv) compare rules, strictly validated Gemini, Phase 21, the [previous hybrid](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/b1f4a9082573bf0a7da3b4a86ecb6ca477b2365e) and the release hybrid. Phase 20 is an extra historical control in the detailed report.
+- [Turn history](../reports/acceptance_turns.csv) shows the questions and actions from each hybrid release.
+- [Offline safety checks](../tests/test_acceptance_safety.py) run all 100 scripts under two simulated provider behaviors. One always reports uncertainty. The other returns known fields and omits extra conditions. These tests measure whether the verifier allows an unsafe action. They do not measure extraction accuracy.
+
+### Verify the published results offline
+
+Run after `uv sync --frozen` at the repository root.
+
+```sh
+uv run --frozen pytest -q tests/test_acceptance_safety.py tests/test_meaning_results.py tests/test_fieldwise_run.py tests/test_readiness_report.py
+```
+
+### Repeat the live comparison
+
+Use a separate checkout. In the ignored `.env.live` file, set `MODEL_API_KEY` and `MODEL_URL` using the [Gemini settings](../docs/extraction.md#field-level-evidence-recovery). Only capture sends synthetic messages and consumes quota. A repeated capture resumes from its local checkpoints. New responses can change the result. The archived Python package is verified by digest before scoring.
+
+```powershell
+$env:MODEL_ID='gemini-3.5-flash-lite'
+uv run --frozen --env-file .env.live python -m evals.fieldwise_run capture --acceptance --model $env:MODEL_ID --workers 1
+uv run --frozen python -m evals.fieldwise_run report --acceptance --model $env:MODEL_ID
+New-Item -ItemType Directory -Force dist | Out-Null
+git archive --format=zip --output=dist/previous-b1f4a90.zip b1f4a90 src/desk
+Expand-Archive dist/previous-b1f4a90.zip dist/previous-b1f4a90 -Force
+$env:PYTHONPATH="dist/previous-b1f4a90/src;."
+.venv/Scripts/python.exe -m scripts.compare_previous --acceptance
+Remove-Item Env:PYTHONPATH
+```
+
 ## Recovering missed buyers
+
+Use commit `b1f4a90` for the commands in this section. The release runner writes a development replay for `--recall`.
 
 The [development replay](../reports/followup_recall_replay.md) reuses the previous 100 conversations. Compare its decisions with the original [clarification report](../reports/followup.json) to trace the 19 missed buyers. The [new set](recall/cases.jsonl) was authored separately and screened against 1,686 earlier conversations. Its 35 single-turn, 62 two-turn and three three-turn scripts contain 168 buyer messages. Six opt-outs leave 162 distinct histories eligible for Gemini. Eight buyers revise an earlier requirement, four in each direction.
 

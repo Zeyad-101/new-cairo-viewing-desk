@@ -2,7 +2,23 @@
 
 These notes follow the project from the latest field checks back to the original rules baseline. The scripts and model versions changed between experiments. Compare policies within each table. The [evaluation guide](../evals/README.md) describes how the labels and metrics work.
 
-[Back to Midan](../README.md) · [Latest comparison](../reports/recall.md)
+[Back to Midan](../README.md) · [Latest comparison](../reports/acceptance.md)
+
+## What carried over to the new conversations?
+
+On [100 new conversations](../reports/acceptance.md), the archived and release hybrids agreed on every final action. Both found 26/34 qualified buyers with zero false approvals. Of 24 conversations in review before the final message, three exited correctly and 21 stayed in review. Cases 079 and 093 qualified. Case 014 had no matching apartment. The [turn history](../reports/acceptance_turns.csv) separates these outcomes from questions asked before a review.
+
+The capture resumed after a daily quota pause and covered all 160 eligible histories. The first run exposed two handover issues in profiles still under review. Case 019 corrected an earlier date to “before 2030”. The verifier now derives the end of 2029 directly from that wording and keeps the uncertain response in review. Case 022 described a possible deadline using “جايز” (maybe). The verifier now leaves that field open. The [tests](../tests/test_final_recovery.py) cover both conditions.
+
+Replaying the same responses after these fixes left all 100 final decisions unchanged. The corrected profiles matched 977 of 1,078 known field values across 166 messages. The other 101 were missing. These field counts include the fixes informed by the sample.
+
+## Can two later answers resolve one earlier review?
+
+In case 040, the buyer said they were still working out both the deposit and the installment. The desk kept the inquiry in review after the deposit arrived. It could qualify the buyer only after the next message supplied both a payment limit and frequency. The [review logic](../src/desk/ledger.py) checks the outstanding requirements against the later messages. The [regression tests](../tests/test_final_recovery.py) include extra conditions that still require a consultant.
+
+On the [100 development conversations](../reports/recall_acceptance_replay.md), the release recovered 14 of 18 missed qualified buyers. All 16 previously qualified buyers stayed ready. Of the other six decisions that changed, three buyers wanted to wait, two had no match, and one needed a question. Correct final decisions went from 72 to 92. Reviews fell from 52 to 32, including all 24 mandatory reviews. Three conversations left an earlier review correctly. Most of the improvement came from interpreting the initial messages before review was necessary.
+
+Cases 018, 063, 085 and 087 still required manual review despite their qualified labels. These four misses are part of the published development result. The [new scripts](../evals/acceptance/cases.jsonl) were authored separately. Their [paired results](../reports/acceptance_actions.csv) are the comparison to use when assessing generalization.
 
 ## How many of the 19 missed buyers came back?
 
@@ -12,7 +28,7 @@ The [new scripts](../evals/recall/cases.jsonl) used different wording with the s
 
 Three explicit corrections still left an old value in the profile. In cases 031 and 039 Gemini marked both the amount and the frequency as corrected. The verifier now treats the pair as one payment requirement. One buyer raised their limit and qualified. The other lowered it and had no match. In case 060 the model expanded للمقدم to المقدم in its quote. Python could independently verify the complete deposit clause and store the buyer’s exact wording. The earlier hold stayed in place.
 
-The [corrected replay](../reports/recall_actions.csv) found 16/34 qualified buyers with no false approvals. It improved seven decisions against the previous release, including three viewing offers. The [turn history](../reports/recall_turns.csv) shows only one correct exit from an earlier review in each release, case 042. The new policy kept 30 conversations on hold after an earlier review, down from 33. No incorrect exits occurred. Of 1,101 known field values across all turns, 975 were captured correctly and 126 were missing. The updated policy needs a separate sample to establish how often these correction patterns recur.
+The [corrected replay](../reports/recall_actions.csv) found 16/34 qualified buyers with no false approvals. It improved seven decisions against the previous release, including three more qualified buyers. The [turn history](../reports/recall_turns.csv) shows only one correct exit from an earlier review in each release, case 042. The new policy kept 30 conversations on hold after an earlier review, down from 33. No incorrect exits occurred. Of 1,101 known field values across all turns, 975 were captured correctly and 126 were missing. The updated policy needs a separate sample to establish how often these correction patterns recur.
 
 ## When does a follow-up save a consultant’s time?
 

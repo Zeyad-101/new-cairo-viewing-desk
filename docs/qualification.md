@@ -15,7 +15,7 @@ In the [New Cairo example](research/new-cairo.md), the first message gives the b
 
 ## Worker contract
 
-1. Under the worker's transaction and after checking event order and lease ownership, call `record_turn(conn, event_id, facts)`. The original message comes from PostgreSQL. The helper checks evidence against that text and stores the quote with the normalized value. A conflicting change without a supported correction returns a review flag. No partial facts from a disputed turn are written.
+1. Under the worker's transaction and after checking event order and lease ownership, call `record_turn(conn, event_id, facts)`. The original message comes from PostgreSQL. The helper checks evidence against that text and stores the quote with the normalized value. A conflicting change without a supported correction returns a review flag. Strict extraction discards a disputed turn. The [field-level hybrid](extraction.md#field-level-evidence-recovery) can retain independently verified facts while holding the conversation for review.
 2. Call `decide(profile, units)` with the inventory records as a list. Use `action` for routing, `missing_field` for the next question and `assessments` for per-unit reasons. A missing frequency and a missing payment amount share the `installment_max` question.
 3. Persist the returned action and finish the event in that same transaction. Use `emit_once` for any simulator output with a stable key per message. A false return means no message was inserted.
 

@@ -63,6 +63,10 @@ def dependent(text: str) -> bool:
 def _supported(part, facts):
     if not facts or verify(part, facts) != (facts, False):
         return False
+    if any(f.field == "handover_by" for f in facts) and re.search(
+        r"\b(?:جايز|يمكن|احتمال)\b", part
+    ):
+        return False
     # A buyer can retract a location or date after naming it. A negative
     # viewing preference is itself a valid answer, scoped to that field.
     if any(f.field in {"district", "bedrooms", "handover_by"} for f in facts):
@@ -109,7 +113,7 @@ def aside(text: str) -> bool:
     )
 
 
-def _scoped_revision(text: str, proposed: list[Fact]) -> list[Fact]:
+def _scoped_revision(text: str, proposed: list[Fact], *, complete: bool) -> list[Fact]:
     """A leading correction applies only to the first complete requirement."""
     marker = re.match(r"^(?:تصحيح|تعديل)[،.]\s+", text)
     changed = {f.field for f in proposed if f.explicit_correction}
@@ -143,6 +147,17 @@ def _scoped_revision(text: str, proposed: list[Fact]) -> list[Fact]:
                         for f in proposed]
     revision = [f.model_copy(update={"explicit_correction": False}) for f in proposed if f.field in first]
     visit = [f for f in proposed if f.field == "wants_visit"]
+    if not complete:
+        # An uncertain response cannot authorize a visit. Retain only a
+        # deadline whose exact wording independently fixes the year boundary.
+        if target != "handover_by" or (visit and not confirms(parts[1], visit)):
+            return []
+        from desk.egyptian import exclusive_year
+
+        corrected = exclusive_year([parts[0]], revision)
+        if corrected == revision or not confirms(parts[0], corrected):
+            return []
+        return [corrected[0].model_copy(update={"explicit_correction": True})]
     if confirms(parts[0], revision) and (not visit or confirms(parts[1], visit)):
         return proposed
     return []
@@ -152,8 +167,8 @@ def assess(text: str, proposed: list[Fact], *, strict=False, model_complete=Fals
     """Rebuild the accepted set from whole clauses, rejecting competing values."""
     if phone_like(text) or _UNSAFE.search(text) or unsafe(text) or changed_subject(text):
         return [], True
-    if model_complete and (revision := _scoped_revision(text, proposed)):
-        return revision, False
+    if revision := _scoped_revision(text, proposed, complete=model_complete):
+        return revision, not model_complete
     accepted = []
     disputed = set()
     review = False

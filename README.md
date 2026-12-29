@@ -14,7 +14,7 @@ I built Midan to help a New Cairo property consultant qualify buyers in Egyptian
 
 | Problem | Design | Evidence |
 | --- | --- | --- |
-| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/recall.md) |
+| A model can quote the right number but assign it to the wrong field. | Gemini proposes values. Python checks the quote, the payment role and the frequency before updating the buyer profile. | [Field validation](src/desk/fieldwise.py) · [Egyptian Arabic results](reports/acceptance.md) |
 | A webhook can arrive twice or a worker can stop mid-task. | n8n retries with the same event ID. PostgreSQL tracks the work so a later worker can pick up an expired claim. | [Recovery workflow](workflows/drain.json) · [Restart tests](tests/test_flows.py) |
 | Two buyers can choose the same slot. | The consultant approves options. A database transaction decides which reservation succeeds. | [Booking code](src/desk/visits.py) · [Concurrency tests](tests/test_reservations.py) |
 
@@ -53,7 +53,7 @@ Open [Midan](http://127.0.0.1:18080/) and choose **Open consultant inbox**.
 - **To inspect the calculation**, choose **Load examples**, then open **NC-104**.
 - **To try the full workflow**, choose **New inquiry** and send the two suggested Arabic messages in order. Wait for the payment question between messages. [Follow the booking steps](docs/demo.md#try-both-sides) to switch between consultant and buyer.
 
-The default `EXTRACT_MODE=replay` recognizes exact scripted messages. Other wording goes to review. [Hybrid and live modes](docs/extraction.md) can send conversation history to Gemini and incur charges.
+The default `EXTRACT_MODE=replay` recognizes exact scripted messages. Other wording goes to review. [Hybrid and live modes](docs/extraction.md#field-level-evidence-recovery) can send conversation history to Gemini and incur charges.
 
 Use `docker compose stop` to stop the services and `docker compose up -d --wait` to resume. [Setup and troubleshooting](docs/local-intake.md) covers ports, credentials and integration tests.
 
@@ -72,28 +72,23 @@ A buyer can say “10m. 1m down. Must include parking.” after a budget questio
 
 ## How well does it work?
 
-One buyer could pay EGP 305,000 per quarter. Then they sent a correction.
-
-> تصحيح. ٢٦٥ ألف كل ٣ شهور، عاوز أزور الوحدة
-
-They still wanted a viewing, but the lower limit of EGP 265,000 ruled out every available plan. Midan now checks the new amount and frequency together before deciding whether to offer a slot.
-
-On the [previous 100 conversations](reports/followup_recall_replay.md), Midan recovered **12 of the 19 qualified buyers it had missed**. I used those cases during development, then tested on [100 new Egyptian Arabic conversations](evals/recall/cases.jsonl).
+Midan identified **26 of 34 qualified buyers** in [100 new synthetic conversations](evals/acceptance/cases.jsonl) in Egyptian Arabic. It sent the other eight to a consultant. None of the 66 remaining buyers was marked ready. A ready decision lets a consultant offer a viewing. It does not book a slot.
 
 | Workflow | Qualified buyers found | False approvals | Correct final actions | Sent to review |
 | --- | ---: | ---: | ---: | ---: |
-| Rules | 0/34 | 0 | 32/100 | 85 |
+| Rules | 0/34 | 0 | 29/100 | 81 |
 | Gemini with strict validation | 0/34 | 0 | 30/100 | 94 |
-| Phase 21 conversation state tracking | 10/34 | 0 | 61/100 | 63 |
-| [Previous hybrid](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/7303b7ca2b529245a1f8b160054aa9d317ac6891) | 13/34 | 0 | 65/100 | 59 |
-| Recovery hybrid, first run | **15/34** | **0** | **70/100** | **54** |
-| Same conversations after correction fix | 16/34 | 0 | 72/100 | 52 |
+| Phase 21 conversation state tracking | 12/34 | 0 | 57/100 | 67 |
+| [Previous hybrid](https://github.com/Zeyad-101/new-cairo-viewing-desk/commit/b1f4a9082573bf0a7da3b4a86ecb6ca477b2365e) | 26/34 | 0 | 83/100 | 41 |
+| Release hybrid | **26/34** | **0** | **83/100** | **41** |
 
-**What the first run missed.** Three profiles still showed an old payment value after a correction. I fixed the verifier and replayed the same Gemini responses. One more buyer qualified, the buyer above got a no-match decision, and the third stayed in review.
+**What changed?** On the [development replay](reports/recall_acceptance_replay.md), the release recovered 14 of 18 previously missed buyers. One buyer needed time to work out both the deposit and the quarterly payment. Midan kept the inquiry in review until separate messages supplied both limits. On the new set, both releases made the same 100 final decisions. The development gains didn’t carry over to this sample.
 
-The revised policy kept all 24 mandatory reviews and honored all six opt-outs. It also left 18 qualified buyers in review. The scripts use fixed replies and a small synthetic inventory. Zero false approvals here gives no guarantee on real inquiries. The strict validator rejected 151 of 162 Gemini 3.5 Flash-Lite responses, so that row measures the full integration.
+**What still needs a consultant?** All 24 mandatory reviews stayed in review. Another 17 buyers went to review unnecessarily, including the eight qualified buyers. All six opt-outs stopped further contact. After the run I corrected two handover dates in held profiles. Neither fix changed a final decision.
 
-[First run](reports/recall_first_actions.csv) · [Paired decisions](reports/recall_actions.csv) · [Turn history](reports/recall_turns.csv) · [Full report](reports/recall.md) · [Evaluation history](docs/evaluation-history.md) · [Reproduction steps](evals/README.md#recovering-missed-buyers)
+The model-backed workflows shared Gemini 3.5 Flash-Lite replies. The strict validator rejected 155 of 160 responses, so that row measures the full integration. Fixed scripts and a small inventory limit what these results say about real buyers.
+
+[Paired decisions](reports/acceptance_actions.csv) · [Turn history](reports/acceptance_turns.csv) · [Full report](reports/acceptance.md) · [Evaluation history](docs/evaluation-history.md) · [Reproduction steps](evals/README.md#release-verification)
 
 All buyers, listings and appointments are synthetic. The [market notes](docs/research/new-cairo.md) explain the pricing assumptions. The calendar and messaging are local simulations. Keep the demo on localhost because anyone with access can assume either role.
 

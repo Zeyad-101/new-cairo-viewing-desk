@@ -41,6 +41,7 @@ def _check_promotion(row, label):
 
 @pytest.mark.parametrize("source,revision", [
     ("payment", "meaning"), ("meaning", "intent"), ("intent", "followup"), ("followup", "recall"),
+    ("recall", "acceptance"),
 ])
 def test_replay_recovers_buyers_with_unchanged_controls(source, revision):
     _, gold = load(ROOT / "evals" / source)
@@ -64,14 +65,14 @@ def test_replay_recovers_buyers_with_unchanged_controls(source, revision):
 
 @pytest.mark.parametrize("dataset,previous", [
     ("meaning", "02b9610"), ("intent", "9b7b7b5"), ("followup", "0c2c3dd"),
-    ("recall", "7303b7c"),
+    ("recall", "7303b7c"), ("acceptance", "b1f4a90"),
 ])
 def test_every_fresh_decision_is_paired_and_ready_profiles_are_supported(dataset, previous):
     cases, gold = load(ROOT / "evals" / dataset)
     results = _rows(dataset)
     with (REPORTS / f"{dataset}_actions.csv").open(encoding="utf8") as file:
         comparisons = list(csv.DictReader(file))
-    assert len(comparisons) == 100
+    assert len(comparisons) == len(cases) == 100
     for i, (case, pair) in enumerate(zip(cases, comparisons, strict=True)):
         key = case["id"]
         assert pair["id"] == key and pair["expected"] == gold[key]["action"]
@@ -90,7 +91,7 @@ def test_ai_led_ready_decisions_have_an_affordable_listing():
     """Independently check whole-pound limits on every ready turn."""
     units = json.loads((ROOT / "data/units.json").read_text("utf8"))
     for stem in ("meaning_intent_replay", "intent", "intent_followup_replay", "followup",
-                 "followup_recall_replay", "recall"):
+                 "followup_recall_replay", "recall", "recall_acceptance_replay", "acceptance"):
         for row in _rows(stem)["hybrid"]:
             for turn in row["turns"]:
                 if turn["action"] != "ready":
@@ -108,7 +109,8 @@ def test_ai_led_ready_decisions_have_an_affordable_listing():
                 ), row["id"]
 
 
-@pytest.mark.parametrize("dataset,archive", [("followup", "0c2c3dd"), ("recall", "7303b7c")])
+@pytest.mark.parametrize("dataset,archive", [("followup", "0c2c3dd"), ("recall", "7303b7c"),
+                                            ("acceptance", "b1f4a90")])
 def test_followup_turns_distinguish_review_exits_from_questions(dataset, archive):
     """A review avoided on the first turn cannot count as a recovered hold."""
     cases, gold = load(ROOT / "evals" / dataset)

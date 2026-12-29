@@ -18,7 +18,7 @@ docker compose exec -T db psql -U desk -d desk -c "SELECT seed_viewing_slots()"
 
 ## API behavior
 
-Both writes require a signed browser session and its matching `X-CSRF-Token`. The internal workflow credential cannot approve an offer. Until the browser entry forms are available, the automated tests supply signed sessions.
+Both writes require a signed browser session and its matching `X-CSRF-Token`. The internal workflow credential cannot approve an offer. Use the [entry page](http://127.0.0.1:18080/) to start a local consultant or buyer session. The automated tests create signed sessions directly.
 
 | Request | Expected behavior |
 | --- | --- |

@@ -8,7 +8,7 @@ from desk.fields import Fact
 from desk.hybrid import _UNSAFE
 from desk.pending import pending
 from desk.qualification import covered
-from desk.ready_evidence import clauses, deferred
+from desk.ready_evidence import both_payments_pending, clauses, deferred
 from desk.recovery import satisfies
 from desk.selective import find_issue, unsafe, verify
 
@@ -48,6 +48,9 @@ def _explain(text: str, saved: list[Fact], *, fieldwise=False) -> tuple[list[Iss
     remainder = []
     for part in (clauses(text) if fieldwise else _parts(text)):
         if not part:
+            continue
+        if fieldwise and both_payments_pending(part):
+            issues.extend(Issue(field, (), [], part) for field in ("down_max", "installment_max"))
             continue
         if issue := find_issue(part) or pending(part) or (deferred(part) if fieldwise else None):
             if issue.field == "amount_role":

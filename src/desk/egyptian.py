@@ -31,8 +31,8 @@ def needs_consultant(text: str) -> bool:
 
 _DEADLINE = re.compile(
     r"(?:(?:لازم|عايزه?|محتاجه?|عايزين|محتاجين) )?"
-    r"(?:(?:ال)?(?:استلام|تسليم)|[ان]ستلم|[ان]سكن|[ان]نقل)"
-    r"(?: يكون)? (?P<when>قبل|لحد|بحد اقصي|اخر|نهايه|بنهايه|في موعد اقصاه)"
+    r"(?:(?:اقصي ميعاد لل|ال)?(?:استلام|تسليم)|[ان]ستلم|[ان]سكن|[ان]نقل)"
+    r"(?: يكون)? (?P<when>قبل|لحد(?: نهايه| اخر)?|بحد اقصي|اخر|نهايه|بنهايه|في موعد اقصاه)"
     r" (?:سنه )?(?P<year>20\d\d)(?: بالكتير| لو سمحت)?"
 )
 _FAMILY = r"(?:اهلي|اخويا|اختي|جوزي|مراتي|والدي|والدتي|ابويا|امي)"
@@ -57,6 +57,7 @@ _DECLINE = re.compile(
 _VISIT = re.compile(r"\b(?:[ان]عاين(?:ها)?|[ان]شوف(?:ها)?|[ان]تفرج|[ان]زور|(?:بال|لل)?(?:معاينه|زياره))\b")
 _SEARCH = re.compile(
     r"(?:(?:انا|احنا) )?(?:(?:عايز|عاوز|محتاج)(?:ه|ين)?|بن?دور(?: علي)?|"
+    r"يناسبني|يناسبنا|بن?تفرج علي شقق|"
     r"(?:كنت )?بسال (?:علي|عن)|هشتري|هختار|(?:لو سمحت )?(?:في حاجه|موجود))"
 )
 _AREA = re.compile(r"\bالتجمع(?: الخامس)?\b")
@@ -64,19 +65,24 @@ _ROOMS = re.compile(rf"\b(?:{_BED}|[1-9] (?:غرفه|اوضه)(?: نوم)?)\b")
 _HOME = re.compile(r"(?:^| )(?:(?:شقه|وحده) )?(?:#(?: (?:في |ف )?@)?|(?:في |ف )?@(?: (?:شقه )?#)?)$")
 _PRICE = re.compile(
     r"(?:(?:ميزانيتي|ميزانيتنا|الميزانيه|سقفي|حدي|الحد(?: الاقصي)?|اخري|اخرنا)"
-    r"(?: لحد| في السعر| في الشقه)? #(?: (?:للشقه|للوحده)(?: كلها)?)?|"
+    r"(?: لحد| في السعر| في الشقه| للشقه| للوحده)? #(?: (?:للشقه|للوحده)(?: كلها)?)?|"
+    r"(?:اقدر ادفع|نقدر ندفع) في (?:الشقه|الوحده) كلها #|"
+    r"السقف (?:بتاعي|بتاعنا) (?:للشقه|للوحده) #|اقصي ميزانيه #|"
     r"(?:اجمالي )?(?:تمن|ثمن) الشقه # بالكتير|لحد # اجمالي|"
     r"(?:حد الشراء|سقف الشراء|ميزانيه الشراء) #|(?:اجمالي السعر|السعر)(?: لحد| في السعر)? #|"
     r"# (?:للشقه|اجمالي|ميزانيتي|للوحده))(?: بالكتير| بس| حد اقصي)?"
 )
 _DEPOSIT = re.compile(
-    r"(?:(?:معايا|معانا|متاح|المتاح|هحط|هنحط|هدفع|هندفع|شايل(?:ه|ين)?) )?"
+    r"# جاهز(?:ه|ين)? للمقدم|"
+    r"(?:(?:معايا|معانا|متاح|المتاح|هحط|هنحط|هدفع|هندفع|اقدر ادفع|نقدر ندفع|شايل(?:ه|ين)?) )?"
     r"(?:(?:المقدم|مقدمي|مقدمنا|للمقدم|مقدم|دفعه اولي) #|# (?:للمقدم|مقدم|دفعه اولي))(?: بس| بالكتير)?"
 )
 _PAY = r"(?:(?:اقدر|هقدر|هنقدر|نقدر) (?:ادفع|اقسط|اسدد|ندفع|نقسط|نسدد)|هدفع|هندفع|هقسط|هنقسط)"
 _SCHEDULE = re.compile(
+    r"(?:بدفع|بندفع) @ لحد #|"
     r"(?:(?:بالنسبه للاقساط|بالنسبه للقسط|مرتاح مع|مرتاحه مع) )?"
-    rf"(?:(?:القسط|قسط|اقصي قسط|قسطي|القسط بتاعي|اخري|اخرنا|اخري في القسط|{_PAY}) )?"
+    rf"(?:(?:القسط|قسط|اقصي قسط|قسطي|القسط بتاعي|اخري|اخرنا|"
+    rf"(?:اخري|حدي|سقفي|اخرنا) في القسط|{_PAY}) )?"
     rf"(?:# @|@ (?:{_PAY} )?#)(?: بالكتير| بس| مناسب| تمام| ماشي|"
     r" (?:ا|ه|هن|ن)قدر عليهم| ده اخر قسط (?:ا|ن)قدر عليه)?"
 )
@@ -106,7 +112,8 @@ def _money(part, values, facts):
             return bool(pattern.fullmatch(form))
     if values.keys() != {"installment_max", "cadence"}:
         return False
-    frequency = _CADENCE[values["cadence"]].search(form)
+    # Normalizing ة to ه changes the spelling of سنة in كل ربع سنة.
+    frequency = _CADENCE[values["cadence"]].search(form.replace("سنه", "سنة"))
     if not frequency:
         return False
     form = form[:frequency.start()] + "@" + form[frequency.end():]
@@ -129,7 +136,7 @@ def _home(text, values, quotes):
         if count not in quotes.get("bedrooms", ""):
             return False
         expected["bedrooms"] = _bedrooms(count.removesuffix("ه"))
-        text = _ROOMS.sub("#", text, count=1)
+        text = _ROOMS.sub("#", text, count=1).replace("# للنوم", "#")
     if expected:
         # The location and room count may occur in either order.
         home = _HOME.search(text)
@@ -175,6 +182,9 @@ def standalone(text: str) -> list[Fact]:
     plain = _plain(part)
     if _REQUEST.fullmatch(plain.rstrip("?؟")):
         return [Fact(field="wants_visit", value=True, quote=part)]
+    if deadline := _DEADLINE.fullmatch(plain):
+        year = int(deadline["year"]) - int(deadline["when"] == "قبل")
+        return [Fact(field="handover_by", value=f"{year}-12-31", quote=part)]
     raw = part.translate(_DIGITS)
     token = _AMOUNT.search(raw)
     if not token or not (value := _value(token[0])) or value < 1000 or 1900 <= value <= 2100:
@@ -183,7 +193,8 @@ def standalone(text: str) -> list[Fact]:
         # A quoted unit price, even if exact, is not a buyer's ceiling.
         if field == "price_max" and not re.search(
             r"\b(?:ميزانيتي|ميزانيتنا|الميزانيه|سقفي|حدي|الحد|اخري|اخرنا|"
-            r"(?:حد|سقف|ميزانيه) الشراء|بالكتير|حد اقصي)\b", plain
+            r"(?:حد|سقف|ميزانيه) الشراء|بالكتير|حد اقصي|اقصي ميزانيه|"
+            r"اقدر ادفع|نقدر ندفع|السقف بتاعي|السقف بتاعنا)\b", plain
         ):
             continue
         # Digit translation preserves offsets. Store the original spelling

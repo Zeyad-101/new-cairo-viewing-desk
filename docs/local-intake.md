@@ -22,7 +22,7 @@ Both requests should return HTTP 202 and the same sequence number. Change only t
 
 Intake retries connection failures and server errors twice with the original event ID. If it returns 503, retry with that same ID. After a 202 response, n8n asks Python to process one event. Every minute a separate workflow checks for queued work and expired leases, processing up to 20 events. Check `docker compose logs api` for execution IDs and event outcomes. n8n execution payload storage is disabled.
 
-Every 15 minutes the reminder workflow checks for questions unanswered for 24 hours. It adds one local reminder only if the conversation revision still matches, the latest event produced the question and contact is still allowed. Questions created before migration 003 lack a recorded revision and expire silently.
+Every 15 minutes the reminder workflow checks for standard questions unanswered for 24 hours. Targeted clarification prompts do not trigger reminders. It adds one local reminder only if the conversation revision still matches, the latest event produced the question and contact is still allowed. Questions created before migration 003 lack a recorded revision and expire silently.
 
 ## Verify the installation
 
@@ -57,6 +57,6 @@ flowchart LR
 ```
 
 - [Intake](../workflows/intake.json) authenticates the request and retries temporary failures with the same event ID. The receipt acknowledges storage. Qualification can finish later.
-- [Recovery](../workflows/drain.json) checks queued work and expired claims every minute. [Reminders](../workflows/reminders.json) recheck unanswered questions every 15 minutes after a 24-hour wait. A stop request suppresses further replies.
+- [Recovery](../workflows/drain.json) checks queued work and expired claims every minute. [Reminders](../workflows/reminders.json) recheck unanswered standard questions every 15 minutes after a 24-hour wait. A stop request suppresses further replies.
 - [Extraction](../src/desk/extract.py) proposes facts with source quotes. [Validation](../src/desk/fields.py) checks those quotes. [Payment calculations](../src/desk/match.py) use whole EGP and require matching payment frequencies. Ambiguous evidence needs a consultant.
 - [Booking](../src/desk/visits.py) checks the approved conversation revision. Two buyers can receive the same option. Only one can reserve it. Retrying the same selection returns its original receipt.

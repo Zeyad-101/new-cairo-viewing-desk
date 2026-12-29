@@ -12,7 +12,10 @@ from desk.risk_money import _AMOUNT, _CADENCE, _YEAR, _evidence, _value
 _DEFERRED = {
     "district": r"(?:we |i )?can(?:not|'t) (?:agree on|decide on) (?:the )?(?:area|district)",
     "down_max": r"(?:the )?(?:deposit|down payment)|مش متأكد[ةه]? من (?:المقدم|الدفعة الأولى)|المقدم هعرفه بعدين",
-    "installment_max": r"(?:the )?(?:instal{1,2}ments?|payment plan)|لسه مش عارف[ةه]? هقدر [أا]قسط كام",
+    "installment_max": (r"(?:the )?(?:instal{1,2}ments?|payment plan)|لسه مش عارف[ةه]? هقدر [أا]قسط كام|"
+                        r"(?:لسه )?مش عارف(?:[ةه]|ين)? القسط (?:يكون )?كام(?: لسه)?"),
+    "handover_by": (r"(?:لسه )?(?:هقرر|هنقرر|هأكدلك|هنأكدلك) (?:آخر )?ميعاد "
+                    r"(?:لل|ال)(?:تسليم|استلام)"),
     "wants_visit": r"(?:the )?(?:viewing|visit)|(?:لسه بشوف|هشوف) (?:موضوع )?المعاينة",
 }
 _UNDECIDED = {
@@ -26,6 +29,10 @@ _UNDECIDED = {
 def deferred(part: str) -> Issue | None:
     """Only explicit open topics can be answered by a later verified fact."""
     text = part.casefold().replace("’", "'").removesuffix(" yet")
+    if text.startswith("ولسه "):
+        text = text[1:]
+    if calculating := re.fullmatch(r"(المقدم|القسط|الميزانية) لسه ب(?:ا|ن)?حسبه[ا]?", text):
+        return Issue(_UNDECIDED[calculating[1]], (), [], part)
     # Either endpoint could be the buyer's limit. A later reply must
     # explicitly select one amount and give its frequency.
     if text.startswith("القسط "):
@@ -46,7 +53,8 @@ def deferred(part: str) -> Issue | None:
     if later and (field := _UNDECIDED.get(later[1])):
         return Issue(field, (), [], part)
     if pending := re.fullmatch(
-        r"(?:لسه ما? ?(?:حددتش|حددناش|قررتش|قررناش)|(?:لسه )?مش محدد(?:ة|ين)?) (.+?)(?: دلوقتي)?", text
+        r"(?:لسه ما? ?(?:حددتش|حددناش|قررتش|قررناش)|(?:لسه )?مش محدد(?:ة|ين)?|"
+        r"لسه مش متفقين على) (.+?)(?: دلوقتي)?", text
     ):
         if field := _UNDECIDED.get(pending[1]):
             return Issue(field, (), [], part)
@@ -197,7 +205,14 @@ def clauses(text: str):
     yield from _sentence_clauses(text[start:])
 
 
+def both_payments_pending(part: str) -> bool:
+    return bool(re.fullmatch(r"(?:المقدم والقسط|القسط والمقدم) لسه ب(?:ا|ن)?حسبهم", part.strip()))
+
+
 def _sentence_clauses(sentence: str):
+    if both_payments_pending(sentence):
+        yield sentence.strip()
+        return
     for part in re.split(
         r"\s+والباقي\s+|\s+و(?=(?:نقدر ندفع|[أا]قدر أدفع|المتاح|معانا|مقدمي|مقدمنا|"
         r"هنحط|هندفع|هدفع|حدي|سقفي|آخرنا|نستلم|نسكن|ينفع|احجزلي|عاوز[ةه]?|"

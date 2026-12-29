@@ -47,13 +47,17 @@ This command runs on the host. To change the running API's mode, recreate it wit
 
 ## Field-level evidence recovery
 
-Phase 22 is opt-in. Configure the private worker environment and rebuild with `uv run --frozen python scripts/bootstrap.py`. The examples use synthetic buyers. This mode can send their prior messages to Gemini.
+The current hybrid is opt-in. After the first local setup, edit the existing entries in the ignored `.env` file or add missing ones. Keep one entry per key. Replace the placeholder locally. This sends synthetic conversation history to Gemini and can incur charges.
 
 ```dotenv
 EXTRACT_MODE=hybrid
 HYBRID_POLICY=fieldwise
-MODEL_ID=gemini-3.1-flash-lite
+MODEL_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+MODEL_ID=gemini-3.5-flash-lite
+MODEL_API_KEY=replace-with-your-private-key
 ```
+
+Run `uv run --frozen python scripts/bootstrap.py` again to apply the settings. The [benchmark commands](../evals/README.md) use a separate ignored `.env.live` file. Changing that file alone leaves the running demo in its existing mode. To return to the offline demo, restore `EXTRACT_MODE=replay`, clear the model key in `.env` and rerun bootstrap.
 
 Try this sequence in a new conversation and drain after each message.
 

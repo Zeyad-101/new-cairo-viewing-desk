@@ -64,6 +64,7 @@ def test_models_resume_separately_and_suppress_opt_out(sample, monkeypatch):
     ("intent", "MEANING", "9b7b7b5"),
     ("followup", "INTENT", "0c2c3dd"),
     ("recall", "FOLLOWUP", "7303b7c"),
+    ("acceptance", "RECALL", "b1f4a90"),
 ])
 def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dataset, archive, revision):
     import csv
@@ -79,9 +80,9 @@ def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dat
     monkeypatch.setattr(compare_previous, archive, hashlib.sha256(b"").hexdigest())
     monkeypatch.setattr(compare_previous, "digest", sample.digest)
     report = sample.REPORTS / f"{dataset}.json"
-    if dataset != "recall":
+    if dataset != "acceptance":
         # The archive replay consumes the original release report.
-        (sample.REPORTS / f"{dataset}_recall_replay.json").rename(report)
+        (sample.REPORTS / f"{dataset}_acceptance_replay.json").rename(report)
     data = json.loads(report.read_text("utf8"))
     for mode, action in [("baseline", "ask"), ("live", "review"), ("phase21", "nurture")]:
         data["results"][mode][0]["action"] = action
@@ -99,7 +100,7 @@ def test_export_requires_matching_ids_from_all_controls(sample, monkeypatch, dat
             ["one", "stopped", "ask", "review", "nurture", "stopped", "stopped"],
         ]
     turns = sample.REPORTS / f"{dataset}_turns.csv"
-    if dataset in {"followup", "recall"}:
+    if dataset in {"followup", "recall", "acceptance"}:
         with turns.open(encoding="utf8") as source:
             assert list(csv.reader(source)) == [
                 ["id", "turn", "old_action", "old_question", "old_clarification",
@@ -161,7 +162,7 @@ def test_replay_protects_private_capture_and_labels_model(sample, monkeypatch):
     monkeypatch.setattr(sample, "_predict_case", check_policy)
     sample.main(["capture", "--model", model])
     sample.main(["report", "--model", model])
-    raw = (sample.REPORTS / "fieldwise_recall_replay.json").read_text("utf8")
+    raw = (sample.REPORTS / "fieldwise_acceptance_replay.json").read_text("utf8")
     assert "private" not in raw
     record = json.loads(raw)
     assert seen == [("baseline", False, False, False), ("live", False, False, False),
@@ -182,9 +183,9 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
         sample.main(["report", "--holdout"])
     sample.main(["capture", "--holdout"])
     sample.main(["report", "--holdout"])
-    assert not (sample.REPORTS / "fieldwise_recall_replay.json").exists()
-    report = (sample.REPORTS / "fieldwise_holdout_recall_replay.md").read_text("utf8")
-    assert "fieldwise_holdout_recall_replay.json" in report
+    assert not (sample.REPORTS / "fieldwise_acceptance_replay.json").exists()
+    report = (sample.REPORTS / "fieldwise_holdout_acceptance_replay.md").read_text("utf8")
+    assert "fieldwise_holdout_acceptance_replay.json" in report
     assert not (sample.REPORTS / "fieldwise_holdout_intent_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_meaning_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_payment_replay.json").exists()
@@ -192,7 +193,7 @@ def test_holdout_never_reuses_original_capture_or_report(sample, monkeypatch):
     assert not (sample.REPORTS / "fieldwise_holdout_development.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout_replay.json").exists()
     assert not (sample.REPORTS / "fieldwise_holdout.json").exists()
-    assert "Recovery hybrid" in report
+    assert "Release hybrid" in report
     assert "New reviews relative to Phase 21" in report
 
 
@@ -306,10 +307,19 @@ def test_followup_scores():
 
 
 def test_recall_scores():
-    from evals.fieldwise_run import RECALL, FOLLOWUP, versions
+    from evals.fieldwise_run import RECALL, FOLLOWUP
 
-    _verify_scores(RECALL, 100, versions()["code"])
-    _verify_scores(FOLLOWUP, 100, versions()["code"], "_recall_replay")
+    code = "818649935eecabc3434375afeb70b5eea5201c24c9b44b470da346d81a69e89d"
+
+    _verify_scores(RECALL, 100, code)
+    _verify_scores(FOLLOWUP, 100, code, "_recall_replay")
+
+
+def test_acceptance_scores():
+    from evals.fieldwise_run import ACCEPTANCE, RECALL, versions
+
+    _verify_scores(ACCEPTANCE, 100, versions()["code"])
+    _verify_scores(RECALL, 100, versions()["code"], "_acceptance_replay")
 
 
 def _verify_scores(data, population, code, suffix=""):
@@ -473,3 +483,14 @@ def test_egyptian_comparison_is_complete_and_safe():
         if row["current"] == "ready":
             assert row["expected"] == "ready", case["id"]
             assert current["turns"][-1]["fields"] == gold[case["id"]]["turns"][-1]["fields"]
+
+def test_partial_archive_export_requires_the_same_complete_histories(sample, monkeypatch):
+    from scripts import compare_previous
+
+    cases = [{"id": "one", "turns": ["first", "second"]}, {"id": "two", "turns": ["third"]}]
+    replies = {("first",): {}, ("third",): {}}
+    report = {"prefixes": 1, "population": 2, "results": {"hybrid": [{"id": "two"}]}}
+    assert compare_previous.complete_sample(cases, replies, report) == cases[1:]
+    report["results"]["hybrid"][0]["id"] = "one"
+    with pytest.raises(SystemExit, match="complete"):
+        compare_previous.complete_sample(cases, replies, report)

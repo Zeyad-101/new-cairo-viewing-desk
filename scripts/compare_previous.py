@@ -19,10 +19,14 @@ PAYMENT = "b75610ac0bad4ae21989ac1850f5d02e1f01fea681a7bf8977ad5d2c420d4ad6"
 MEANING = "897ed80cda1f33d5ab46003a320c8fd405d3f2759bdaabf5b34763b109122990"
 INTENT = "678c762a9713106da712f553a13cd86c938ddbec9065f643e1500106ccfdc2ea"
 FOLLOWUP = "61cf6be6953bd4d17f74bbc47c8cddf3b51444ac89be351c48575e10ef77be5b"
+RECALL = "8220f99312b89e29346e97493a0e4af1236988f743abad92ebc0cd379d169a09"
 
 
-def compare(*, egyptian=False, payment=False, meaning=False, intent=False, followup=False, recall=False):
-    if recall:
+def compare(*, egyptian=False, payment=False, meaning=False, intent=False, followup=False, recall=False,
+            acceptance=False):
+    if acceptance:
+        revision, expected, dataset = "b1f4a90", RECALL, runner.ACCEPTANCE
+    elif recall:
         revision, expected, dataset = "7303b7c", FOLLOWUP, runner.RECALL
     elif followup:
         revision, expected, dataset = "0c2c3dd", INTENT, runner.FOLLOWUP
@@ -41,7 +45,7 @@ def compare(*, egyptian=False, payment=False, meaning=False, intent=False, follo
     if hashlib.sha256(manifest.encode()).hexdigest() != expected:
         raise SystemExit(f"Expected src/desk from {revision}. See evals/README.md for the replay command.")
 
-    if meaning or intent or followup or recall:
+    if meaning or intent or followup or recall or acceptance:
         # Keep intake constant. "desk" points at the verified archive, while
         # "src.desk" resolves to the evaluator checkout's suppression policy.
         from src.desk.store import is_stop_request
@@ -52,6 +56,16 @@ def compare(*, egyptian=False, payment=False, meaning=False, intent=False, follo
     return _export(dataset, revision, ())
 
 
+def complete_sample(cases, records, report):
+    """Pair a quota-limited release only when every eligible turn is present."""
+    complete = [c for c in cases if set(runner.capture.prefixes([c], legacy_stop=False)) <= records.keys()]
+    keys = set(runner.capture.prefixes(complete, legacy_stop=False))
+    if (not keys or len(keys) != report["prefixes"] or len(cases) != report["population"]
+            or [c["id"] for c in complete] != [r["id"] for r in report["results"]["hybrid"]]):
+        raise SystemExit("The report must cover exactly the complete histories.")
+    return complete
+
+
 def _export(dataset, revision, controls):
     cases, gold = runner.load(dataset)
     report = json.loads((runner.REPORTS / f"{dataset.name}.json").read_text("utf8"))
@@ -59,7 +73,9 @@ def _export(dataset, revision, controls):
         raise SystemExit("The current report uses a different dataset.")
     path = runner.cache_path(cases, report["model"], dataset)
     keys, records = runner.capture.checkpoints(cases, path, legacy_stop=False)
-    if len(keys) != len(records) or len(keys) != report["prefixes"]:
+    if dataset == runner.ACCEPTANCE and report["prefixes"] < len(keys):
+        cases = complete_sample(cases, records, report)
+    elif len(keys) != len(records) or len(keys) != report["prefixes"]:
         raise SystemExit("A complete matching capture is required.")
 
     results = report["results"]
@@ -71,7 +87,7 @@ def _export(dataset, revision, controls):
         old = _predict_case(case, "hybrid", records, False, reasoning=True, fieldwise=True)
         rows.append([case["id"], gold[case["id"]]["action"], *(row["action"] for row in other),
                      old["action"], current["action"]])
-        if dataset in {runner.FOLLOWUP, runner.RECALL}:
+        if dataset in {runner.FOLLOWUP, runner.RECALL, runner.ACCEPTANCE}:
             paired = zip(case["turns"], old["turns"], current["turns"], strict=True)
             for i, (_, before, after) in enumerate(paired, 1):
                 turns.append([case["id"], i, before["action"], before["question"], before["clarification"],
@@ -81,7 +97,7 @@ def _export(dataset, revision, controls):
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["id", "expected", *controls, revision, "current"])
         writer.writerows(rows)
-    if dataset in {runner.FOLLOWUP, runner.RECALL}:
+    if dataset in {runner.FOLLOWUP, runner.RECALL, runner.ACCEPTANCE}:
         with (runner.REPORTS / f"{dataset.name}_turns.csv").open("w", encoding="utf8", newline="") as file:
             writer = csv.writer(file, lineterminator="\n")
             writer.writerow(["id", "turn", "old_action", "old_question", "old_clarification",
@@ -98,4 +114,5 @@ if __name__ == "__main__":
     dataset.add_argument("--intent", action="store_true")
     dataset.add_argument("--followup", action="store_true")
     dataset.add_argument("--recall", action="store_true")
+    dataset.add_argument("--acceptance", action="store_true")
     compare(**vars(parser.parse_args()))
